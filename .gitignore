@@ -1,0 +1,9 @@
+.sites-checkout/
+.sites-runtime/
+.codex/
+.agents/
+.aws/
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
