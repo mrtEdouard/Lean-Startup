@@ -6,27 +6,28 @@
 <title>Lyftu — Le sport, après la pause.</title>
 <meta name="description" content="Lyftu relie les séances prescrites par votre coach ou votre kiné à ce que vous faites vraiment chez vous.">
 <meta name="theme-color" content="#0b0c0b">
+<script>try{const s=localStorage.getItem('lyftu-theme');document.documentElement.dataset.theme=s||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='40 374 245 222'%3E%3Cg fill='%231cec84'%3E%3Cg%3E%3Ccircle%20cx=%2273.08%22%20cy=%22543.89%22%20r=%2225.89%22/%3E%3Cpath%20d=%22M116.86,527.69c-8.61,10.09-16.71,22.59-11.91,36.69,3.14,9.66,11.62,15.69,21.02,17.98,7.36,1.85,14.47,2.36,21.73,2.94,10.25.77,34.47,1.92,45.02,2.5,15.23.73,30.15,1.76,45.65,1.87,7.81-.16,15.16-.06,23.09-3.96,8.28-4.19,13.88-12.58,15.79-21.51,1.45-6.36.51-14.58-1.01-20.1-2.1-8.28-5.45-15.77-8.49-23.48-5.4-13.15-10.4-26.36-13.97-39.89-7.12-26.67-9.47-54.42-7.29-81.99,0,0,1.03-13.22,1.42-18.16h-40.42c-.35,5.49-.99,15.32-.99,15.32-3.42,47.92,6.28,95.72,25.92,139.37,2.02,5.09,4.98,11.25,6.65,16.86-14.68.41-29.88-.75-44.69-1.13-10.15-.46-34.52-1.21-44.28-1.84-1.52-.1-3.12-.2-4.73-.32,1.16-1.39,2.34-2.78,3.47-4.17,3.22-3.86,6.62-7.97,9.91-12.39,13.52-17.82,22.5-39.46,26.65-61.25,5.14-25.05,3.9-50.79,1.6-75.99h-33.49s1.01,14.64,1.01,14.64c2.25,31.02-.43,63.74-16.6,90.77-5.85,9.97-13.51,18.22-21.09,27.23ZM245.42,551.75c.17-.05.21-.04.12-.02-.03,0-.08.02-.12.02ZM240.17,556.87s0,0,0,0c0,0,0,.01,0,.02-.01,0-.01-.01,0-.02ZM138.97,557.77s.02-.04.03-.06c0,.01,0,.03-.01.04,0,0,0,.01-.02.01Z%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
-<link rel="preload" href="fonts/ring-rome-medium-demo.otf" as="font" type="font/otf" crossorigin>
 <link rel="preload" href="fonts/outfit-regular.woff" as="font" type="font/woff" crossorigin>
 <style>
-@font-face{font-family:"Ring Rome";src:url(fonts/ring-rome-medium-demo.otf) format("opentype");font-weight:500;font-display:swap}
 @font-face{font-family:Outfit;src:url(fonts/outfit-regular.woff) format("woff");font-weight:400;font-display:swap}
 @font-face{font-family:Outfit;src:url(fonts/outfit-medium.woff) format("woff");font-weight:500;font-display:swap}
 @font-face{font-family:Outfit;src:url(fonts/outfit-semibold.woff) format("woff");font-weight:600;font-display:swap}
 @font-face{font-family:Outfit;src:url(fonts/outfit-bold.woff) format("woff");font-weight:700;font-display:swap}
 
 :root{
-  --ink:#0b0c0b;--ink-2:#121412;--ink-3:#1a1d1b;--line:#272b28;
-  --paper:#f2f4f1;--text:#f2f4f1;--muted:#a3aaa5;--dim:#6f7671;
-  --green:#1cec84;--lime:#defe5a;
+  --ink:#0b0c0b;--paper:#f2f4f1;--green:#1cec84;--lime:#defe5a;
+  --bg:#0b0c0b;--ink-2:#121412;--line:#272b28;--line-2:#3a3f3b;
+  --text:#f2f4f1;--soft:#c3c9c4;--muted:#a3aaa5;--dim:#6f7671;
+  --logo:#ffffff;--veil:#0b0c0bcc;--green-text:#1cec84;--dot:#defe5a;
+  --review-bg:#f2f4f1;--review-text:#0b0c0b;--review-muted:#545b56;
   --radius:22px;--pad:max(24px,5vw);
-  --title:"Ring Rome",Outfit,system-ui,sans-serif;
+  --title:Outfit,system-ui,sans-serif;
   --body:Outfit,system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;background:var(--ink)}
-body{margin:0;background:var(--ink);color:var(--text);font-family:var(--body);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden;position:relative}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden;position:relative}
 a{color:inherit;text-decoration:none}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -35,28 +36,16 @@ img,svg{display:block}
 .wrap{width:100%;max-width:1320px;margin-inline:auto;padding-inline:var(--pad)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* Ring Rome demo has no accents: they are drawn over the base letter */
-.ring{font-family:var(--title);font-weight:500;letter-spacing:-.005em}
-.word{white-space:nowrap}
-.acc{position:relative;display:inline-block}
-.acc::after{content:"";position:absolute;left:50%;background:currentColor;border-radius:.03em;pointer-events:none}
-.acc.ac::after{width:.08em;height:.16em;top:.1em;transform:translateX(-20%) rotate(40deg)}
-.acc.gr::after{width:.08em;height:.16em;top:.1em;transform:translateX(-80%) rotate(-40deg)}
-.acc.ci::after{width:.13em;height:.13em;top:.24em;background:none;border:solid currentColor;border-width:.08em 0 0 .08em;transform:translateX(-50%) rotate(45deg);border-radius:0}
-.acc.di::after{width:.08em;height:.08em;top:.24em;border-radius:50%;transform:translateX(-50%);box-shadow:-.11em 0 0 currentColor,.11em 0 0 currentColor;background:none}
-.acc.ce::after{width:.07em;height:.15em;bottom:-.14em;top:auto;transform:translateX(-30%) rotate(14deg);border-radius:0 0 .08em .08em}
-.acc.up::after{top:-.04em}
-
 /* ---------- Trait animé (plan de travail 13) ---------- */
 #trail{position:absolute;inset:0 auto auto 0;z-index:0;pointer-events:none;overflow:visible}
 #trail path{fill:none;stroke:var(--green);stroke-linecap:round;stroke-linejoin:round}
-#trail circle{fill:var(--lime)}
+#trail circle{fill:var(--dot)}
 main,header,footer,nav{position:relative;z-index:1}
 
 /* ---------- Nav ---------- */
 .nav{position:absolute;inset:0 0 auto;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:24px;height:84px}
-.nav .brand svg{height:30px;width:auto;color:#fff}
-.links{display:flex;gap:34px;font-size:15px;font-weight:500;color:#d7dcd8}
+.nav .brand svg{height:30px;width:auto;color:var(--logo)}
+.links{display:flex;gap:34px;font-size:15px;font-weight:500;color:var(--soft)}
 .links a{position:relative}
 .links a::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:2px;background:var(--green);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.22,1,.36,1)}
 .links a:hover::after{transform:scaleX(1)}
@@ -66,28 +55,28 @@ main,header,footer,nav{position:relative;z-index:1}
 .btn:hover{transform:translateY(-2px);background:var(--lime)}
 .btn .arrow{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--green);font-size:14px}
 .btn.small{padding:10px 18px;font-size:14px}
-.btn.ghost{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1px #3a3f3b}
+.btn.ghost{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1px var(--line-2)}
 .btn.ghost:hover{background:#ffffff10}
 
 /* ---------- Hero ---------- */
 .hero{height:100svh;min-height:600px;display:grid;place-items:center;text-align:center;overflow:hidden}
 .hero-inner{display:grid;justify-items:center;gap:clamp(22px,4vh,38px);padding-inline:var(--pad)}
 .hero h1{margin:0}
-.hero h1 svg{width:min(76vw,760px);height:auto;color:#fff}
-.slogan{margin:0;font-size:clamp(18px,2vw,26px);font-weight:500;color:var(--paper);letter-spacing:.01em;background:#0b0c0bcc;padding:6px 16px;border-radius:999px}
-.slogan b{color:var(--green);font-weight:600}
+.hero h1 svg{width:min(76vw,760px);height:auto;color:var(--logo)}
+.slogan{margin:0;font-size:clamp(18px,2vw,26px);font-weight:500;color:var(--text);letter-spacing:.01em;background:var(--veil);padding:6px 16px;border-radius:999px}
+.slogan b{color:var(--green-text);font-weight:600}
 .scroll-hint{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);display:grid;justify-items:center;gap:10px}
 .scroll-hint i{width:1px;height:38px;background:linear-gradient(var(--muted),transparent);animation:hint 2.2s cubic-bezier(.65,0,.35,1) infinite;transform-origin:top}
 @keyframes hint{0%{transform:scaleY(0)}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 
 /* ---------- Sections ---------- */
 section{padding-block:clamp(120px,18vh,190px)}
-.kicker{display:inline-flex;align-items:center;gap:12px;margin:0 0 26px;font-size:13px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--green)}
+.kicker{display:inline-flex;align-items:center;gap:12px;margin:0 0 26px;font-size:13px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--green-text)}
 .kicker::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--lime)}
-h2{margin:0;font-family:var(--title);font-weight:500;font-size:clamp(40px,5.3vw,82px);line-height:1.04;letter-spacing:-.005em}
-h2 em{font-style:normal;color:var(--green)}
+h2{margin:0;font-family:var(--title);font-weight:700;font-size:clamp(40px,5.2vw,80px);line-height:1.02;letter-spacing:-.035em}
+h2 em{font-style:normal;color:var(--green-text)}
 h3{font-family:var(--body);font-weight:600}
-.lead{font-size:clamp(17px,1.4vw,20px);color:#bfc5c0;max-width:560px;margin:28px 0 0}
+.lead{font-size:clamp(17px,1.4vw,20px);color:var(--soft);max-width:560px;margin:28px 0 0}
 .source{display:block;font-size:12px;line-height:1.45;color:var(--dim);margin-top:12px}
 
 .split{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(40px,7vw,110px);align-items:center}
@@ -95,18 +84,18 @@ h3{font-family:var(--body);font-weight:600}
 /* Problème */
 .stat{border-bottom:1px solid var(--line);padding-bottom:28px;margin-bottom:10px}
 .stat span{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-.stat strong{display:block;font-family:var(--title);font-weight:500;font-size:clamp(96px,11vw,176px);line-height:.9;color:var(--green);margin:8px 0 14px}
+.stat strong{display:block;font-family:var(--title);font-weight:700;font-size:clamp(96px,11vw,176px);line-height:.9;letter-spacing:-.04em;color:var(--green-text);margin:8px 0 14px}
 .stat p{margin:0;font-size:19px;font-weight:500;max-width:420px}
 .pains{list-style:none;margin:0;padding:0}
 .pains li{display:grid;grid-template-columns:36px 1fr;padding:17px 0;border-bottom:1px solid var(--line);color:var(--muted);font-size:15px}
-.pains li::before{content:"×";color:var(--lime);font-size:22px;line-height:1;font-weight:600}
+.pains li::before{content:"×";color:var(--green-text);font-size:22px;line-height:1;font-weight:600}
 .pains b{display:block;color:var(--text);font-size:17px;font-weight:600;margin-bottom:2px}
 
 /* Promesse */
 .promise h2{max-width:1100px}
 .pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,2vw,26px);margin-top:clamp(48px,9vh,96px)}
 .pillar{background:var(--ink-2);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(24px,2.4vw,34px)}
-.pillar span{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#1cec841a;color:var(--green);font-weight:600;font-size:14px}
+.pillar span{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#1cec841f;color:var(--green-text);font-weight:600;font-size:14px}
 .pillar h3{font-size:clamp(20px,1.7vw,24px);margin:22px 0 8px;line-height:1.2}
 .pillar p{margin:0;color:var(--muted);font-size:15.5px}
 
@@ -114,7 +103,7 @@ h3{font-family:var(--body);font-weight:600}
 .steps{list-style:none;margin:34px 0 36px;padding:0;max-width:470px}
 .steps li{display:grid;grid-template-columns:48px 1fr;padding:15px 0;border-top:1px solid var(--line);color:var(--muted);font-size:15.5px}
 .steps li:last-child{border-bottom:1px solid var(--line)}
-.steps li span{font-family:var(--title);color:var(--green);font-size:20px;line-height:1.2}
+.steps li span{font-family:var(--title);font-weight:700;color:var(--green-text);font-size:18px;line-height:1.3}
 .steps b{display:block;color:var(--text);font-size:18px;font-weight:600}
 .demo-note{display:block;margin-top:16px;font-size:12px;color:var(--dim)}
 .device-stage{display:grid;place-items:center;min-height:660px;position:relative}
@@ -149,7 +138,7 @@ h3{font-family:var(--body);font-weight:600}
 .exercise-art .motion{transform-origin:100px 63px;animation:extension 2.4s ease-in-out infinite alternate}
 @keyframes extension{from{transform:rotate(0)}to{transform:rotate(-45deg)}}
 .exercise-art.paused .motion{animation-play-state:paused}
-.timer{font-family:var(--title);font-size:40px;text-align:center;font-variant-numeric:tabular-nums;margin:6px 0}
+.timer{font-family:var(--title);font-weight:700;font-size:40px;text-align:center;font-variant-numeric:tabular-nums;margin:6px 0}
 .rep-row{display:flex;justify-content:space-between;align-items:center;font-size:12px}
 .rep-row b{font-size:20px}
 .rep-row button{background:#232624;border-radius:10px;width:34px;height:32px;font-size:19px}
@@ -171,10 +160,11 @@ h3{font-family:var(--body);font-weight:600}
 .head-row .lead{margin:0;max-width:430px}
 .figures{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,2vw,26px)}
 .figure{background:var(--ink-2);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(24px,2.6vw,38px)}
-.figure strong{display:block;font-family:var(--title);font-weight:500;font-size:clamp(56px,6vw,96px);line-height:.95}
-.figure:nth-child(2) strong{color:var(--green)}
+.figure strong{display:block;font-family:var(--title);font-weight:700;font-size:clamp(56px,6vw,96px);line-height:.95;letter-spacing:-.04em}
+.figure:nth-child(2) strong{color:var(--green-text)}
 .figure:nth-child(3) strong{color:var(--lime)}
-.figure p{margin:18px 0 0;font-size:16px;color:#cfd4d0;max-width:300px}
+[data-theme=light] .figure:nth-child(3) strong{color:var(--text)}
+.figure p{margin:18px 0 0;font-size:16px;color:var(--soft);max-width:300px}
 
 /* Concurrence */
 .compare-card{background:var(--ink-2);border:1px solid var(--line);border-radius:var(--radius);padding:8px;overflow-x:auto}
@@ -183,23 +173,23 @@ h3{font-family:var(--body);font-weight:600}
 .compare tr:last-child td{border-bottom:0}
 .compare th{font-size:14px;font-weight:600;vertical-align:bottom}
 .compare th small{display:block;font-weight:400;color:var(--dim);font-size:12px;margin-top:3px}
-.compare th:first-child,.compare td:first-child{text-align:left;font-weight:500;color:#d7dcd8;width:30%}
+.compare th:first-child,.compare td:first-child{text-align:left;font-weight:500;color:var(--soft);width:30%}
 .compare .is-lyftu{background:#1cec8414}
 .compare th.is-lyftu{border-radius:16px 16px 0 0}
 .compare tr:last-child .is-lyftu{border-radius:0 0 16px 16px}
-.compare th.is-lyftu svg{height:22px;width:auto;margin:auto;color:#fff}
-.compare .yes{color:var(--green);font-weight:700;font-size:18px}
-.compare .no{color:#4d534f}
+.compare th.is-lyftu svg{height:22px;width:auto;margin:auto;color:var(--logo)}
+.compare .yes{color:var(--green-text);font-weight:700;font-size:18px}
+.compare .no{color:var(--dim)}
 .compare .txt{font-size:13px;color:var(--muted)}
 .compare-note{font-size:12px;color:var(--dim);margin:14px 4px 0}
 
 /* Avis */
 .reviews{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,2vw,26px)}
-.review{margin:0;background:var(--paper);color:var(--ink);border-radius:var(--radius);padding:clamp(26px,2.6vw,36px);display:flex;flex-direction:column;justify-content:space-between;gap:34px;position:relative;min-height:300px}
+.review{margin:0;background:var(--review-bg);color:var(--review-text);border-radius:var(--radius);padding:clamp(26px,2.6vw,36px);display:flex;flex-direction:column;justify-content:space-between;gap:34px;position:relative;min-height:300px}
 .review blockquote{margin:0;font-size:clamp(19px,1.6vw,23px);line-height:1.35;font-weight:500}
-.review blockquote::before{content:"“";display:block;font-family:var(--title);font-size:72px;line-height:.55;color:#0fbf6a;margin-bottom:14px}
-.review figcaption{font-size:13.5px;color:#545b56}
-.review figcaption b{display:block;color:var(--ink);font-size:15px}
+.review blockquote::before{content:"“";display:block;font-family:var(--title);font-weight:700;font-size:72px;line-height:.55;color:#0fbf6a;margin-bottom:14px}
+.review figcaption{font-size:13.5px;color:var(--review-muted)}
+.review figcaption b{display:block;color:var(--review-text);font-size:15px}
 .sample{position:absolute;top:18px;right:18px;font-size:10px;font-weight:700;letter-spacing:.12em;border:1px dashed #8b928d;color:#6b726d;padding:3px 8px;border-radius:999px}
 .reviews-note{font-size:12px;color:var(--dim);margin:16px 4px 0}
 
@@ -210,14 +200,16 @@ h3{font-family:var(--body);font-weight:600}
 /* Pros */
 .checks{list-style:none;margin:30px 0 0;padding:0}
 .checks li{display:flex;gap:16px;align-items:baseline;padding:16px 0;border-top:1px solid var(--line);font-size:18px;font-weight:500}
-.checks li::before{content:"✓";color:var(--green);font-weight:700}
+.checks li::before{content:"✓";color:var(--green-text);font-weight:700}
 
 /* Bêta */
 .beta{padding-bottom:clamp(90px,12vh,140px)}
 .beta-card{position:relative;overflow:hidden;border-radius:32px;padding:clamp(32px,6vw,90px);background:radial-gradient(120% 140% at 0% 100%,#00f078 0%,#0c6e47 36%,#0b1a14 70%,#0b0c0b 100%);border:1px solid #1f3a2c}
 .beta-card .split{align-items:end}
-.beta-card h2{font-size:clamp(54px,8vw,128px)}
+.beta-card h2{font-size:clamp(54px,8vw,128px);color:#fff}
 .beta-card p{color:#d9e5dd}
+.beta-card .kicker{color:var(--green)}
+.beta-card .form input,.beta-card .form select{color:#f2f4f1}
 .form{display:grid;gap:12px}
 .name-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .form input,.form select{width:100%;background:#0b0c0bcc;border:1px solid #ffffff2a;border-radius:14px;padding:15px 16px;color:var(--text);outline:none;transition:border-color .2s}
@@ -229,7 +221,7 @@ h3{font-family:var(--body);font-weight:600}
 
 /* Footer */
 .footer{display:flex;justify-content:space-between;align-items:center;gap:20px;padding-block:34px 44px;color:var(--dim);font-size:13px;border-top:1px solid var(--line)}
-.footer svg{height:26px;width:auto;color:#fff}
+.footer svg{height:26px;width:auto;color:var(--logo)}
 
 /* ---------- Apparition au scroll ---------- */
 .js .reveal{opacity:0;transform:translateY(34px);transition:opacity .9s cubic-bezier(.22,1,.36,1),transform 1s cubic-bezier(.22,1,.36,1);transition-delay:calc(var(--d,0)*90ms)}
@@ -270,6 +262,30 @@ h3{font-family:var(--body);font-weight:600}
   .js .reveal{opacity:1;transform:none;transition:none}
   .scroll-hint i,.exercise-art .motion{animation:none}
 }
+
+/* ---------- Mode clair ---------- */
+[data-theme=light]{
+  --bg:#f5f6f2;--ink-2:#ffffff;--line:#dfe3dd;--line-2:#c9cfc9;
+  --text:#0e100e;--soft:#3c423e;--muted:#59605b;--dim:#7a817c;
+  --logo:#141614;--veil:#f5f6f2d9;--green-text:#08a659;--dot:#0e100e;
+  --review-bg:#ffffff;--review-text:#0e100e;--review-muted:#59605b;
+}
+[data-theme=light] .pillar,[data-theme=light] .figure,[data-theme=light] .compare-card,[data-theme=light] .review{box-shadow:0 1px 0 #0000000a,0 18px 40px -28px #0e100e40}
+[data-theme=light] .review{border:1px solid var(--line)}
+[data-theme=light] .device-stage::before{background:radial-gradient(circle,#1cec8455,transparent 66%)}
+[data-theme=light] .kicker::before{background:var(--green)}
+html{color-scheme:dark}
+[data-theme=light]{color-scheme:light}
+body,.pillar,.figure,.compare-card,.review{transition:background-color .45s ease,color .45s ease,border-color .45s ease}
+
+/* Bouton de thème */
+.nav-right{display:flex;align-items:center;gap:12px}
+.theme-toggle{width:42px;height:42px;border-radius:50%;border:1px solid var(--line-2);background:transparent;color:var(--text);display:grid;place-items:center;transition:background .25s,transform .25s}
+.theme-toggle:hover{background:#80808018;transform:rotate(-12deg)}
+.theme-toggle svg{width:19px;height:19px}
+.theme-toggle .sun{display:none}
+[data-theme=light] .theme-toggle .sun{display:block}
+[data-theme=light] .theme-toggle .moon{display:none}
 </style>
 </head>
 <body>
@@ -281,7 +297,10 @@ h3{font-family:var(--body);font-weight:600}
 <nav class="nav wrap" aria-label="Navigation principale">
   <a class="brand" href="#top" aria-label="Lyftu, retour en haut"><svg viewBox="0 0 922 322"><use href="#logo"/></svg></a>
   <div class="links"><a href="#probleme">Le problème</a><a href="#solution">La solution</a><a href="#preuves">Le marché</a><a href="#pro">Professionnels</a></div>
-  <a class="btn small" href="#beta">Rejoindre la bêta</a>
+  <div class="nav-right">
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Passer en mode clair"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg></button>
+    <a class="btn small" href="#beta">Rejoindre la bêta</a>
+  </div>
 </nav>
 
 <header class="hero" id="top">
@@ -297,11 +316,11 @@ h3{font-family:var(--body);font-weight:600}
     <div class="split">
       <div>
         <p class="kicker reveal">Le problème</p>
-        <h2 class="ring reveal" style="--d:1">Entre deux séances, on décroche.</h2>
+        <h2 class="reveal" style="--d:1">Entre deux séances, on décroche.</h2>
         <p class="lead reveal" style="--d:2">Votre coach ou votre kiné vous donne un programme. Puis vous rentrez chez vous avec une feuille, une vidéo reçue par message ou quelques notes… et la motivation retombe.</p>
       </div>
       <div>
-        <div class="stat reveal"><span>Jusqu'à</span><strong class="ring">70 %</strong><p>des patients ne suivent pas leur programme d'exercices à domicile.</p><small class="source">Source : Essery et al., <i>Disability and Rehabilitation</i>, 2016 (revue systématique).</small></div>
+        <div class="stat reveal"><span>Jusqu'à</span><strong>70 %</strong><p>des patients ne suivent pas leur programme d'exercices à domicile.</p><small class="source">Source : Essery et al., <i>Disability and Rehabilitation</i>, 2016 (revue systématique).</small></div>
         <ul class="pains">
           <li class="reveal" style="--d:1"><div><b>Un programme qui s'éparpille</b>Papier, PDF, captures d'écran : rien n'est au même endroit.</div></li>
           <li class="reveal" style="--d:2"><div><b>Un geste dont on doute</b>Seul chez soi, difficile de savoir si l'on fait bien le mouvement.</div></li>
@@ -313,7 +332,7 @@ h3{font-family:var(--body);font-weight:600}
 
   <section class="promise wrap" id="promesse">
     <p class="kicker reveal">La promesse</p>
-    <h2 class="ring reveal" style="--d:1">Votre programme dans la poche.<br><em>Votre pro dans la boucle.</em></h2>
+    <h2 class="reveal" style="--d:1">Votre programme dans la poche.<br><em>Votre pro dans la boucle.</em></h2>
     <div class="pillars">
       <div class="pillar reveal" style="--d:1"><span>01</span><h3>Toujours le bon programme</h3><p>Les séances préparées par votre coach ou votre kiné, à jour, sur votre téléphone.</p></div>
       <div class="pillar reveal" style="--d:2"><span>02</span><h3>Le bon geste, chez vous</h3><p>Chaque exercice expliqué pas à pas, avec chrono et compteur de répétitions.</p></div>
@@ -325,7 +344,7 @@ h3{font-family:var(--body);font-weight:600}
     <div class="split">
       <div>
         <p class="kicker reveal">La solution</p>
-        <h2 class="ring reveal" style="--d:1">Lyftu, l'appli de vos séances.</h2>
+        <h2 class="reveal" style="--d:1">Lyftu, l'appli de vos séances.</h2>
         <p class="lead reveal" style="--d:2">Une application qui relie ce que prescrit votre professionnel à ce que vous faites vraiment chez vous. Essayez-la directement dans le téléphone.</p>
         <ol class="steps reveal" style="--d:3">
           <li><span>01</span><div><b>Recevez</b>votre programme, préparé par votre coach ou votre kiné.</div></li>
@@ -343,7 +362,7 @@ h3{font-family:var(--body);font-weight:600}
 
   <section class="market wrap" id="preuves">
     <div class="head-row">
-      <div><p class="kicker reveal">Le marché</p><h2 class="ring reveal" style="--d:1">Un besoin qui existe déjà.</h2></div>
+      <div><p class="kicker reveal">Le marché</p><h2 class="reveal" style="--d:1">Un besoin qui existe déjà.</h2></div>
       <p class="lead reveal" style="--d:2">Les pratiquants sont là, les professionnels aussi. Ce qui manque, c'est le lien entre les deux au quotidien.</p>
     </div>
     <div class="figures">
@@ -355,7 +374,7 @@ h3{font-family:var(--body);font-weight:600}
 
   <section class="competition wrap" id="concurrents">
     <div class="head-row">
-      <div><p class="kicker reveal">La concurrence</p><h2 class="ring reveal" style="--d:1">Ce qui existe aujourd'hui.</h2></div>
+      <div><p class="kicker reveal">La concurrence</p><h2 class="reveal" style="--d:1">Ce qui existe aujourd'hui.</h2></div>
       <p class="lead reveal" style="--d:2">Les outils actuels sont pensés soit pour la santé, soit pour le fitness. Lyftu réunit le kiné et le coach autour du même pratiquant.</p>
     </div>
     <div class="compare-card reveal" style="--d:1">
@@ -376,7 +395,7 @@ h3{font-family:var(--body);font-weight:600}
 
   <section class="opinions wrap" id="avis">
     <div class="head-row">
-      <div><p class="kicker reveal">Les avis</p><h2 class="ring reveal" style="--d:1">Ce qu'en disent les premiers utilisateurs.</h2></div>
+      <div><p class="kicker reveal">Les avis</p><h2 class="reveal" style="--d:1">Ce qu'en disent les premiers utilisateurs.</h2></div>
       <p class="lead reveal" style="--d:2">Les retours recueillis pendant nos entretiens avec des pratiquants et des professionnels.</p>
     </div>
     <div class="reviews">
@@ -388,13 +407,13 @@ h3{font-family:var(--body);font-weight:600}
   </section>
 
   <section class="film wrap" id="video">
-    <div class="head-row"><div><p class="kicker reveal">En vidéo</p><h2 class="ring reveal" style="--d:1">Lyftu en mouvement.</h2></div></div>
+    <div class="head-row"><div><p class="kicker reveal">En vidéo</p><h2 class="reveal" style="--d:1">Lyftu en mouvement.</h2></div></div>
     <iframe class="reveal" style="--d:1" data-src="https://www.youtube-nocookie.com/embed/k7alqZDGF68?autoplay=1&amp;mute=1&amp;loop=1&amp;playlist=k7alqZDGF68&amp;playsinline=1&amp;rel=0" title="Vidéo de présentation Lyftu" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
   </section>
 
   <section class="pro wrap" id="pro">
     <div class="split">
-      <div><p class="kicker reveal">Professionnels</p><h2 class="ring reveal" style="--d:1">Pour ceux qui accompagnent.</h2></div>
+      <div><p class="kicker reveal">Professionnels</p><h2 class="reveal" style="--d:1">Pour ceux qui accompagnent.</h2></div>
       <div>
         <p class="lead reveal" style="--d:1">Une seule plateforme pour vos programmes et le suivi de vos clients, y compris lorsque vous ne les voyez pas en personne.</p>
         <ul class="checks">
@@ -409,7 +428,7 @@ h3{font-family:var(--body);font-weight:600}
   <section class="beta wrap" id="beta">
     <div class="beta-card reveal">
       <div class="split">
-        <div><p class="kicker">La bêta</p><h2 class="ring">On reprend&nbsp;?</h2><p class="lead">Découvrez le parcours d'inscription à la future bêta de Lyftu.</p></div>
+        <div><p class="kicker">La bêta</p><h2>On reprend&nbsp;?</h2><p class="lead">Découvrez le parcours d'inscription à la future bêta de Lyftu.</p></div>
         <form class="form" id="form">
           <div class="name-row"><input type="text" name="prenom" placeholder="Prénom" aria-label="Prénom" autocomplete="given-name" required><input type="text" name="nom" placeholder="Nom" aria-label="Nom" autocomplete="family-name" required></div>
           <input type="email" name="email" autocomplete="email" placeholder="Votre e-mail" aria-label="Adresse e-mail" required>
@@ -429,28 +448,11 @@ h3{font-family:var(--body);font-weight:600}
 document.documentElement.classList.add('js');
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ---------- Accents dessinés pour Ring Rome (police démo sans accents) ---------- */
-const ACC={'é':['e','ac'],'è':['e','gr'],'ê':['e','ci'],'ë':['e','di'],'à':['a','gr'],'â':['a','ci'],'ù':['u','gr'],'û':['u','ci'],'ô':['o','ci'],'ç':['c','ce'],'É':['E','ac up'],'È':['E','gr up'],'À':['A','gr up'],'Ê':['E','ci up']};
-function ringify(el){
-  el.setAttribute('aria-label',el.textContent.replace(/\s+/g,' ').trim());
-  {const w0=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);while(w0.nextNode())w0.currentNode.nodeValue=w0.currentNode.nodeValue.replace(/'/g,'’')}
-  const walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const nodes=[];while(walk.nextNode())nodes.push(walk.currentNode);
-  nodes.forEach(n=>{
-    if(!/[éèêëàâùûôçÉÈÀÊ]/.test(n.nodeValue))return;
-    const frag=document.createDocumentFragment();
-    n.nodeValue.split(/(\s+)/).forEach(part=>{
-      if(!/[éèêëàâùûôçÉÈÀÊ]/.test(part)){frag.appendChild(document.createTextNode(part));return}
-      const w=document.createElement('span');w.className='word';
-      for(const ch of part){
-        if(ACC[ch]){const s=document.createElement('span');s.className='acc '+ACC[ch][1];s.textContent=ACC[ch][0];w.appendChild(s)}
-        else w.appendChild(document.createTextNode(ch));
-      }
-      w.setAttribute('aria-hidden','true');frag.appendChild(w);
-    });
-    n.parentNode.replaceChild(frag,n);
-  });
-}
-document.querySelectorAll('.ring').forEach(ringify);
+/* ---------- Mode clair / sombre ---------- */
+const themeBtn=document.getElementById('theme-toggle'),themeMeta=document.querySelector('meta[name=theme-color]');
+function applyTheme(th){document.documentElement.dataset.theme=th;themeBtn.setAttribute('aria-label',th==='light'?'Passer en mode sombre':'Passer en mode clair');themeMeta.content=th==='light'?'#f5f6f2':'#0b0c0b'}
+applyTheme(document.documentElement.dataset.theme||'dark');
+themeBtn.addEventListener('click',()=>{const th=document.documentElement.dataset.theme==='light'?'dark':'light';applyTheme(th);try{localStorage.setItem('lyftu-theme',th)}catch(e){}});
 
 /* ---------- Apparition au scroll ---------- */
 const reveals=document.querySelectorAll('.reveal');
@@ -466,112 +468,181 @@ if('IntersectionObserver' in window){
 }else player.src=player.dataset.src;
 
 /* ---------- Le trait (plan de travail 13) qui parcourt toute la page ---------- */
-const DA=[[56,390],[63,371],[70,352],[80,334],[93,319],[110,308],[129,302],[149,298],[169,297],[189,299],[209,304],[227,313],[242,327],[253,344],[262,362],[270,380],[277,400],[281,419],[282,440],[282,460],[281,480],[278,500],[275,520],[271,540],[266,559],[260,579],[254,598],[246,617],[238,635],[228,653],[218,671],[207,687],[194,703],[180,718],[164,730],[145,737],[125,740],[106,735],[91,722],[83,704],[80,684],[80,663],[81,643],[84,623],[88,603],[94,584],[101,565],[110,547],[119,529],[128,511],[138,493],[148,476],[159,458],[170,441],[181,425],[193,408],[206,393],[220,378],[232,362],[244,346],[256,329],[268,313],[281,297],[295,283],[310,269],[324,255],[339,241],[354,228],[370,215],[386,203],[403,192],[421,182],[439,174],[459,169],[479,167],[499,169],[517,179],[530,194],[536,213],[537,234],[536,254],[531,274],[526,293],[519,312],[512,331],[504,350],[497,368],[489,387],[481,406],[474,425],[467,444],[462,463],[457,483],[455,503],[456,523],[462,543],[475,558],[492,568],[512,570],[532,566],[551,558],[567,547],[582,533],[596,518],[608,502],[620,486],[632,469],[643,452],[654,435],[665,418],[676,401],[687,384],[699,368],[711,352],[723,336],[737,320],[752,307],[768,295],[787,287],[806,283],[826,284],[845,292],[860,306],[868,324],[871,344],[870,364],[867,384],[862,404],[856,423],[848,442],[840,460],[832,479],[823,497],[815,516],[806,534],[798,553],[790,571],[782,590],[775,609],[769,628],[764,648],[762,668],[761,688],[764,708],[770,727],[782,743],[799,755],[818,762],[838,763],[858,761],[877,754],[894,744],[908,729],[919,712],[927,694],[932,674],[938,654],[942,635]];
+const DA=[[60,392],[60,378],[62,364],[66,351],[73,339],[82,328],[93,319],[105,312],[118,306],[131,302],[145,299],[159,297],[173,297],[187,299],[200,302],[214,307],[226,314],[236,323],[246,334],[254,345],[260,358],[266,370],[270,384],[274,398],[276,411],[278,425],[280,439],[280,453],[281,467],[280,481],[280,496],[278,510],[276,523],[274,537],[271,551],[268,565],[263,578],[258,591],[253,604],[247,617],[241,630],[234,642],[227,654],[219,666],[212,678],[203,689],[195,700],[186,711],[176,721],[165,730],[153,736],[139,739],[125,736],[113,729],[103,719],[95,708],[88,695],[83,682],[80,669],[78,655],[78,641],[80,627],[82,613],[86,599],[90,586],[95,573],[101,560],[107,547],[114,535],[120,523],[128,510],[135,498],[142,487],[150,475],[158,463],[166,451],[174,440],[182,428],[190,417],[198,405],[206,394],[215,382],[223,371],[232,360],[240,349],[249,338],[258,327],[267,316],[276,305],[285,295],[294,284],[304,274],[313,264],[323,254],[333,244],[344,235],[355,226],[366,217],[377,209],[389,201],[401,193],[413,186],[426,180],[438,174],[452,170],[466,167],[480,166],[493,168],[506,175],[515,185],[523,197],[528,210],[532,223],[535,237],[535,251],[535,265],[532,279],[529,293],[525,306],[520,320],[515,332],[509,345],[503,358],[496,370],[490,383],[484,396],[478,408],[472,421],[467,434],[463,448],[459,461],[456,475],[455,489],[455,503],[457,517],[461,531],[467,544],[475,555],[486,563],[499,567],[513,567],[527,563],[540,559],[553,553],[565,546],[577,538],[587,528],[597,518],[607,508],[616,497],[624,486],[632,474],[639,462],[646,450],[653,438],[660,426],[668,414],[674,401],[682,389],[689,377],[697,366],[705,354],[714,343],[723,332],[732,322],[743,313],[754,305],[767,298],[780,293],[794,290],[808,290],[822,292],[835,295],[848,302],[859,311],[867,322],[871,335],[873,349],[873,363],[871,377],[868,391],[865,405],[860,418],[856,431],[850,444],[844,457],[838,470],[832,482],[825,494],[818,507],[811,519],[804,531],[798,544],[792,556],[786,569],[780,582],[776,596],[772,609],[770,623],[767,637],[766,651],[766,665],[766,679],[768,693],[770,707],[774,720],[780,733],[788,744],[798,754],[811,760],[825,763],[839,763],[853,761],[866,757],[879,752],[891,745],[903,737],[913,727],[922,716],[928,704],[932,690],[933,676],[934,662],[937,648],[941,635]];
 const trail=document.getElementById('trail'),tpath=document.getElementById('trail-path'),tdot=document.getElementById('trail-dot');
-let samples=[],stepLen=8,total=0,heroLen=0,curLen=0,introStart=null,raf=null;
-function catmull(P){
-  let d='M'+P[0][0].toFixed(1)+','+P[0][1].toFixed(1);
+let PX=[],PY=[],CUM=[],RMAX=[],total=0,heroLen=0,curLen=0,introStart=null,introDone=false,raf=null;
+const INTRO_MS=2800;
+
+/* Catmull-Rom centripète : passe par chaque point sans boucle parasite ni dépassement */
+function crDense(P,step){
+  const out=[P[0]];
+  const tj=(a,b)=>Math.max(1e-4,Math.sqrt(Math.hypot(b[0]-a[0],b[1]-a[1])));
   for(let i=0;i<P.length-1;i++){
-    const p0=P[i-1]||P[i],p1=P[i],p2=P[i+1],p3=P[i+2]||P[i+1];
-    d+=' C'+(p1[0]+(p2[0]-p0[0])/6).toFixed(1)+','+(p1[1]+(p2[1]-p0[1])/6).toFixed(1)+' '+(p2[0]-(p3[0]-p1[0])/6).toFixed(1)+','+(p2[1]-(p3[1]-p1[1])/6).toFixed(1)+' '+p2[0].toFixed(1)+','+p2[1].toFixed(1);
+    const p0=P[i-1]||[2*P[i][0]-P[i+1][0],2*P[i][1]-P[i+1][1]],p1=P[i],p2=P[i+1],p3=P[i+2]||[2*P[i+1][0]-P[i][0],2*P[i+1][1]-P[i][1]];
+    const t0=0,t1=t0+tj(p0,p1),t2=t1+tj(p1,p2),t3=t2+tj(p2,p3);
+    const n=Math.max(1,Math.ceil(Math.hypot(p2[0]-p1[0],p2[1]-p1[1])/step));
+    for(let k=1;k<=n;k++){
+      const t=t1+(t2-t1)*k/n;
+      const L=(a,b,ta,tb)=>[(tb-t)/(tb-ta)*a[0]+(t-ta)/(tb-ta)*b[0],(tb-t)/(tb-ta)*a[1]+(t-ta)/(tb-ta)*b[1]];
+      const A1=L(p0,p1,t0,t1),A2=L(p1,p2,t1,t2),A3=L(p2,p3,t2,t3);
+      const B1=L(A1,A2,t0,t2),B2=L(A2,A3,t1,t3);
+      out.push(L(B1,B2,t1,t2));
+    }
   }
-  return d;
+  return out;
 }
-function loopAt(pts,cx,cy,r,dir){
-  // DA-style curl: goes up and around, then carries on in the same direction (dir = 1 to the right, -1 to the left)
-  const k=[[-1.25,.15],[-.55,.05],[.15,-.25],[.55,-1],[.15,-1.75],[-.55,-1.65],[-.75,-1],[-.35,-.2],[.4,.1],[1.25,.2]];
-  k.forEach(([x,y])=>pts.push([cx+x*r*dir,cy+y*r]));
+/* Rééchantillonnage régulier puis lissage gaussien : supprime tout tremblement */
+function resample(P,step){
+  const out=[P[0]];let acc=0;
+  for(let i=1;i<P.length;i++){
+    let a=P[i-1],b=P[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    while(acc+d>=step){const r=(step-acc)/d;a=[a[0]+(b[0]-a[0])*r,a[1]+(b[1]-a[1])*r];out.push(a);d=Math.hypot(b[0]-a[0],b[1]-a[1]);acc=0}
+    acc+=d;
+  }
+  out.push(P[P.length-1]);return out;
 }
+function gauss(P,sigma){
+  const R=Math.ceil(sigma*3),w=[];let sum=0;for(let k=-R;k<=R;k++){const v=Math.exp(-k*k/(2*sigma*sigma));w.push(v);sum+=v}
+  const n=P.length,out=new Array(n);
+  for(let i=0;i<n;i++){
+    let x=0,y=0;for(let k=-R;k<=R;k++){const q=P[Math.min(n-1,Math.max(0,i+k))];x+=q[0]*w[k+R];y+=q[1]*w[k+R]}
+    out[i]=[x/sum,y/sum];
+  }
+  return out;
+}
+/* Boucle dans l'esprit de la DA : une trochoïde (le trait avance, tourne sur lui-même, repart) */
+function loopPts(mid,y,h,dir,tiltDeg){
+  // trochoïde : x = a·t − b·sin t, y = −b(1 + cos t) ; b nettement > a donne une boucle bien ronde, légèrement penchée comme sur la DA
+  const pts=[],a=h*.2,b=h*.5,th=(tiltDeg||0)*Math.PI/180,c=Math.cos(th),s=Math.sin(th);
+  for(let i=0;i<=64;i++){
+    const t=-Math.PI+2*Math.PI*i/64,x=dir*(a*t-b*Math.sin(t)),yy=-b*(1+Math.cos(t));
+    pts.push([mid+x*c-yy*s*dir,y+x*s*dir+yy*c]);
+  }
+  return pts;
+}
+function arcPts(cx,cy,r,a0,a1){const n=Math.max(6,Math.ceil(Math.abs(a1-a0)*r/10)),out=[];for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;out.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}return out}
+
 function build(){
   const W=document.documentElement.clientWidth;
   trail.style.height='0px';
   const H=document.documentElement.scrollHeight;
   trail.setAttribute('width',W);trail.setAttribute('height',H);trail.style.width=W+'px';trail.style.height=H+'px';trail.setAttribute('viewBox','0 0 '+W+' '+H);
-  const sw=Math.max(12,Math.min(34,W*.022));
+  const sw=Math.max(12,Math.min(32,W*.021));
   tpath.style.strokeWidth=sw;tdot.setAttribute('r',sw*.62);
-  const lane=Math.max(sw*1.1,Math.min(W*.03,56));
-  const r=Math.max(26,Math.min(W*.034,62));
+  const lane=Math.max(sw*1.05,Math.min(W*.03,54));
+  const R=Math.max(40,Math.min(W*.09,150));          // rayon des virages
+  const LH=Math.max(96,Math.min(W*.14,230));         // hauteur des boucles
   const top=el=>el.getBoundingClientRect().top+scrollY;
   const pts=[];
-  /* 1. Hero : le motif de la DA, à l'échelle de l'écran */
+  const add=arr=>arr.forEach(p=>pts.push(p));
+
+  /* 1. Hero : le motif de la DA */
   const hero=document.querySelector('.hero'),hT=top(hero),hH=hero.offsetHeight;
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;DA.forEach(([x,y])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)});
   const portrait=W<hH*.8;
-  const sy=portrait?(hH*.5)/(y1-y0):Math.min(W*1.06/(x1-x0),hH*.78/(y1-y0));
-  const sx=portrait?sy:Math.min(sy*1.4,Math.max(sy,(W+sw*2)/(x1-x0)));
-  const ox=W/2-(x0+x1)/2*sx+(portrait?W*.12:0),oy=hT+hH*(portrait?.5:.52)-(y0+y1)/2*sy;
+  const rightX=W-lane,leftX=lane,endX=rightX-R*2.2;
+  let sy,sx;
+  if(portrait){sy=sx=(hH*.5)/(y1-y0)}
+  else{sy=Math.min(hH*.76/(y1-y0),(endX+sw*1.5)/(x1-x0));sx=Math.min(sy*1.4,(endX+sw*1.5)/(x1-x0))}
+  const ox=endX-x1*sx,oy=hT+hH*.5-(y0+y1)/2*sy;
   const map=([x,y])=>[ox+x*sx,oy+y*sy];
-  const first=map(DA[0]),second=map(DA[3]);
-  const dx=second[0]-first[0],dy=second[1]-first[1],k=(first[0]+sw*3)/Math.max(1,dx);pts.push([first[0]-dx*k,first[1]-dy*k]);
-  DA.forEach(p=>pts.push(map(p)));
-  const heroEndIdx=pts.length-1;
-  /* 2. Puis de section en section : couloirs sur les bords, traversées dans les marges */
-  let side=1; // 1 = droite, -1 = gauche
-  const laneX=sd=>sd>0?W-lane:lane;
-  pts.push([Math.min(W-lane*.6,pts[pts.length-1][0]+r*.6),hT+hH*.9]);
-  pts.push([laneX(1),hT+hH+r*.4]);
+  const first=map(DA[0]),second=map(DA[4]);
+  const dx=second[0]-first[0],dy=second[1]-first[1],k=(first[0]+sw*4)/Math.max(1,dx);
+  pts.push([first[0]-dx*k,first[1]-dy*k]);
+  add(DA.map(map));
+  /* sortie du hero : le trait se recourbe vers le couloir de droite */
+  const E=pts[pts.length-1];
+  // le trait finit en montant : il fait une arche puis redescend dans le couloir de droite
+  const exitY=Math.max(E[1]+R*1.2,hT+hH*.92);
+  pts.push([E[0]+(rightX-E[0])*.12,E[1]-R*.85]);
+  pts.push([E[0]+(rightX-E[0])*.5,E[1]-R*1.25]);
+  pts.push([rightX-R*.08,E[1]-R*.55]);
+  pts.push([rightX,E[1]+R*.4]);
+  pts.push([rightX,exitY]);
+  const heroEnd=[rightX,exitY];
+
+  /* 2. Section après section : couloir vertical, virage, boucle, virage, couloir opposé */
+  let side=1;const laneX=s=>s>0?rightX:leftX;
   const secs=[...document.querySelectorAll('main>section')];
   secs.forEach((sec,i)=>{
-    const t=top(sec),h=sec.offsetHeight;
-    const padTop=parseFloat(getComputedStyle(sec).paddingTop)||100;
+    const t=top(sec),padTop=parseFloat(getComputedStyle(sec).paddingTop)||120;
+    const Y=t+padTop*.45;                               // ligne de traversée dans la marge
+    const tilt=R*.22;
+    const X=laneX(side),dir=-side;                      // on traverse vers l'autre bord
     const last=i===secs.length-1;
+    pts.push([X,Y-tilt-R*1.6]);
+    // virage du couloir vers l'horizontale
+    add((side>0?arcPts(X-R,Y-R,R,0,Math.PI/2):arcPts(X+R,Y-R,R,Math.PI,Math.PI/2)).map(([x,y])=>[x,y-tilt]));
     if(last){
-      // le trait arrive sur la carte bêta et s'arrête au-dessus du titre
-      const yy=t+padTop*.45;
-      pts.push([laneX(side),yy-r*.2]);
-      loopAt(pts,W*.5,yy,r,-side);
-      pts.push([W*.5-side*r*2.2,yy+r*.15]);
+      // arrivée : une dernière boucle au centre, au-dessus de la carte bêta
+      const cx=W/2;pts.push([cx-dir*LH*1.4,Y]);add(loopPts(cx,Y,LH,dir,12));
+      pts.push([cx+dir*LH*1.2,Y+LH*.05]);
       return;
     }
-    const cross=i%2===0||i===1;
-    const yy=t+padTop*.5;
-    if(cross){
-      const nside=-side;
-      pts.push([laneX(side),yy-r*1.1]);
-      const cx=W*(side>0?.62:.38)+(i%3-1)*W*.06;
-      if(i%2===0)loopAt(pts,cx,yy,r,nside);
-      else{pts.push([W*.5,yy+r*.2])}
-      pts.push([laneX(nside),yy+r*1.2]);
-      side=nside;
-    }
-    pts.push([laneX(side)+(side>0?-1:1)*lane*.15,t+h*.45]);
-    pts.push([laneX(side),t+h-r*.6]);
+    const nx=laneX(-side);
+    const cx=W*(.5+dir*(i%3-1)*.12);
+    const span=LH*.2*Math.PI;
+    pts.push([cx-dir*span*1.7,Y-tilt*.5]);
+    add(loopPts(cx,Y,LH,dir,i%2?-14:14));
+    pts.push([cx+dir*span*1.7,Y+tilt*.5]);
+    // virage de l'horizontale vers le couloir opposé
+    add((dir<0?arcPts(nx+R,Y+R,R,-Math.PI/2,-Math.PI):arcPts(nx-R,Y+R,R,-Math.PI/2,0)).map(([x,y])=>[x,y+tilt]));
+    side=-side;
+    const nextTop=i+1<secs.length?top(secs[i+1]):H;
+    pts.push([nx,Y+tilt+R*1.6]);
+    pts.push([nx,Math.max(Y+R*1.7,nextTop-R*1.2)]);
   });
-  tpath.setAttribute('d',catmull(pts));
-  total=tpath.getTotalLength();
-  // longueur du segment du hero
-  const tmp=document.createElementNS('http://www.w3.org/2000/svg','path');tmp.setAttribute('d',catmull(pts.slice(0,heroEndIdx+1)));trail.appendChild(tmp);heroLen=tmp.getTotalLength();tmp.remove();
-  stepLen=Math.max(6,total/1400);samples=[];let maxY=-1e9;
-  for(let l=0;l<=total;l+=stepLen){const p=tpath.getPointAtLength(l);maxY=Math.max(maxY,p.y);samples.push([p.x,p.y,maxY])}
+
+  /* 3. Courbe dense, régulière et lissée */
+  let D=crDense(pts,5);D=resample(D,4);D=gauss(D,Math.max(1.5,sw*.4/4));
+  const n=D.length;PX=new Float32Array(n);PY=new Float32Array(n);CUM=new Float32Array(n);RMAX=new Float32Array(n);
+  let d='M'+D[0][0].toFixed(1)+' '+D[0][1].toFixed(1),acc=0,m=-1e9,best=1e18,heroIdx=0;
+  for(let i=0;i<n;i++){
+    PX[i]=D[i][0];PY[i]=D[i][1];
+    if(i){acc+=Math.hypot(PX[i]-PX[i-1],PY[i]-PY[i-1]);d+='L'+PX[i].toFixed(1)+' '+PY[i].toFixed(1)}
+    CUM[i]=acc;m=Math.max(m,PY[i]);RMAX[i]=m;
+    const dd=Math.hypot(PX[i]-heroEnd[0],PY[i]-heroEnd[1]);if(dd<best){best=dd;heroIdx=i}
+  }
+  total=acc;heroLen=CUM[heroIdx];
+  tpath.setAttribute('d',d);tpath.setAttribute('pathLength',total);
   tpath.style.strokeDasharray=total+' '+(total+10);
   if(reduceMotion){curLen=total;paint();return}
   paint();
   if(!raf)raf=requestAnimationFrame(tick);
 }
 function lenForY(y){
-  let lo=0,hi=samples.length-1;
-  if(y<=samples[0][2])return 0;if(y>=samples[hi][2])return total;
-  while(lo<hi){const m=(lo+hi)>>1;if(samples[m][2]<y)lo=m+1;else hi=m}
-  return lo*stepLen;
+  const n=RMAX.length;if(!n)return 0;
+  if(y<=RMAX[0])return 0;if(y>=RMAX[n-1])return total;
+  let lo=0,hi=n-1;while(lo<hi){const m=(lo+hi)>>1;if(RMAX[m]<y)lo=m+1;else hi=m}
+  return CUM[lo];
 }
+function idxForLen(L){let lo=0,hi=CUM.length-1;while(lo<hi){const m=(lo+hi)>>1;if(CUM[m]<L)lo=m+1;else hi=m}return lo}
 function paint(){
   tpath.style.strokeDashoffset=Math.max(0,total-curLen);
-  const i=Math.min(samples.length-1,Math.round(curLen/stepLen)),p=samples[i]||[0,0];
-  tdot.setAttribute('cx',p[0]);tdot.setAttribute('cy',p[1]);
+  const i=idxForLen(curLen);
+  tdot.setAttribute('cx',PX[i]||0);tdot.setAttribute('cy',PY[i]||0);
   tdot.style.opacity=curLen>2&&curLen<total-2?1:0;
 }
-const ease=t=>1-Math.pow(1-t,3);
+const easeInOut=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 function tick(now){
   if(introStart===null)introStart=now;
-  const intro=heroLen*ease(Math.min(1,(now-introStart)/2400));
-  const target=Math.max(intro,lenForY(scrollY+innerHeight*.72));
-  curLen+=(target-curLen)*.09;
-  if(Math.abs(target-curLen)<.3)curLen=target;
+  let target;
+  if(!introDone){
+    // l'intro part du tout début du trait, quelle que soit la position de scroll
+    const p=Math.min(1,(now-introStart)/INTRO_MS);
+    curLen=heroLen*easeInOut(p);
+    if(p>=1)introDone=true;
+  }else{
+    target=Math.max(heroLen,lenForY(scrollY+innerHeight*.72));
+    curLen+=(target-curLen)*.085;
+    if(Math.abs(target-curLen)<.3)curLen=target;
+  }
   paint();
   raf=requestAnimationFrame(tick);
 }
-let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(build,150)});
-(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>{build();setTimeout(build,600)});
+let rt,lastW=document.documentElement.clientWidth;
+addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{build()},150)});
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>{build();setTimeout(build,700)});
 
 /* ---------- Démo interactive de l'application ---------- */
 const app=document.querySelector('#appbody');let view='home',reps=0,seconds=0,running=false,interval=null,completed=false,feeling='';const time=()=>String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
@@ -584,9 +655,6 @@ else if(view==='finish'){app.innerHTML='<span class="tag">MON SUIVI</span><div c
 else {app.innerHTML='<span class="tag">EXPLORER</span><h3>Les professionnels</h3><p class="sub">Profils fictifs de démonstration.</p>'+coach+'<div class="coach"><span class="avatar">CB</span><div><b>Camille B.</b><small>Coach sportif · profil fictif</small></div></div><div class="coach"><span class="avatar">SL</span><div><b>Sarah L.</b><small>Kinésithérapeute · profil fictif</small></div></div><button class="appbutton" data-action="invite">J’ai déjà un professionnel</button><p class="sub" id="invite"></p>'}}
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go){show(b.dataset.go);return}switch(b.dataset.action){case'plus':reps=Math.min(10,reps+1);render();break;case'minus':reps=Math.max(0,reps-1);render();break;case'timer':if(running){stop()}else{running=true;interval=setInterval(()=>{seconds++;const t=document.querySelector('#timer');if(t)t.textContent=time()},1000)}render();break;case'complete':stop();completed=true;show('finish');break;case'report':feeling=document.querySelector('#feeling').value;document.querySelector('#report').textContent=feeling?'Bilan préparé (démo, aucun envoi).':'Choisissez votre ressenti.';break;case'invite':document.querySelector('#invite').textContent='Dans Lyftu, vous pourrez saisir le code transmis par votre professionnel.';break}});app.addEventListener('change',e=>{if(e.target.id==='feeling')feeling=e.target.value});show('home');document.querySelector('#form').onsubmit=e=>{e.preventDefault();const prenom=e.target.prenom.value.trim();document.querySelector('#feedback').textContent='Merci '+prenom+', parcours de démonstration terminé. Aucune inscription réelle effectuée.'};
 
-/* titres de l'appli en Ring Rome, avec les accents dessinés */
-const ringApp=()=>document.querySelectorAll('#appbody h3,#appbody h4,.session h4').forEach(h=>{if(!h.dataset.ring){h.dataset.ring=1;ringify(h)}});
-new MutationObserver(ringApp).observe(document.querySelector('#appbody'),{childList:true});ringApp();
 </script>
 </body>
 </html>

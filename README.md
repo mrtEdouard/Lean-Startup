@@ -37,5 +37,5 @@ Le projet est une page statique dans `landing-page/`. Servez ce dossier avec un 
 ## Direction artistique
 
 Les éléments de la DA sont dans `DA/` : logos (plans de travail 7, 9, 11, 12), motif du trait (plan de travail 13), couleurs (`codecouleur.css` : `#1cec84`, `#defe5a`) et polices.
-La landing utilise Ring Rome Medium pour les titres et Outfit pour le reste (copies dans `landing-page/fonts/`).
-La version démo de Ring Rome n'a ni accents ni ponctuation : la page les dessine en CSS par-dessus les lettres de base. Pour un usage public, il faudra la licence complète de la police.
+La landing utilise Outfit (titres en Bold), copiée dans `landing-page/fonts/`. Elle propose un mode clair et un mode sombre (bouton en haut à droite, choix mémorisé).
+Le trait du plan de travail 13 est redessiné en courbe lisse : il se trace au chargement dans le hero, puis suit le scroll sur toute la page avec une boucle entre chaque section.
