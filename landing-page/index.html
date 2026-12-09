@@ -837,8 +837,18 @@ function build(){
   const LH=Math.max(74,Math.min(W*.14,230));        // taille des boucles
   const top=el=>el.getBoundingClientRect().top+scrollY;
   const C=[];const add=a=>a.forEach(p=>C.push(p));
-  const rightX=W-lane,leftX=lane,laneX=s=>s>0?rightX:leftX;
-  const run=(x,yA,yB)=>{if(yB<=yA+8)return;const n=Math.max(1,Math.round((yB-yA)/220));for(let k=1;k<=n;k++)C.push([x,yA+(yB-yA)*k/n])};
+  /* Couloirs : sur un écran étroit, la marge ne laisse pas assez d'air à côté du texte ;
+     les couloirs passent alors hors de l'écran et le trait n'apparaît qu'entre les sections */
+  const pad=Math.max(24,W*.05),contentLeft=Math.max(0,(W-1320)/2)+pad;
+  const offLanes=contentLeft<lane+sw/2+28;
+  const rightX=offLanes?W+sw*1.6:W-lane,leftX=offLanes?-sw*1.6:lane,laneX=s=>s>0?rightX:leftX;
+  /* Descente le long d'un couloir : de douces ondulations vers l'extérieur de la page (jamais vers le texte) */
+  const run=(x,yA,yB)=>{
+    if(yB<=yA+8)return;
+    const out=x>W/2?1:-1,amp=offLanes?0:Math.min(72,lane*1.2+sw*.8),wl=Math.max(380,Math.min(620,(yB-yA)/2));
+    const waves=Math.max(1,Math.round((yB-yA)/wl)),steps=waves*4;
+    for(let k=1;k<=steps;k++){const y=yA+(yB-yA)*k/steps,ph=k/4;C.push([x+out*amp*(.5-.5*Math.cos(2*Math.PI*ph)),y])}
+  };
 
   /* 1. Hero : le motif de la DA, coupé à son dernier creux pour repartir vers l'avant */
   const hero=document.querySelector('.hero'),hT=top(hero),hH=hero.offsetHeight;
