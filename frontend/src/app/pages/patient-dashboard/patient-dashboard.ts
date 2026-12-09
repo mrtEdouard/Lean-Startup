@@ -5,8 +5,10 @@ import { RouterLink } from '@angular/router';
 export class PatientDashboard {
   readonly linked = signal(true);
   readonly requestDeclined = signal(false);
+  readonly activeTab = signal('home');
 
   unlink(): void { if (confirm('Mettre fin au suivi avec Jean Dupont ?')) this.linked.set(false); }
   acceptRequest(): void { this.linked.set(true); this.requestDeclined.set(false); }
   declineRequest(): void { this.requestDeclined.set(true); }
+  selectTab(tab: string): void { this.activeTab.set(tab); }
 }

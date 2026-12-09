@@ -37,5 +37,10 @@
 .consent { display: flex; gap: 10px; margin: 22px 0; color: #444; align-items: start; font-size: .78rem; line-height: 1.45; }
 .consent input { margin-top: 3px; }
 .prototype-message { margin-top: 16px; padding: 13px; border: 1px solid #111; font-size: .78rem; line-height: 1.45; }
-@media (max-width: 860px) { .auth-layout { grid-template-columns: 1fr; } .auth-context { min-height: 480px; border-right: 0; border-bottom: 1px solid #111; } }
-@media (max-width: 560px) { .auth-context { min-height: 400px; padding: 48px 20px; } .auth-context h1 { font-size: 3.4rem; } .auth-form-wrap { padding: 46px 20px; } }
+@media (max-width: 860px) { .auth-layout { grid-template-columns: 1fr; } .auth-context { min-height: 330px; padding: 54px 32px; border-right: 0; border-bottom: 1px solid #111; } .auth-context h1{font-size:4rem}.auth-note{margin-top:32px}.auth-form-wrap{padding:58px 32px 80px} }
+@media (max-width: 560px) {
+  .auth-nav{min-height:60px;padding:0 18px}.auth-nav__link{font-size:.72rem}
+  .auth-layout{min-height:calc(100vh - 60px)}.auth-context{display:none}
+  .auth-form-wrap{padding:34px 18px calc(58px + env(safe-area-inset-bottom));place-items:start center}.auth-form h2{font-size:2.35rem}.auth-form__intro{margin-bottom:27px;font-size:.88rem}.field{margin-bottom:16px}.field input,.field select{min-height:52px;font-size:16px}
+  .role-switch button{min-height:50px}.role-login{min-height:58px}.button{min-height:50px}.form-separator{margin:23px 0}.invitation{padding:15px}.consent{font-size:.75rem}
+}
