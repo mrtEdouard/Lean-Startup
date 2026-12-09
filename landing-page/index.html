@@ -19,7 +19,7 @@
 :root{
   --ink:#0b0c0b;--paper:#f2f4f1;--green:#1cec84;--lime:#defe5a;
   --bg:#0b0c0b;--ink-2:#121412;--line:#272b28;--line-2:#3a3f3b;
-  --text:#f2f4f1;--soft:#c3c9c4;--muted:#a3aaa5;--dim:#6f7671;
+  --text:#f2f4f1;--soft:#c3c9c4;--muted:#a3aaa5;--dim:#8b928d;
   --logo:#ffffff;--veil:#0b0c0bcc;--green-text:#1cec84;--dot:#defe5a;
   --review-bg:#f2f4f1;--review-text:#0b0c0b;--review-muted:#545b56;
   --radius:22px;--pad:max(24px,5vw);
@@ -264,7 +264,7 @@ h3{font-family:var(--body);font-weight:600}
 /* ---------- Mode clair ---------- */
 [data-theme=light]{
   --bg:#f5f6f2;--ink-2:#ffffff;--line:#dfe3dd;--line-2:#c9cfc9;
-  --text:#0e100e;--soft:#3c423e;--muted:#59605b;--dim:#7a817c;
+  --text:#0e100e;--soft:#3c423e;--muted:#59605b;--dim:#666d68;
   --logo:#141614;--veil:#f5f6f2d9;--green-text:#08a659;--dot:#0e100e;
   --review-bg:#ffffff;--review-text:#0e100e;--review-muted:#59605b;
 }
@@ -435,6 +435,11 @@ main{transition:opacity .22s ease}
   .dash-stage{min-height:0;padding-block:10px}
 }
 @media(prefers-reduced-motion:reduce){.js [data-for]{animation:none}.switch-thumb{transition:none}main{transition:none}}
+
+/* Mesure du contenu pour placer le trait */
+.measuring .reveal{transform:none!important;transition:none!important}
+/* Petits textes plus lisibles */
+.demo-note{font-size:13px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -853,7 +858,22 @@ function build(){
   add(DAm);
   const V=C[C.length-1];
   const secs=[...document.querySelectorAll('main>section')];
-  const geo=secs.map(sec=>{const t=top(sec),padTop=parseFloat(getComputedStyle(sec).paddingTop)||120;return{t,padTop,Y:t+padTop*.42,tilt:Math.min(R*.25,padTop*.12)}});
+  /* Place libre entre deux sections : on mesure le bas du contenu précédent et le haut du contenu suivant
+     (animations d'apparition neutralisées le temps de la mesure) pour que la boucle n'empiète sur aucun texte */
+  const CONTENT='h1,h2,h3,p,li,small,strong,.btn,.kicker,.stat,.figure,.pillar,.review,.compare-card,.device,.dash,.beta-card,table,.switch,.scroll-hint';
+  document.documentElement.classList.add('measuring');
+  const box=el=>{let a=1e9,b=-1e9;el.querySelectorAll(CONTENT).forEach(n=>{const rs=n.getClientRects();if(!rs.length)return;const r=n.getBoundingClientRect();if(!r.height)return;a=Math.min(a,r.top+scrollY);b=Math.max(b,r.bottom+scrollY)});return{a,b}};
+  const blocks=[hero,...secs].map(box);
+  document.documentElement.classList.remove('measuring');
+  const gap=sw*.9+18;
+  const geo=secs.map((sec,i)=>{
+    const t=top(sec),padTop=parseFloat(getComputedStyle(sec).paddingTop)||120,tilt=Math.min(R*.25,padTop*.12);
+    const bandTop=(blocks[i].b>-1e8?blocks[i].b:t-padTop)+gap,bandBot=(blocks[i+1].a<1e8?blocks[i+1].a:t+padTop)-gap;
+    let Y=bandBot-tilt-sw*.5;
+    if(Y-tilt<bandTop)Y=Math.max(t+padTop*.3,(bandTop+bandBot)/2);
+    const lh=Math.min(LH,(Y-tilt-bandTop)/1.12);
+    return{t,padTop,Y,tilt,lh:lh>=56?lh:0};
+  });
   /* sortie du hero : le trait file vers la droite et plonge dans le couloir par un virage large
      (bras égaux, jamais plus courts que la place disponible : pas d'angle serré) */
   const room=(geo[0].Y-geo[0].tilt)-V[1];
@@ -870,19 +890,19 @@ function build(){
     C.push([X,cy]);                                              // sommet du virage, arrondi par la B-spline
     C.push([X+dir*arm,cy]);
     if(last){
-      const cx=W/2;C.push([cx-dir*LH*1.1,cy+tilt*.4]);
-      add(loopCtrl(cx,Y,LH,dir,12));
-      C.push([cx+dir*LH*1.1,Y+LH*.02]);C.push([cx+dir*LH*1.5,Y+LH*.04]);
+      const cx=W/2,L=g.lh||LH*.6;C.push([cx-dir*L*1.1,cy+tilt*.4]);
+      if(g.lh)add(loopCtrl(cx,Y,g.lh,dir,12));
+      C.push([cx+dir*L*1.1,Y+L*.02]);C.push([cx+dir*L*1.5,Y+L*.04]);
       return;
     }
     const nx=laneX(-side);
     // la boucle se place entre les deux virages, sans jamais déborder sur eux
     const xa=X+dir*arm,xb=nx-dir*R,free=Math.abs(xb-xa);
-    const span=LH*.2*Math.PI,app=Math.min(span*1.5,Math.max(span*1.05,free/2-span*.2));
+    const lh=g.lh,span=(lh||LH*.5)*.2*Math.PI,app=Math.min(span*1.5,Math.max(span*1.05,free/2-span*.2));
     const shift=Math.max(0,free/2-app)*((i%3)-1)*.8;
     const cx=(xa+xb)/2+dir*shift;
     C.push([cx-dir*app,Y-tilt*.45]);
-    add(loopCtrl(cx,Y,LH,dir,i%2?-14:14));
+    if(lh)add(loopCtrl(cx,Y,lh,dir,i%2?-14:14));else C.push([cx,Y]);
     C.push([cx+dir*app,Y+tilt*.45]);
     C.push([xb,Y+tilt]);
     C.push([nx,Y+tilt]);                                         // sommet du virage
