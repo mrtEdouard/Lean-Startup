@@ -13,7 +13,7 @@ Site public : [lyftu.edouardmouret.fr](https://lyftu.edouardmouret.fr)
 ## Prototypes
 
 - `landing-page/index.html` : landing page marketing.
-- `mvp/index.html` : première itération fonctionnelle de l'espace sportif, en wireframe noir et blanc.
+- `mvp/index.html` : espace sportif aux couleurs de la DA (Ring Rome, Outfit, vert #1cec84), avec lecteur de séance plein écran (schémas animés, répétitions, repos, bilan envoyé au pro). Ouvrir directement le fichier ou le servir en statique.
 - `frontend/` : application Angular 22 avec authentification fictive et espaces patient/professionnel.
 
 ## Lancer localement
