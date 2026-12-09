@@ -4,7 +4,9 @@ Landing page interactive de Lyftu, une plateforme de suivi sportif entre profess
 
 ## Aperçu
 
-Le prototype présente le concept, une démonstration interactive de l'application, une vidéo et un parcours d'inscription fictif à la bêta.
+La page suit le parcours : hero vidéo → problème → promesse → solution (démo interactive de l'application) → marché, concurrence et avis → vidéo → professionnels → inscription fictive à la bêta.
+
+Les témoignages de la section « avis » sont des exemples à remplacer par les verbatims des entretiens.
 
 Site public : [lyftu.edouardmouret.fr](https://lyftu.edouardmouret.fr)
 
@@ -16,6 +18,8 @@ Site public : [lyftu.edouardmouret.fr](https://lyftu.edouardmouret.fr)
 
 ## Lancer localement
 
+### Application Angular
+
 Lancez l'application Angular :
 
 ```bash
@@ -25,4 +29,8 @@ npm start
 ```
 
 Le MVP est disponible sur `http://localhost:4200/`. Le build de production se génère avec `npm run build`.
+
+### Landing page
+
+Le projet est une page statique dans `landing-page/`. Servez ce dossier avec un serveur HTTP local (par exemple `python3 -m http.server` depuis `landing-page/`) pour que la vidéo du hero se charge.
 
