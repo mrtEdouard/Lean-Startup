@@ -12,14 +12,17 @@ Site public : [lyftu.edouardmouret.fr](https://lyftu.edouardmouret.fr)
 
 - `landing-page/index.html` : landing page marketing.
 - `mvp/index.html` : première itération fonctionnelle de l'espace sportif, en wireframe noir et blanc.
+- `frontend/` : application Angular 22 avec authentification fictive et espaces patient/professionnel.
 
 ## Lancer localement
 
-Servez le dossier avec un serveur HTTP local :
+Lancez l'application Angular :
 
 ```bash
-python3 -m http.server 8080
+cd frontend
+npm install
+npm start
 ```
 
-Le MVP est disponible sur `http://localhost:8080/mvp/`.
+Le MVP est disponible sur `http://localhost:4200/`. Le build de production se génère avec `npm run build`.
 

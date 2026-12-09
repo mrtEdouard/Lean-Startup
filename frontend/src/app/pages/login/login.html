@@ -1,0 +1,23 @@
+<div class="auth-page">
+  <header class="auth-nav"><a class="brand" routerLink="/connexion">LYFTU</a><a class="auth-nav__link" routerLink="/inscription">Créer un compte</a></header>
+  <main class="auth-layout">
+    <section class="auth-context">
+      <div><p class="eyebrow">ESPACE LYFTU</p><h1>Reprenez là où vous vous êtes arrêté.</h1><p class="auth-context__copy">Vos séances, vos retours et votre suivi professionnel restent réunis dans le même espace.</p></div>
+      <p class="auth-note">Prototype fonctionnel : les champs ne sont pas vérifiés. Choisissez simplement l’espace que vous souhaitez découvrir.</p>
+    </section>
+    <section class="auth-form-wrap">
+      <form class="auth-form" (submit)="$event.preventDefault()">
+        <p class="eyebrow">CONNEXION</p><h2>Bienvenue.</h2><p class="auth-form__intro">Renseignez vos identifiants puis choisissez l’espace de démonstration.</p>
+        <label class="field"><span>Adresse e-mail</span><input type="email" autocomplete="email" placeholder="vous@exemple.fr"></label>
+        <label class="field"><span>Mot de passe</span><input type="password" autocomplete="current-password" placeholder="••••••••"></label>
+        <div class="login-actions">
+          <button class="role-login role-login--dark" type="button" (click)="loginAs('patient')">Connexion patient <span>→</span></button>
+          <button class="role-login" type="button" (click)="loginAs('professionnel')">Connexion professionnel <span>→</span></button>
+        </div>
+        <div class="form-separator">ou</div>
+        <a class="button button--wide button--quiet" routerLink="/inscription">Je n’ai pas encore de compte</a>
+        <p class="auth-footnote">Vous avez reçu un lien d’un professionnel ? <a routerLink="/invitation/demo-jean-dupont">Tester une invitation</a></p>
+      </form>
+    </section>
+  </main>
+</div>

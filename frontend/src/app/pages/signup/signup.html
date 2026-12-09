@@ -1,0 +1,27 @@
+<div class="auth-page">
+  <header class="auth-nav"><a class="brand" routerLink="/connexion">LYFTU</a><a class="auth-nav__link" routerLink="/connexion">J’ai déjà un compte</a></header>
+  <main class="auth-layout">
+    <section class="auth-context">
+      <div><p class="eyebrow">INSCRIPTION</p><h1>Un suivi qui commence avec vous.</h1><p class="auth-context__copy">Créez un compte librement ou rejoignez directement le professionnel qui vous a invité.</p></div>
+      <p class="auth-note">Aucune donnée n’est envoyée dans cette version. L’inscription sert uniquement à valider le parcours et les informations demandées.</p>
+    </section>
+    <section class="auth-form-wrap">
+      <form class="auth-form" (submit)="$event.preventDefault()">
+        <p class="eyebrow">CRÉER UN COMPTE</p><h2>Commençons.</h2><p class="auth-form__intro">Vous pourrez compléter votre profil sportif après l’inscription.</p>
+        @if (invited) { <div class="invitation"><strong>Invitation de Jean Dupont</strong><span>Préparateur physique · Le lien sera proposé après la création du compte.</span></div> }
+        <div class="role-switch" aria-label="Type de compte">
+          <button type="button" [class.is-active]="role() === 'patient'" (click)="selectRole('patient')">Patient</button>
+          <button type="button" [class.is-active]="role() === 'professionnel'" (click)="selectRole('professionnel')">Professionnel</button>
+        </div>
+        <label class="field"><span>Prénom et nom</span><input autocomplete="name" placeholder="Camille Martin"></label>
+        <label class="field"><span>Adresse e-mail</span><input type="email" autocomplete="email" placeholder="camille@exemple.fr"></label>
+        <label class="field"><span>Mot de passe</span><input type="password" autocomplete="new-password" placeholder="8 caractères minimum"></label>
+        @if (role() === 'professionnel') { <label class="field"><span>Profession</span><select><option>Coach sportif</option><option>Préparateur physique</option><option>Kinésithérapeute</option><option>Autre</option></select></label> }
+        @if (invited && role() === 'patient') { <label class="consent"><input type="checkbox"><span>J’accepte d’être lié à Jean Dupont afin qu’il puisse consulter mon suivi et adapter mon programme. Je pourrai mettre fin à cette liaison.</span></label> }
+        <button class="button button--dark button--wide" type="button" (click)="simulateSignup()">Créer mon compte</button>
+        @if (submitted()) { <p class="prototype-message">Inscription simulée : aucun compte n’a été créé dans cette version.</p> }
+        <p class="auth-footnote">En continuant, vous acceptez les futures conditions d’utilisation et la politique de confidentialité.</p>
+      </form>
+    </section>
+  </main>
+</div>
