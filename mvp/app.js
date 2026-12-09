@@ -834,15 +834,16 @@ function renderProView() {
     [rp.length ? (rp.reduce((n, c) => n + c.rpe, 0) / rp.length).toFixed(1).replace(".", ",") + "<small>/10</small>" : "–", "ressenti moyen"],
   ].map(([v, l]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join("");
 
-  // À traiter : ce qui demande une action du pro aujourd'hui.
+  // À traiter : ce qui demande une action du pro aujourd'hui, une ligne par client.
+  const face = c => `<span class="pv-tpic">${c.face ? `<img class="face" src="${c.face}" alt="">` : safe(c.name.split(" ").map(w => w[0]).join(""))}</span>`;
   const todo = [];
-  clients.filter(c => c.fresh).forEach(c => todo.push(`<li><span class="pv-dot is-new"></span><p><b>${safe(c.first)}</b> a terminé « ${c.hist[0].title} »${c.rpe != null ? `, ressenti ${c.rpe}/10` : ""}.</p><button class="btn btn--green btn--sm" data-open-client="${c.key}">Lire le bilan</button></li>`));
-  clients.filter(c => c.missed).forEach(c => todo.push(`<li><span class="pv-dot is-miss"></span><p><b>${safe(c.first)}</b> n’a pas fait sa dernière séance prévue.</p><button class="btn btn--ghost-light btn--sm" data-toast="Relance envoyée à ${safe(c.first)} (démo).">Relancer</button></li>`));
-  clients.filter(c => c.rpe >= 8).forEach(c => todo.push(`<li><span class="pv-dot is-hot"></span><p><b>${safe(c.first)}</b> a trouvé sa séance très dure (${c.rpe}/10). Pense à alléger la suivante.</p><button class="btn btn--ghost-light btn--sm" data-toast="L’éditeur de programme arrive dans une prochaine version.">Ajuster</button></li>`));
-  invites.filter(i => inviteLeft(i) > 0).forEach(i => todo.push(`<li><span class="pv-dot"></span><p>Invitation pour <b>${safe(i.name)}</b> en attente · expire dans ${inviteLeft(i)} j.</p><button class="btn btn--ghost-light btn--sm" data-toast="Lien renvoyé à ${safe(i.name)} (démo).">Renvoyer</button></li>`));
-  $("#pv-todo").innerHTML = `<svg class="pv-sq" aria-hidden="true"><use href="#squiggle-static"/></svg>
-    <div class="pv-todo-head"><p class="label">À traiter aujourd’hui</p><p class="pv-todo-n">${todo.length}</p></div>
-    ${todo.length ? `<ul>${todo.join("")}</ul>` : `<p class="pv-calm">Rien d’urgent. Tes clients sont à jour.</p>`}`;
+  clients.filter(c => c.fresh).forEach(c => todo.push(`<li>${face(c)}<div><p><b>${safe(c.first)}</b> a terminé « ${c.hist[0].title} »${c.rpe != null ? ` et note l’effort à ${c.rpe}/10` : ""}.</p><span>Bilan reçu aujourd’hui</span></div><button class="pv-act" data-open-client="${c.key}">Lire le bilan</button></li>`));
+  clients.filter(c => c.missed).forEach(c => { const k = c.week.lastIndexOf("missed"), d = addDays(weekKey(iso()), k);
+    todo.push(`<li>${face(c)}<div><p><b>${safe(c.first)}</b> n’a pas fait sa séance de ${new Intl.DateTimeFormat("fr-FR", { weekday: "long" }).format(new Date(d + "T12:00:00"))}.</p><span>Programme ${c.done}/${c.total}</span></div><button class="pv-act" data-toast="Relance envoyée à ${safe(c.first)} (démo).">Relancer</button></li>`) });
+  clients.filter(c => c.rpe >= 8).forEach(c => todo.push(`<li>${face(c)}<div><p><b>${safe(c.first)}</b> a trouvé « ${c.hist[0].title} » très dure (${c.rpe}/10).</p><span>${c.hist[0].note ? `« ${safe(c.hist[0].note)} »` : "Pense à alléger la suivante"}</span></div><button class="pv-act" data-toast="L’éditeur de programme arrive dans une prochaine version.">Alléger la suite</button></li>`));
+  invites.filter(i => inviteLeft(i) > 0).forEach(i => todo.push(`<li><span class="pv-tpic">${safe(i.name.slice(0, 2).toUpperCase())}</span><div><p>Invitation envoyée à <b>${safe(i.name)}</b>, pas encore acceptée.</p><span>Expire dans ${inviteLeft(i)} jour${inviteLeft(i) > 1 ? "s" : ""}</span></div><button class="pv-act" data-toast="Lien renvoyé à ${safe(i.name)} (démo).">Renvoyer</button></li>`));
+  $("#pv-todo").innerHTML = `<h2>${todo.length ? `Aujourd’hui, ${todo.length === 1 ? "une chose demande" : `${todo.length} choses demandent`} ton attention.` : "Rien d’urgent aujourd’hui."}</h2>
+    ${todo.length ? `<ul>${todo.join("")}</ul>` : `<p class="pv-calm">Tes clients sont à jour. Tu peux préparer la semaine prochaine.</p>`}`;
 
   const dayLbl = d => dateLabel(d);
   const todayIdx = (new Date().getDay() + 6) % 7;
