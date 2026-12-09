@@ -147,6 +147,14 @@ function migrate() {
   if (!state.plan) state.plan = demoPlan();
   if (state.profile.lastName === undefined) state.profile.lastName = "";
   // Démo : visage fictif pour le profil d'exemple (généré, ne représente personne).
+  if (!state.timeSeeded) {
+    if (state.profile.name === "Camille" && state.profile.lastName === "Martin") {
+      const T = ["18:40", "19:05", "12:30", "18:20", "18:50", "18:35"];
+      state.activities.filter(a => !a.time).sort((a, b) => b.date.localeCompare(a.date)).forEach((a, i) => a.time = T[i % T.length]);
+      Object.entries(state.plan).forEach(([k, r]) => { if (r.done && !r.time) r.time = k === "s01" ? "18:30" : "19:00" });
+    }
+    state.timeSeeded = true;
+  }
   if (!state.faceSeeded) { if (!state.profile.avatar && state.profile.name === "Camille" && state.profile.lastName === "Martin") state.profile.avatar = "assets/img/camille.png"; state.faceSeeded = true }
   // Démo : deux séances déjà partagées, une fois seulement.
   if (!state.shareSeeded) {
@@ -191,12 +199,12 @@ document.addEventListener("click", e => {
 
 /* ---------- Modèle : journal + programme ---------- */
 function addDays(day, n) { const d = new Date(day + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10) }
-function planDate(p) { return addDays(state.planStart, p.offset) }
+function planDate(p) { return state.plan[p.id]?.moved || addDays(state.planStart, p.offset) }
 function planStatus(p) { if (state.plan[p.id]?.done) return "done"; const d = planDate(p), t = iso(); return d < t ? "missed" : d === t ? "today" : "upcoming" }
 function sessionLabel(p) { return `Séance ${String(p.n).padStart(2, "0")}` }
 // Toutes les séances réalisées : activités enregistrées + séances du programme terminées.
 function entries() {
-  const done = PLAN.filter(p => state.plan[p.id]?.done).map(p => { const r = state.plan[p.id]; return { id: p.id, date: r.date, sport: "program", duration: r.minutes, intensity: r.rpe, metrics: {}, note: r.note || "", title: `${sessionLabel(p)} · ${p.title}`, shared: !!r.shared, plan: p } });
+  const done = PLAN.filter(p => state.plan[p.id]?.done).map(p => { const r = state.plan[p.id]; return { id: p.id, date: r.date, sport: "program", duration: r.minutes, intensity: r.rpe, metrics: {}, time: r.time, note: r.note || "", title: `${sessionLabel(p)} · ${p.title}`, shared: !!r.shared, plan: p } });
   return [...state.activities.filter(a => a.sport !== "program"), ...done];
 }
 function label(a) { return a.title || sports[a.sport].label }
@@ -231,6 +239,25 @@ function countUp(el, to, suffix = "") {
   const step = now => { const k = Math.min(1, (now - t0) / 1100), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(to * e).toLocaleString("fr-FR") + suffix; if (k < 1) requestAnimationFrame(step) };
   requestAnimationFrame(step);
 }
+/* Créneaux d'entraînement : questionnaires (12 h – 14 h, 18 h – 21 h), puis ajustés aux heures réelles */
+const WINDOWS = [[12, 14], [18, 21]];
+function nowHM() { const d = new Date(); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") }
+function hours(t) { const [h, m] = t.split(":").map(Number); return h + m / 60 }
+function nowH() { return state.demoHour ?? hours(nowHM()) }
+function fmtH(x) { const h = Math.floor(x), m = Math.round((x - h) * 60); return m ? `${h} h ${String(m).padStart(2, "0")}` : `${h} h` }
+function slots() {
+  const t = entries().map(a => a.time).filter(Boolean).map(hours).sort((a, b) => a - b);
+  if (t.length < 3) return { wins: WINDOWS, perso: false };
+  const c = Math.round(t[Math.floor(t.length / 2)] * 4) / 4;
+  return { wins: [[c - .75, c + .75]], center: c, perso: true, n: t.length };
+}
+function phase() {
+  const sl = slots(), h = nowH();
+  if (sl.wins.some(([a, b]) => h >= a - .5 && h < b)) return { k: "go", sl };
+  const nx = sl.wins.find(([a]) => h < a - .5);
+  return nx ? { k: "before", at: sl.perso ? sl.center : nx[0], sl } : { k: "late", sl };
+}
+
 /* Accueil : une seule question, « qu'est-ce que je fais aujourd'hui ? » */
 function renderWeek() {
   const today = iso(), mon = weekKey(today), days = Array.from({ length: 7 }, (_, k) => addDays(mon, k));
@@ -253,9 +280,18 @@ function renderWeek() {
   const play = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
   let st, html;
   if (todayPlan) {
-    st = "today";
-    html = `<p class="label">Séance du jour · prévue par Jean</p><h2>${todayPlan.title}</h2><p class="next-meta">${todayPlan.exercises.length} exercices · environ ${todayPlan.minutes} min · intensité modérée</p>
-      <div class="next-actions">${todayPlan.live ? `<button class="btn btn--green btn--play" data-start>${play}Lancer la séance</button>` : ""}<button class="btn btn--ghost" data-go="activities">Voir le détail</button></div>`;
+    const ph = phase(), why = ph.sl.perso ? `d’après l’heure de tes ${ph.sl.n} dernières séances` : "d’après les habitudes des sportifs interrogés";
+    const meta = `${todayPlan.exercises.length} exercices · environ ${todayPlan.minutes} min · intensité modérée`;
+    const launch = t => todayPlan.live ? `<button class="btn btn--green btn--play" data-start>${play}${t}</button>` : "";
+    st = "today is-" + ph.k;
+    if (ph.k === "go") html = `<p class="label">C’est ton créneau · séance prévue par Jean</p><h2>${todayPlan.title}</h2><p class="next-meta">${meta}</p>
+      <div class="next-actions">${launch("Lancer la séance")}<button class="btn btn--ghost" data-go="activities">Voir le détail</button></div>`;
+    else if (ph.k === "before") html = `<p class="label">Séance du jour · ${ph.sl.perso ? "vers" : "à partir de"} ${fmtH(ph.at)}</p><h2>${todayPlan.title}</h2><p class="next-meta">${meta}</p>
+      <div class="next-preview">${todayPlan.exercises.map(([n, f, d]) => `<div>${exMedia(f, n)}<span>${n}</span><b>${d}</b></div>`).join("")}</div>
+      <div class="next-actions">${launch("Lancer maintenant")}<button class="btn btn--ghost" data-go="activities">Voir le détail</button></div>`;
+    else html = `<p class="label">Séance du jour · pas encore faite</p><h2>${todayPlan.title}</h2><p class="next-meta">Il est tard. Tu peux la faire maintenant, ou la décaler à demain : Jean sera prévenu.</p>
+      <div class="next-actions">${launch("La faire maintenant")}<button class="btn btn--ghost" data-move="${todayPlan.id}">Décaler à demain</button></div>`;
+    html += `<p class="next-why">Créneau ${why}.</p>`;
   } else if (doneToday) {
     st = "done";
     html = `<p class="label">Séance terminée · bilan envoyé à Jean</p><h2>Bien joué, ${safe(state.profile.name)}.</h2><p class="next-meta">${next ? `Prochaine séance : <b>${next.title}</b>, ${when(next)}.` : "Programme terminé."}</p>
@@ -567,11 +603,13 @@ document.addEventListener("keydown", e => {
 });
 
 /* ---------- Ajout manuel ---------- */
-function prepareForm() { $("#activity-sport").innerHTML = state.profile.sports.map(s => `<option value="${s}">${sports[s].label}</option>`).join(""); $("#activity-date").value = iso(); renderMetrics() }
+function prepareForm() { $("#activity-sport").innerHTML = state.profile.sports.map(s => `<option value="${s}">${sports[s].label}</option>`).join(""); $("#activity-date").value = iso(); $("#activity-time").value = nowHM(); renderMetrics() }
 function renderMetrics() { const sport = sports[$("#activity-sport").value]; $("#sport-metrics").innerHTML = sport.metrics.map(([k, l]) => `<label class="field"><span>${l}</span><input type="number" min="0" step="${k === "distance" ? ".1" : "1"}" value="0" data-metric="${k}"></label>`).join("") }
 $$(".add").forEach(b => b.addEventListener("click", () => { prepareForm(); $("#activity-dialog").showModal() }));
 document.addEventListener("click", e => {
   if (e.target.closest("[data-add]")) { prepareForm(); $("#activity-dialog").showModal(); return }
+  const mv = e.target.closest("[data-move]");
+  if (mv) { const id = mv.dataset.move; state.plan[id] = { ...(state.plan[id] || {}), moved: iso(1) }; save(); render(); notify("Séance décalée à demain. Jean est prévenu (démo)."); return }
   const d = e.target.closest("[data-day-go]"); if (!d) return;
   selDay = d.dataset.dayGo; selMonth = selDay.slice(0, 7); renderTimeline(); go("activities");
 });
@@ -581,10 +619,12 @@ $("#intensity").addEventListener("input", e => $("#intensity-value").value = e.t
 $("#activity-form").addEventListener("submit", event => {
   event.preventDefault(); const metrics = {};
   $$("[data-metric]").forEach(i => metrics[i.dataset.metric] = Number(i.value));
-  state.activities.push({ id: id(), sport: $("#activity-sport").value, date: $("#activity-date").value, duration: Number($("#activity-duration").value), intensity: Number($("#intensity").value), metrics, note: $("#note").value.trim() });
+  state.activities.push({ id: id(), sport: $("#activity-sport").value, date: $("#activity-date").value, time: $("#activity-time").value, duration: Number($("#activity-duration").value), intensity: Number($("#intensity").value), metrics, note: $("#note").value.trim() });
   save(); $("#activity-dialog").close(); event.target.reset(); render(); notify("Activité enregistrée.");
 });
 function notify(text) { const toast = $("#toast"); toast.textContent = text; toast.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove("show"), 2600) }
+$("#demo-hour").value = state.demoHour ?? "";
+$("#demo-hour").addEventListener("change", e => { const v = e.target.value; if (v === "") delete state.demoHour; else state.demoHour = Number(v); save(); render(); go("dashboard") });
 $$("[data-reset]").forEach(b => b.addEventListener("click", () => { if (confirm("Réinitialiser et repartir de l’onboarding ?")) { localStorage.setItem(KEY, JSON.stringify({ profile: null, activities: [], fresh: true })); location.reload() } }));
 
 /* ============ Lecteur de séance ============ */
@@ -710,7 +750,7 @@ function renderEnd() {
 function sendReport(e) {
   e.preventDefault(); if (!P.rpe) return;
   const note = $("#pl-note").value.trim();
-  state.plan.s03 = { done: true, date: iso(), minutes: Math.max(1, Math.round(P.elapsed / 60)), rpe: P.rpe, note };
+  state.plan.s03 = { done: true, date: iso(), time: nowHM(), minutes: Math.max(1, Math.round(P.elapsed / 60)), rpe: P.rpe, note };
   save(); render();
   P.sent = true; renderEnd();
 }

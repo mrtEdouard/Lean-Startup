@@ -841,3 +841,14 @@ main{padding-bottom:clamp(48px,8vh,80px)}
 }
 .wk-home .block-head .link{white-space:nowrap}
 @media (max-width:760px){.wk-home .week-ring{width:104px;height:104px}.wk-home .week-ring strong{font-size:2.2rem}}
+
+/* Accueil selon l'heure */
+.next-preview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:520px;margin:0 0 24px}
+.next-preview>div{display:grid;gap:4px;font-size:.78rem;color:rgba(255,255,255,.75)}
+.next-preview .ex-fig{height:auto;aspect-ratio:4/3;border-radius:8px;background:rgba(255,255,255,.08);color:var(--white)}
+.next-preview b{color:var(--green);font-weight:600}
+.next-why{margin:16px 0 0;font-size:.75rem;color:rgba(255,255,255,.45)}
+.sf-hour{display:flex;align-items:center;gap:8px;font-size:.78rem;color:rgba(255,254,251,.5)}
+.sf-hour select{padding:4px 8px;border:0;border-radius:6px;background:rgba(255,254,251,.1);color:var(--white);font:inherit}
+.sf-hour option{color:var(--ink)}
+@media (max-width:760px){.next-preview{gap:6px}.next-preview span{display:none}}
