@@ -875,16 +875,17 @@ function renderFiche() {
     <header class="fi-top"><p class="pd-date">Ta progression · <button class="linkish" data-pro-open="${k}">voir ta fiche publique</button></p>
       <h1 class="fi-lead">Niveau <em>${L.lv.name}</em>.</h1>
       <div class="fi-xp"><div class="fi-bar"><i style="width:${pct}%"></i></div>
-        <p><b>${nf(L.xp)} points</b>${L.next ? ` · encore ${nf(L.next.min - L.xp)} pour passer ${L.next.name}` : " · niveau maximum"} · +${month} ce mois-ci</p></div>
+        <p><b>${nf(L.xp)} points</b>${L.next ? ` · encore ${nf(L.next.min - L.xp)} pour passer ${L.next.name}` : " · niveau maximum"} · +${month} ce mois-ci
+        <button class="fi-i" data-fi-info aria-expanded="false" aria-controls="fi-pop" aria-label="Comment gagner des points">i</button></p>
+        <div class="fi-pop" id="fi-pop" hidden>
+      <div><h2>Ce qui rapporte des points</h2><ul class="fi-rules">${XP_RULES.map(([t, p]) => `<li><span>${t}</span><b>+${p}</b></li>`).join("")}</ul>
+        <p class="fi-note">Ne rapportent rien : le nombre de séances prescrites ou de messages envoyés. On récompense le suivi, pas le volume.</p></div>
+      <div><h2>Derniers points</h2><ul class="fi-log">${log.slice(0, 7).map(x => `<li><span>${safe(x.text)}<small>${agoD(x.at)}</small></span><b>+${x.pts}</b></li>`).join("")}</ul></div>
+</div></div>
       <p class="fi-stats"><span><b>${s.n ? rate(s.rating) : "–"}</b> sur 5, ${s.n} avis</span><span>Réponse en <b>${respTxt(s.resp)}</b></span><span><b>${s.done}</b> suivis menés au bout</span><span><b>${s.renew} %</b> continuent après un mois</span></p></header>
     <section class="fi-sec"><h2>Niveaux</h2>
       <ol class="fi-ladder">${PRO_LEVELS.map((l, j) => `<li class="${j === L.i ? "is-now" : j < L.i ? "is-past" : ""}"><span class="fi-ln">${j + 1}</span><b>${l.name}</b><span class="fi-lmin">${nf(l.min)} pts</span><span class="fi-perks">${l.perks.join(" · ")}</span>${j === L.i ? `<em>Toi</em>` : ""}</li>`).join("")}</ol>
       <p class="fi-note">Les niveaux ne baissent pas. Commissions de démo, à valider avec le modèle économique.</p></section>
-    <section class="fi-sec fi-two">
-      <div><h2>Ce qui rapporte des points</h2><ul class="fi-rules">${XP_RULES.map(([t, p]) => `<li><span>${t}</span><b>+${p}</b></li>`).join("")}</ul>
-        <p class="fi-note">Ne rapportent rien : le nombre de séances prescrites ou de messages envoyés. On récompense le suivi, pas le volume.</p></div>
-      <div><h2>Derniers points</h2><ul class="fi-log">${log.slice(0, 7).map(x => `<li><span>${safe(x.text)}<small>${agoD(x.at)}</small></span><b>+${x.pts}</b></li>`).join("")}</ul></div>
-    </section>
     <section class="fi-sec"><h2>Badges</h2><p class="fi-next">${lead}</p>
       <ol class="fi-rows">${BADGES.map(b => { const g = b.goals(s), ok = g.filter(x => x[2]).length, won = ok === g.length;
         return `<li class="fi-row${won ? " is-won" : ""}">
@@ -916,6 +917,9 @@ document.addEventListener("click", e => {
     li.querySelector("textarea").focus(); return;
   }
   const tab = e.target.closest("[data-pd-tab]"); if (tab) { pdTab(tab.dataset.pdTab); return }
+  const fi = e.target.closest("[data-fi-info]"), pop = $("#fi-pop");
+  if (fi) { const open = pop.hidden; pop.hidden = !open; fi.setAttribute("aria-expanded", open); return }
+  if (pop && !pop.hidden && !e.target.closest("#fi-pop")) { pop.hidden = true; $("[data-fi-info]")?.setAttribute("aria-expanded", "false") }
 });
 function pdTab(t) {
   $("#pd-dash").hidden = t !== "dash"; $("#pd-fiche").hidden = t !== "fiche";
@@ -1634,3 +1638,4 @@ else if (state.fresh) {
   if (invited) receiveInvite(invited);
   settle(); setTimeout(settle, 5000);
 }
+document.addEventListener("keydown", e => { const pop = $("#fi-pop"); if (e.key === "Escape" && pop && !pop.hidden) { pop.hidden = true; const b = $("[data-fi-info]"); b?.setAttribute("aria-expanded", "false"); b?.focus() } });
