@@ -158,12 +158,25 @@
                 <div><dt>Sports</dt><dd id="summary-sports"></dd></div>
                 <div><dt>Professionnel lié</dt><dd>Jean Dupont · préparateur physique</dd></div>
               </dl>
-              <button class="btn btn--ghost-ink" id="reset">Réinitialiser les données de démonstration</button>
+              <button class="btn btn--ghost-ink" id="reset" data-reset>Réinitialiser les données de démonstration</button>
             </details>
           </div>
         </div>
       </section>
     </main>
+
+    <footer class="site-foot">
+      <div class="sf-top">
+        <p class="sf-claim">Le sport,<br>après la pause.</p>
+        <nav class="sf-cols" aria-label="Pied de page">
+          <div><p class="sf-h">L’app</p><button data-view="dashboard">Accueil</button><button data-view="activities">Activités</button><button data-view="profile">Profil</button></div>
+          <div><p class="sf-h">Le projet</p><a href="/">Découvrir Lyftu</a><a href="/#beta">Rejoindre la bêta</a><a href="/#pro">Je suis un pro</a></div>
+          <div><p class="sf-h">La démo</p><p class="sf-note">Prototype : les données sont fictives et restent dans ton navigateur.</p><button data-reset>Réinitialiser la démo</button></div>
+        </nav>
+      </div>
+      <div class="sf-bottom"><span>© 2026 Lyftu · Projet Lean Startup, MyDigitalSchool</span><span>Photos d’exercices : free-exercise-db (domaine public)</span></div>
+      <svg class="sf-logo" viewBox="0 0 922 318" aria-hidden="true"><use href="#logo"/></svg>
+    </footer>
 
     <nav class="tabbar" aria-label="Navigation mobile">
       <button class="active" data-view="dashboard"><svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v9H6v-9"/></svg>Accueil</button>

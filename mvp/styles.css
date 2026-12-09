@@ -789,3 +789,26 @@ dialog form{padding:clamp(22px,4vw,40px)}
   .st-card{order:-1;width:min(210px,52vw);justify-self:center}
   .st-actions{margin-top:16px}
 }
+
+/* ---------- Footer ---------- */
+main{padding-bottom:clamp(60px,10vh,110px)}
+.site-foot{position:relative;overflow:hidden;background:var(--ink);color:var(--white);padding:clamp(48px,8vh,88px) var(--pad) 0;border-radius:24px 24px 0 0}
+.sf-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(32px,5vw,80px);max-width:1440px;margin:0 auto}
+.sf-claim{margin:0;font-size:clamp(2.4rem,5vw,4.4rem);font-weight:700;letter-spacing:-.045em;line-height:.95}
+.sf-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.sf-cols>div{display:grid;align-content:start;justify-items:start;gap:10px}
+.sf-h{margin:0 0 6px;font-size:.72rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--green)}
+.sf-cols a,.sf-cols button{padding:0;border:0;background:none;color:rgba(255,254,251,.78);font:400 1rem var(--text);text-decoration:none;cursor:pointer;transition:color .2s}
+.sf-cols a:hover,.sf-cols button:hover{color:var(--white)}
+.sf-cols a::after{content:" ↗";font-size:.8em;opacity:.5}
+.sf-note{margin:0;font-size:.85rem;line-height:1.45;color:rgba(255,254,251,.5)}
+.sf-cols [data-reset]{font-size:.9rem;text-decoration:underline;text-underline-offset:3px}
+.sf-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;max-width:1440px;margin:clamp(40px,7vh,72px) auto 0;padding-top:18px;border-top:1px solid rgba(255,254,251,.12);font-size:.78rem;color:rgba(255,254,251,.45)}
+.sf-logo{display:block;width:100%;height:auto;margin:clamp(20px,4vh,40px) 0 -6%;color:var(--green);opacity:.95}
+@media (max-width:760px){
+  .sf-top{grid-template-columns:1fr}
+  .sf-cols{grid-template-columns:1fr 1fr}
+  .sf-cols>div:last-child{grid-column:1/-1}
+  .site-foot{padding-bottom:96px;border-radius:18px 18px 0 0}
+  .sf-logo{margin-bottom:-4%}
+}

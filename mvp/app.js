@@ -563,7 +563,7 @@ $("#activity-form").addEventListener("submit", event => {
   save(); $("#activity-dialog").close(); event.target.reset(); render(); notify("Activité enregistrée.");
 });
 function notify(text) { const toast = $("#toast"); toast.textContent = text; toast.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove("show"), 2600) }
-$("#reset").addEventListener("click", () => { if (confirm("Réinitialiser et repartir de l’onboarding ?")) { localStorage.setItem(KEY, JSON.stringify({ profile: null, activities: [], fresh: true })); location.reload() } });
+$$("[data-reset]").forEach(b => b.addEventListener("click", () => { if (confirm("Réinitialiser et repartir de l’onboarding ?")) { localStorage.setItem(KEY, JSON.stringify({ profile: null, activities: [], fresh: true })); location.reload() } }));
 
 /* ============ Lecteur de séance ============ */
 const player = $("#player");
