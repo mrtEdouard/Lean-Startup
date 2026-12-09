@@ -112,6 +112,28 @@ const PLAN = [
   { id: "s05", n: 5, offset: 5, minutes: 26, title: "Retour progressif à la course", exercises: [["Échauffement dynamique", "jack", "6 min"], ["Course en aisance", "running", "2 × 6 min"], ["Appuis latéraux", "shuffle", "3 × 30 s"]] },
   { id: "s06", n: 6, offset: 8, minutes: 45, title: "Test terrain avec Jean", exercises: [["Bilan en présentiel", "football", "45 min"]] },
 ];
+// Annuaire de démo : pros fictifs. Le code sert au client qui l'ajoute lui-même ; le lien ?invite=CODE vient du pro.
+const PROS = {
+  jean: { first: "Jean", name: "Jean Dupont", role: "Préparateur physique", kind: "prep", img: "jean.png", code: "JEAN-7Q2M", quote: "Bonne régularité. Reste à intensité modérée cette semaine.",
+    city: "Montpellier", where: "Visio et salle", sports: ["football", "running", "strength"], spec: "Reprise après blessure", price: 59, spots: 2, bio: "J’accompagne les sportifs amateurs qui reprennent après une blessure : on remonte la charge pas à pas, sans brûler les étapes." },
+  lea: { first: "Léa", name: "Léa Moreau", role: "Kinésithérapeute", kind: "kine", img: "lea.png", code: "LEA-4K7P", quote: "Garde 10 minutes de mobilité du genou après chaque séance.",
+    city: "Montpellier", where: "Cabinet et visio", sports: ["football", "running", "tennis"], spec: "Genou, cheville", price: 69, spots: 1, bio: "Kiné du sport. Je prolonge la rééducation du cabinet à la maison, avec des exercices que je peux ajuster entre deux rendez-vous." },
+  sami: { first: "Sami", name: "Sami Benali", role: "Coach football", kind: "coach", img: "", code: "SAMI-9D3F", quote: "Content de te suivre. On cale ta reprise avec le groupe ?",
+    city: "Montpellier", where: "Terrain et visio", sports: ["football"], spec: "Retour au groupe", price: 39, spots: 5, bio: "Coach en club amateur. Je t’aide à revenir au niveau du groupe : appuis, changements de direction, volume de match." },
+  claire: { first: "Claire", name: "Claire Fabre", role: "Kinésithérapeute du sport", kind: "kine", img: "claire.png", code: "CLAIRE-2H6T", quote: "On commence par un bilan en visio, puis je construis ton programme.",
+    city: "Lyon", where: "Visio", sports: ["running", "tennis"], spec: "Tendinites, course à pied", price: 65, spots: 3, bio: "Je suis des coureurs et des joueurs de tennis gênés par une tendinite : on adapte la charge semaine après semaine." },
+  ines: { first: "Inès", name: "Inès Haddad", role: "Préparatrice physique", kind: "prep", img: "ines.png", code: "INES-8R3W", quote: "On pose les bases de force, puis on monte en intensité.",
+    city: "Paris", where: "Visio", sports: ["rugby", "football", "strength"], spec: "Force, prévention des blessures", price: 55, spots: 4, bio: "Préparation physique pour sports de contact. Objectif : être solide sur toute la saison, pas seulement en septembre." },
+  nathalie: { first: "Nathalie", name: "Nathalie Roux", role: "Kinésithérapeute", kind: "kine", img: "nathalie.png", code: "NATH-5K9B", quote: "Chaque bilan compte : écris-moi ce que tu ressens.",
+    city: "Bordeaux", where: "Cabinet et visio", sports: ["football", "rugby", "other"], spec: "Rééducation du genou (LCA)", price: 75, spots: 2, bio: "Spécialisée dans les reprises après ligamentoplastie. Je suis chaque étape jusqu’au retour sur le terrain." },
+  sacha: { first: "Sacha", name: "Sacha Lambert", role: "Coach running", kind: "coach", img: "sacha.png", code: "SACHA-3P7M", quote: "On vise la régularité avant la vitesse.",
+    city: "Nantes", where: "Visio", sports: ["running"], spec: "Du 10 km au semi", price: 35, spots: 6, bio: "Plans de course construits sur ton rythme réel, ajustés chaque semaine d’après tes sorties et ton ressenti." },
+  julie: { first: "Julie", name: "Julie Perrin", role: "Coach musculation", kind: "coach", img: "julie.png", code: "JULIE-6N4D", quote: "Technique d’abord, charges ensuite.",
+    city: "Lille", where: "Visio et salle", sports: ["strength", "other"], spec: "Reprise en douceur, posture", price: 45, spots: 3, bio: "Je reprends avec toi les bases de la musculation, avec des retours sur ta technique à partir de tes notes et vidéos." },
+};
+const KINDS = { all: "Tous", kine: "Kiné", prep: "Préparation physique", coach: "Coach" };
+const CHECKS = { kine: "Numéro RPPS vérifié", prep: "Carte pro d’éducateur sportif vérifiée", coach: "Carte pro d’éducateur sportif vérifiée" };
+const INVITE_DAYS = 7, H = 36e5;
 const RANKS = [["Reprise", 0], ["Rythme", 300], ["Régulier", 700], ["Solide", 1200], ["Élite", 2000]];
 
 /* ---------- Données de démo ---------- */
@@ -130,7 +152,7 @@ function demoPlan() {
 }
 function demoState() {
   return {
-    profile: { name: "Camille", lastName: "Martin", sports: ["football", "running", "strength"], goal: "Reprendre progressivement", frequency: 4 },
+    profile: { name: "Camille", lastName: "Martin", sports: ["football", "running", "strength"], goal: "Reprendre progressivement", frequency: 4, avatar: "assets/img/camille.png" },
     planStart: iso(), plan: demoPlan(),
     activities: [
       { id: id(), date: iso(-1), sport: "football", duration: 70, intensity: 7, metrics: { goals: 2, assists: 1 }, note: "Bon rythme, aucune gêne sur les changements d'appui." },
@@ -143,15 +165,40 @@ function demoState() {
 }
 function migrate() {
   if (!state.profile) return;
+  if (!state.prosSeeded) {
+    const now = Date.now();
+    state.pros = { jean: { status: "linked", since: iso(-14), share: { feel: true, free: false, peers: true } }, lea: { status: "invited", at: now - 2 * H } };
+    state.notifs = [
+      { id: id(), kind: "invite", pro: "lea", at: now - 2 * H },
+      { id: id(), kind: "info", pro: "jean", text: "Jean a ajouté « Changements de direction » à ton programme.", at: now - 26 * H },
+      { id: id(), kind: "info", pro: "jean", text: "Jean a lu ton bilan de la séance 02.", at: now - 70 * H, read: true },
+    ];
+    state.prosSeeded = true;
+  }
   if (!state.planStart) state.planStart = iso();
   if (!state.plan) state.plan = demoPlan();
   if (state.profile.lastName === undefined) state.profile.lastName = "";
+  // Démo : visage fictif pour le profil d'exemple (généré, ne représente personne).
+  if (!state.timeSeeded) {
+    if (state.profile.name === "Camille" && state.profile.lastName === "Martin") {
+      const T = ["18:40", "19:05", "12:30", "18:20", "18:50", "18:35"];
+      state.activities.filter(a => !a.time).sort((a, b) => b.date.localeCompare(a.date)).forEach((a, i) => a.time = T[i % T.length]);
+      Object.entries(state.plan).forEach(([k, r]) => { if (r.done && !r.time) r.time = k === "s01" ? "18:30" : "19:00" });
+    }
+    state.timeSeeded = true;
+  }
+  if (!state.faceSeeded) { if (!state.profile.avatar && state.profile.name === "Camille" && state.profile.lastName === "Martin") state.profile.avatar = "assets/img/camille.png"; state.faceSeeded = true }
   // Démo : deux séances déjà partagées, une fois seulement.
   if (!state.shareSeeded) {
     const last = state.activities.filter(a => a.sport !== "program").sort((a, b) => b.date.localeCompare(a.date))[0];
     if (last) last.shared = true;
-    if (state.plan.s02?.done) state.plan.s02.shared = true;
     state.shareSeeded = true;
+  }
+  if (!state.shareFree) {
+    Object.values(state.plan).forEach(r => delete r.shared);
+    const logs = state.activities.filter(a => a.sport !== "program").sort((a, b) => b.date.localeCompare(a.date));
+    logs.find(a => a.sport !== logs[0]?.sport && (a.shared = true));
+    state.shareFree = true;
   }
 }
 
@@ -162,9 +209,10 @@ $("#onboarding-form").addEventListener("submit", event => {
   if (!selected.length) { $("#sport-error").textContent = "Choisissez au moins un sport."; return }
   state.profile = { name: $("#name").value.trim(), lastName: $("#lastname").value.trim(), sports: selected, goal: $("#goal").value, frequency: Number($("#frequency").value) };
   state.activities = seed(selected[0]); state.planStart = iso(); state.plan = demoPlan();
-  delete state.fresh; save(); showApp();
+  delete state.fresh; migrate(); save(); showApp();
+  if (state.pendingInvite) { const k = state.pendingInvite; delete state.pendingInvite; receiveInvite(k) }
 });
-function showApp() { $("#onboarding").hidden = true; $("#app").hidden = false; render() }
+function showApp() { $("#onboarding").hidden = true; $("#app").hidden = false; render(); if (state.mode === "pro") go("pro") }
 
 /* ---------- Navigation (délégation) ---------- */
 function go(view) {
@@ -176,7 +224,6 @@ function go(view) {
 }
 document.addEventListener("click", e => {
   const w = e.target.closest("[data-wrapped]"); if (w) { openStory(w.dataset.wrapped); return }
-  const sh = e.target.closest("[data-share]"); if (sh) { e.preventDefault(); toggleShare(sh.dataset.share); return }
   const t = e.target.closest("[data-view],[data-go],[data-start]");
   if (!t || t.closest("#player,#story")) return;
   if (t.dataset.start !== undefined) { e.preventDefault(); openPlayer(e) }
@@ -185,12 +232,12 @@ document.addEventListener("click", e => {
 
 /* ---------- Modèle : journal + programme ---------- */
 function addDays(day, n) { const d = new Date(day + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10) }
-function planDate(p) { return addDays(state.planStart, p.offset) }
+function planDate(p) { return state.plan[p.id]?.moved || addDays(state.planStart, p.offset) }
 function planStatus(p) { if (state.plan[p.id]?.done) return "done"; const d = planDate(p), t = iso(); return d < t ? "missed" : d === t ? "today" : "upcoming" }
 function sessionLabel(p) { return `Séance ${String(p.n).padStart(2, "0")}` }
 // Toutes les séances réalisées : activités enregistrées + séances du programme terminées.
 function entries() {
-  const done = PLAN.filter(p => state.plan[p.id]?.done).map(p => { const r = state.plan[p.id]; return { id: p.id, date: r.date, sport: "program", duration: r.minutes, intensity: r.rpe, metrics: {}, note: r.note || "", title: `${sessionLabel(p)} · ${p.title}`, shared: !!r.shared, plan: p } });
+  const done = PLAN.filter(p => state.plan[p.id]?.done).map(p => { const r = state.plan[p.id]; return { id: p.id, date: r.date, sport: "program", duration: r.minutes, intensity: r.rpe, metrics: {}, time: r.time, note: r.note || "", title: `${sessionLabel(p)} · ${p.title}`, shared: !!r.shared, plan: p } });
   return [...state.activities.filter(a => a.sport !== "program"), ...done];
 }
 function label(a) { return a.title || sports[a.sport].label }
@@ -216,7 +263,8 @@ function render() {
   $("#summary-name").textContent = [p.name, p.lastName].filter(Boolean).join(" ");
   $("#summary-goal").textContent = p.goal;
   $("#summary-sports").textContent = p.sports.map(s => sports[s].label).join(", ");
-  renderWeek(); renderChart(); renderRecent(); renderFilters(); renderTimeline(); renderProfile(); prepareForm();
+  renderWeek(); renderFilters(); renderTimeline(); renderProfile(); renderBell(); renderMarket(); renderProView(); applyMode(); prepareForm();
+  $(".next-note").hidden = state.pros?.jean?.status !== "linked";
 }
 function weekLabel() { const start = new Date(), end = new Date(); start.setDate(start.getDate() - ((start.getDay() + 6) % 7)); end.setTime(start.getTime() + 6 * 864e5); const day = new Intl.DateTimeFormat("fr-FR", { day: "numeric" }).format(start), finish = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" }).format(end); return `${day} au ${finish}` }
 function countUp(el, to, suffix = "") {
@@ -225,20 +273,39 @@ function countUp(el, to, suffix = "") {
   const step = now => { const k = Math.min(1, (now - t0) / 1100), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(to * e).toLocaleString("fr-FR") + suffix; if (k < 1) requestAnimationFrame(step) };
   requestAnimationFrame(step);
 }
+function nowHM() { const d = new Date(); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") }
+
+/* Accueil : on ouvre l’app pour s’entraîner, donc une seule action, lancer la prochaine séance */
 function renderWeek() {
-  const list = weekActivities(), target = state.profile.frequency, ratio = Math.min(1, list.length / target);
-  $("#sessions").textContent = list.length; $("#target").textContent = target;
+  const today = iso(), mon = weekKey(today), days = Array.from({ length: 7 }, (_, k) => addDays(mon, k));
+  const items = logItems(), doneWeek = items.filter(i => i.date >= mon && i.date <= days[6] && i.date <= today && (!i.p || state.plan[i.p.id]?.done));
+  const target = state.profile.frequency, ratio = Math.min(1, doneWeek.length / target);
+  $("#sessions").textContent = doneWeek.length; $("#target").textContent = target;
   requestAnimationFrame(() => $("#ring-value").style.strokeDashoffset = 326.7 * (1 - ratio));
-  const done = state.plan.s03?.done;
-  $("#next-session").classList.toggle("is-done", !!done);
-  $("#next-status").textContent = done ? "Séance terminée · bilan envoyé à Jean" : "Séance du jour · prévue par Jean";
-  $("#next-session [data-start]").lastChild.textContent = done ? "Refaire la séance" : "Lancer la séance";
-}
-function renderChart() {
-  const format = new Intl.DateTimeFormat("fr-FR", { weekday: "short" }), all = entries();
-  const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); const day = d.toISOString().slice(0, 10); return { label: format.format(d).replace(".", ""), value: all.filter(a => a.date === day).reduce((n, a) => n + a.duration, 0) } });
-  const max = Math.max(60, ...days.map(d => d.value));
-  $("#chart").innerHTML = days.map((d, i) => `<div class="chart-day${i === 6 ? " is-today" : ""}" title="${d.value} minutes"><b>${d.value ? d.value + " min" : ""}</b><div class="chart-bar${d.value ? " has" : ""}" style="height:${Math.max(3, d.value / max * 100)}%;--i:${i}"></div><span>${i === 6 ? "auj." : d.label}</span></div>`).join("");
+  const left = Math.max(0, target - doneWeek.length), mins = doneWeek.reduce((n, i) => n + i.min, 0);
+  $("#wk-title").textContent = left ? `Encore ${left} séance${left > 1 ? "s" : ""} pour ton objectif` : "Objectif de la semaine atteint";
+  $("#wk-strip").innerHTML = days.map(d => {
+    const its = items.filter(i => i.date === d), x = new Date(d + "T12:00:00");
+    return `<button class="wk-d${d === today ? " is-today" : ""}${d < today ? " is-past" : ""}" data-day-go="${d}"><span>${dayFmt.format(x).replace(".", "")}</span><b>${x.getDate()}</b><span class="dots">${its.map(dot).join("")}</span></button>`;
+  }).join("") + `<p class="wk-sum-line"><b>${mins} min</b> cette semaine</p>`;
+
+  // Toujours la même carte : la prochaine séance du programme, et un seul bouton.
+  const next = PLAN.find(p => !state.plan[p.id]?.done && planDate(p) >= today);
+  const play = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+  let st, html;
+  if (next) {
+    const d = planDate(next), n = Math.round((new Date(d + "T12:00:00") - new Date(today + "T12:00:00")) / 864e5);
+    const when = n === 0 ? "aujourd’hui" : n === 1 ? "demain" : longDay.format(new Date(d + "T12:00:00"));
+    st = n === 0 ? "today" : "ahead";
+    html = `<p class="label">${sessionLabel(next)} · ${when} · prévue par Jean</p><h2>${next.title}</h2><p class="next-meta">${next.exercises.length} exercice${next.exercises.length > 1 ? "s" : ""} · environ ${next.minutes} min</p>
+      <div class="next-preview">${next.exercises.map(([nm, f, ds]) => `<div>${exMedia(f, nm)}<span>${nm}</span><b>${ds}</b></div>`).join("")}</div>
+      <div class="next-actions"><button class="btn btn--green btn--play" ${next.live ? "data-start" : `data-soon="${next.id}"`}>${play}Lancer la séance</button></div>`;
+  } else {
+    st = "rest";
+    html = `<p class="label">Programme terminé</p><h2>Bien joué, ${safe(state.profile.name)}.</h2><p class="next-meta">Jean prépare la suite de ton programme.</p>`;
+  }
+  $("#next-session").className = "next is-" + st;
+  $("#next-body").innerHTML = html;
 }
 function metricText(a) { return sports[a.sport].metrics.filter(([k]) => a.metrics?.[k] !== undefined && a.metrics[k] !== "").map(([k, l]) => `${a.metrics[k]} ${l.toLowerCase()}`).join(" · ") }
 function icon(a) { return a.sport === "program" ? '<svg class="squig"><use href="#squiggle-static"/></svg>' : figure(SPORT_FIG[a.sport] || "jack") }
@@ -251,11 +318,6 @@ document.addEventListener("pointerover", e => {
   const r = e.target.closest?.(".activity-row,.post"); if (!r || reduceMotion) return;
   const svg = $("svg.fig", r); if (svg && svg.animationsPaused()) { svg.unpauseAnimations(); r.addEventListener("pointerleave", () => svg.pauseAnimations(), { once: true }) }
 });
-function renderRecent() {
-  const sorted = entries().sort((a, b) => b.date.localeCompare(a.date));
-  $("#recent").innerHTML = sorted.length ? sorted.slice(0, 4).map(a => row(a)).join("") : '<p class="empty">Aucune activité.</p>';
-  idleFigs($("#recent"));
-}
 
 /* Activités : à venir (programme) puis historique (journal + séances réalisées) */
 const dayFmt = new Intl.DateTimeFormat("fr-FR", { weekday: "short" }), monFmt = new Intl.DateTimeFormat("fr-FR", { month: "short" });
@@ -268,32 +330,78 @@ function planCard(p) {
       ? `<button class="btn btn--green btn--play btn--sm" data-start><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Lancer</button>`
       : `<span class="pill pill--${st}">${{ missed: "Non réalisée", today: "Aujourd’hui", upcoming: "Prévue" }[st]}</span>`;
   const note = r?.note ? `<p class="tl-note">« ${safe(r.note)} »</p>` : "";
-  return `<details class="tl-card is-plan is-${st}"${st === "today" ? " open" : ""}><summary><div class="activity-icon" aria-hidden="true"><svg class="squig"><use href="#squiggle-static"/></svg></div><div class="tl-body"><p class="tl-kicker">${sessionLabel(p)} · prévue par Jean Dupont</p><h3>${p.title}</h3><p>${n} exercice${n > 1 ? "s" : ""} · environ ${p.minutes} min</p>${note}${st === "done" ? shareBtn("plan", p.id, !!r.shared) : ""}</div>${right}</summary><ul class="exercises">${p.exercises.map(([name, fig, dose]) => `<li class="exercise"><div class="ex-fig">${figure(fig)}</div><div><h3>${name}</h3></div><span class="dose">${dose}</span></li>`).join("")}</ul></details>`;
+  return `<details class="tl-card is-plan is-${st}"${st === "today" ? " open" : ""}><summary><div class="activity-icon" aria-hidden="true"><svg class="squig"><use href="#squiggle-static"/></svg></div><div class="tl-body"><p class="tl-kicker">${sessionLabel(p)} · prévue par Jean Dupont</p><h3>${p.title}</h3><p>${n} exercice${n > 1 ? "s" : ""} · environ ${p.minutes} min</p>${note}</div>${right}</summary><ul class="exercises">${p.exercises.map(([name, fig, dose]) => `<li class="exercise">${exMedia(fig, name)}<div><h3>${name}</h3></div><span class="dose">${dose}</span></li>`).join("")}</ul></details>`;
 }
-function shareBtn(kind, id, on) { return `<button class="share${on ? " is-on" : ""}" data-share="${kind}:${id}" aria-pressed="${on}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${on ? "M12 5c-5 0-9 4.5-10 7 1 2.5 5 7 10 7s9-4.5 10-7c-1-2.5-5-7-10-7Zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8Z" : "M17 11V8A5 5 0 0 0 7 8v3H5v10h14V11h-2ZM9 8a3 3 0 0 1 6 0v3H9V8Z"}"/></svg>${on ? "Public" : "Privé"}</button>` }
-function toggleShare(key) {
-  const [kind, id] = key.split(":");
-  const item = kind === "plan" ? state.plan[id] : state.activities.find(a => a.id === id); if (!item) return;
-  item.shared = !item.shared; save(); renderTimeline(); renderProfile();
-  notify(item.shared ? "Séance visible sur ton profil." : "Séance retirée de ton profil.");
-}
-function renderTimeline() {
-  let items = [
-    ...state.activities.filter(a => a.sport !== "program").map(a => ({ date: a.date, a })),
-    ...PLAN.map(p => ({ date: state.plan[p.id]?.done ? state.plan[p.id].date : planDate(p), p })),
+/* Calendrier mensuel : un petit rond par séance, couleur selon la légende */
+let selDay = null;
+const longDay = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+function logItems() {
+  return [
+    ...state.activities.filter(a => a.sport !== "program").map(a => ({ date: a.date, a, min: a.duration })),
+    ...PLAN.map(p => { const r = state.plan[p.id]; return { date: r?.done ? r.date : planDate(p), p, min: r?.done ? r.minutes : p.minutes } }),
   ];
-  if (filter === "plan") items = items.filter(i => i.p);
-  else if (filter !== "all") items = items.filter(i => i.a && i.a.sport === filter);
-  const upcoming = i => i.p && ["today", "upcoming"].includes(planStatus(i.p));
-  const li = i => `<li class="tl-item${i.p ? " is-plan" : ""}">${tlDate(i.date)}${i.p ? planCard(i.p) : `<div class="tl-card is-log">${row(i.a, true)}${shareBtn("log", i.a.id, !!i.a.shared)}</div>`}</li>`;
-  const up = items.filter(upcoming).sort((x, y) => x.date.localeCompare(y.date));
-  const past = items.filter(i => !upcoming(i)).sort((x, y) => y.date.localeCompare(x.date));
-  $("#timeline").innerHTML =
-    (up.length ? `<div class="tl-col tl-col--up"><h2 class="tl-head">À venir</h2><ol class="tl">${up.map(li).join("")}</ol></div>` : "") +
-    (past.length ? `<div class="tl-col"><h2 class="tl-head">Historique</h2><ol class="tl">${past.map(li).join("")}</ol></div>` : "") ||
-    '<p class="empty">Aucune activité pour ce filtre.</p>';
-  idleFigs($("#timeline")); freeze($("#timeline"));
 }
+function matches(i) { return filter === "all" || (filter === "plan" ? !!i.p : i.a?.sport === filter) }
+function dot(i) {
+  const st = i.p ? planStatus(i.p) : "free", name = i.p ? i.p.title : sports[i.a.sport].label;
+  return `<i class="dot is-${st}${matches(i) ? "" : " is-dim"}" title="${safe(name)} · ${i.min} min"></i>`;
+}
+let selMonth = null;
+const monthFmt = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" });
+// Photos d'exemple : free-exercise-db (domaine public), bilan terrain = photo du coach.
+const EX_IMG = { jack: "ex/echauffement.jpg", lunge: "ex/fentes.jpg", shuffle: "ex/appuis.jpg", running: "ex/course.jpg", football: "coach.jpg" };
+function exMedia(fig, name) { return EX_IMG[fig] ? `<div class="ex-fig has-photo"><img src="assets/img/${EX_IMG[fig]}" alt="${safe(name)}" loading="lazy"></div>` : `<div class="ex-fig">${figure(fig)}</div>` }
+function renderTimeline() {
+  const items = logItems(), today = iso();
+  if (!selDay) selDay = today;
+  if (!selMonth) selMonth = today.slice(0, 7);
+  const first = selMonth + "-01", start = weekKey(first);
+  const next = new Date(first + "T12:00:00"); next.setMonth(next.getMonth() + 1);
+  const end = addDays(next.toISOString().slice(0, 10), -1), stop = addDays(weekKey(end), 6);
+  const cells = [];
+  for (let d = start; d <= stop; d = addDays(d, 1)) {
+    const its = items.filter(i => i.date === d), out = d.slice(0, 7) !== selMonth;
+    cells.push(`<button class="cal-day${out ? " is-out" : ""}${d === today ? " is-today" : ""}${d === selDay ? " is-sel" : ""}" data-day="${d}" aria-label="${longDay.format(new Date(d + "T12:00:00"))}${its.length ? ", " + its.length + " séance" + (its.length > 1 ? "s" : "") : ""}"><span>${Number(d.slice(8))}</span><span class="dots">${its.map(dot).join("")}</span></button>`);
+  }
+  const inMonth = items.filter(i => i.date.slice(0, 7) === selMonth && i.date <= today && (!i.p || state.plan[i.p.id]?.done));
+  const title = monthFmt.format(new Date(first + "T12:00:00"));
+  $("#timeline").innerHTML = `
+    <div class="log-wrap">
+      <div class="cal">
+        <div class="cal-top">
+          <h2 class="cal-title">${title}</h2>
+          <p class="cal-sum">${inMonth.length} séance${inMonth.length > 1 ? "s" : ""} · ${inMonth.reduce((n, i) => n + i.min, 0)} min</p>
+          <div class="cal-nav"><button data-month="-1" aria-label="Mois précédent">‹</button><button data-month="0">Aujourd’hui</button><button data-month="1" aria-label="Mois suivant">›</button></div>
+        </div>
+        <div class="cal-grid">${["lun", "mar", "mer", "jeu", "ven", "sam", "dim"].map(d => `<span class="cal-wd">${d}</span>`).join("")}${cells.join("")}</div>
+        <div class="log-legend"><span><i class="dot is-free"></i>Activité libre</span><span><i class="dot is-done"></i>Séance faite</span><span><i class="dot is-upcoming"></i>Prévue par Jean</span><span><i class="dot is-missed"></i>Manquée</span></div>
+      </div>
+      <aside class="day" id="day"></aside>
+    </div>`;
+  renderDay();
+}
+function renderDay() {
+  const its = logItems().filter(i => i.date === selDay).sort((x, y) => (x.p ? 0 : 1) - (y.p ? 0 : 1));
+  const d = new Date(selDay + "T12:00:00"), rel = selDay === iso() ? "Aujourd’hui" : selDay === iso(-1) ? "Hier" : selDay === iso(1) ? "Demain" : "";
+  const cards = its.map(i => i.p ? planCard(i.p) : `<div class="tl-card is-log">${row(i.a, true)}</div>`).join("");
+  $("#day").innerHTML = `<p class="label">${rel || "&nbsp;"}</p><h2 class="day-title">${longDay.format(d)}</h2>
+    ${cards || `<p class="day-empty">${selDay > iso() ? "Rien de prévu ce jour-là." : "Pas d’activité ce jour-là."}</p>`}`;
+  idleFigs($("#day")); freeze($("#day"));
+}
+document.addEventListener("click", e => {
+  const m = e.target.closest("#timeline [data-month]");
+  if (m) {
+    const k = Number(m.dataset.month);
+    if (!k) { selMonth = iso().slice(0, 7); selDay = iso() }
+    else { const d = new Date(selMonth + "-01T12:00:00"); d.setMonth(d.getMonth() + k); selMonth = d.toISOString().slice(0, 7) }
+    renderTimeline(); return;
+  }
+  const c = e.target.closest("#timeline .cal-day"); if (!c) return;
+  selDay = c.dataset.day;
+  if (selDay.slice(0, 7) !== selMonth) { selMonth = selDay.slice(0, 7); renderTimeline() }
+  else { $$("#timeline .cal-day").forEach(x => x.classList.toggle("is-sel", x === c)); renderDay() }
+  if (matchMedia("(max-width:999px)").matches) $("#day").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+});
 function renderFilters() {
   const options = [["all", "Tout"], ["plan", "Programme de Jean"], ...state.profile.sports.map(s => [s, sports[s].label])];
   $("#filters").innerHTML = options.map(([k, l]) => `<button class="filter ${filter === k ? "active" : ""}" data-filter="${k}">${l}</button>`).join("");
@@ -355,8 +463,36 @@ function renderProfile() {
   $("#ig-name").textContent = [p.name, p.lastName].filter(Boolean).join(" ");
   $("#ig-handle").textContent = handle();
   countUp($("#ig-sessions"), pr.sessions); countUp($("#ig-xp"), pr.xp); $("#ig-streak").textContent = pr.streak;
-  $("#ig-bio").innerHTML = `${safe(p.goal)} · ${p.sports.map(s => sports[s].label).join(", ")}<br>Suivi par <b>Jean Dupont</b>, préparateur physique`;
-  $("#hl-all-n").textContent = pr.sessions;
+  $("#ig-bio").textContent = `${p.goal} · ${p.sports.map(s => sports[s].label).join(", ")}`;
+  const done = PLAN.filter(x => state.plan[x.id]?.done).length, nxt = PLAN.find(x => ["today", "upcoming"].includes(planStatus(x)));
+  const when = nxt && (planStatus(nxt) === "today" ? "aujourd’hui" : dateLabel(planDate(nxt)));
+  // Un sportif peut être suivi par plusieurs pros : une carte par pro, invitations comprises, puis « Ajouter un pro ».
+  const body = {
+    jean: `<div class="pro-prog"><div class="pro-bar"><i style="--w:${Math.round(done / PLAN.length * 100)}%"></i></div><span><b>${done}/${PLAN.length}</b> séances du programme</span></div>
+      ${nxt ? `<p class="pro-next">Prochaine : <b>${nxt.title}</b>, ${when}</p>` : `<p class="pro-next">Programme terminé.</p>`}`,
+    lea: `<p class="pro-next">Prochain rendez-vous : <b>bilan du genou au cabinet</b>, ${dateLabel(addDays(iso(), 6))}</p>`,
+  };
+  const slides = proKeys().map(k => {
+    const x = PROS[k], r = state.pros[k], idb = proId(k, r.status === "linked");
+    if (r.status === "linked") return `<article class="pro-slide">${idb}<blockquote class="pro-quote">« ${x.quote} »</blockquote>${body[k] || `<p class="pro-next">${x.first} prépare ton premier programme.</p>`}
+      <div class="pro-actions">${k === "jean" ? `<button class="btn btn--ink btn--sm" data-go="activities">Voir le programme</button>` : ""}<button class="btn btn--ghost-ink btn--sm" data-msg>Écrire à ${x.first}</button></div></article>`;
+    if (r.status === "invited") { const left = inviteLeft(r);
+      return `<article class="pro-slide is-wait">${idb}<p class="pro-next"><b>${x.first} t’invite à partager ton suivi.</b> Rien n’est partagé tant que tu n’as pas accepté.</p><p class="pro-meta">${left > 0 ? `Invitation valable encore ${left} jour${left > 1 ? "s" : ""}` : "Invitation expirée : demande un nouveau lien."}</p>
+      ${left > 0 ? `<div class="pro-actions"><button class="btn btn--ink btn--sm" data-invite="${k}">Voir l’invitation</button></div>` : ""}</article>` }
+    return `<article class="pro-slide is-wait">${idb}<p class="pro-next"><b>Demande envoyée.</b> ${x.first} doit l’accepter avant de voir tes séances.</p><p class="pro-meta">Envoyée ${ago(r.at)}</p></article>`;
+  });
+  slides.push(`<article class="pro-slide pro-add"><p class="pro-next"><b>Ton coach ou ton kiné t’a donné un code ?</b></p>
+    <form class="pro-code" id="pro-code-form"><input id="pro-code" placeholder="Ex. SAMI-9D3F" autocomplete="off" autocapitalize="characters" aria-label="Code du pro"><button class="btn btn--ink btn--sm">Valider</button></form><p class="error" id="pro-code-error"></p>
+    <p class="pro-meta">Tu peux aussi ouvrir le lien d’invitation qu’il t’a envoyé. Pas encore de pro ? La marketplace arrive bientôt.</p></article>`);
+  const n = proKeys().length;
+  $("#pro-card").innerHTML = `
+    <div class="pro-head"><p class="label">${n === 1 ? "Mon professionnel" : n ? `Mes professionnels · ${n}` : "Mes professionnels"}</p><div class="pro-nav"><button data-pro="-1" aria-label="Précédent">‹</button><button data-pro="1" aria-label="Suivant">›</button></div></div>
+    <div class="pro-track">${slides.join("")}</div>
+    <div class="pro-dots">${slides.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>`;
+  $("#summary-pros").innerHTML = proKeys().filter(k => state.pros[k].status === "linked").map(k => `${PROS[k].name} · ${PROS[k].role.toLowerCase()}`).join("<br>") || "Aucun pour l’instant";
+  const track = $("#pro-card .pro-track");
+  track.addEventListener("scroll", () => { const i = Math.round(track.scrollLeft / track.clientWidth); $$("#pro-card .pro-dots i").forEach((d, k) => d.classList.toggle("on", k === i)) }, { passive: true });
+  $$(".hl-all-n").forEach(b => b.textContent = pr.sessions);
   const top = RANKS[RANKS.length - 1][1], at = v => Math.min(100, v / top * 100).toFixed(1) + "%";
   const gap = pr.next ? pr.next[1] - pr.xp : 0, need = Math.ceil(gap / 120);
   $("#xp").innerHTML = `
@@ -375,10 +511,12 @@ function renderProfile() {
       ${RANKS.map(([n, min], i) => `<span class="course-stop${pr.xp >= min ? " is-on" : ""}${i % 2 ? " is-up" : ""}${i === RANKS.length - 1 ? " is-end" : ""}" style="--x:${at(min)}"><b>${n}</b><small>${min} XP</small></span>`).join("")}
       <span class="course-me" style="--x:${at(pr.xp)}"><em>Toi</em></span>
     </div>`;
-  const list = entries().filter(a => a.shared).sort((a, b) => b.date.localeCompare(a.date));
-  $("#ig-grid").innerHTML = list.length ? list.map(postCard).join("") : `<p class="empty ig-empty">Aucune séance partagée pour l’instant. Dans <button class="link" data-go="activities">Activités</button>, passe une séance en « Public » pour la montrer ici.</p>`;
-  idleFigs($("#ig-grid"));
+
 }
+document.addEventListener("click", e => {
+  if (e.target.closest("[data-msg]")) notify("La messagerie avec tes pros arrive dans une prochaine version.");
+  const nb = e.target.closest("[data-pro]"); if (nb) { const t = $("#pro-card .pro-track"); t.scrollBy({ left: t.clientWidth * Number(nb.dataset.pro), behavior: reduceMotion ? "auto" : "smooth" }) }
+});
 $("#avatar-input").addEventListener("change", e => {
   const file = e.target.files[0]; if (!file) return;
   const img = new Image(), url = URL.createObjectURL(file);
@@ -391,26 +529,82 @@ $("#avatar-input").addEventListener("change", e => {
 });
 
 /* Wrapped : récap en story plein écran */
-function wrappedSlides(scope) {
-  const list = scope === "week" ? weekActivities() : entries(), count = list.length, freq = state.profile.frequency;
-  const minutes = list.reduce((n, a) => n + a.duration, 0), load = list.reduce((n, a) => n + a.duration * a.intensity, 0);
-  const bySport = {}; list.forEach(a => bySport[a.sport] = (bySport[a.sport] || 0) + a.duration);
+function wrapDay() {
+  // Aujourd'hui s'il y a eu une séance, sinon le dernier jour actif.
+  const done = entries().map(a => a.date).filter(d => d <= iso()).sort();
+  return done.includes(iso()) ? iso() : done[done.length - 1] || iso();
+}
+function wrapData(scope) {
+  const day = scope === "day" ? wrapDay() : null;
+  const list = scope === "day" ? entries().filter(a => a.date === day) : scope === "week" ? weekActivities() : entries();
+  const minutes = list.reduce((n, a) => n + a.duration, 0), bySport = {};
+  list.forEach(a => bySport[a.sport] = (bySport[a.sport] || 0) + a.duration);
   const top = Object.entries(bySport).sort((a, b) => b[1] - a[1])[0];
   const longest = [...list].sort((a, b) => b.duration - a.duration)[0];
+  return { scope, day, list, count: list.length, minutes, top, longest, freq: state.profile.frequency, pr: progress() };
+}
+function sportName(k) { return k === "program" ? "Renforcement" : sports[k].label }
+function wrappedSlides(scope) {
+  const d = wrapData(scope), { list, count, minutes, top, longest, freq } = d;
   const avg = count ? (list.reduce((n, a) => n + a.intensity, 0) / count).toFixed(1).replace(".", ",") : "–";
-  const prog = list.filter(a => a.sport === "program").length, pr = progress();
   const s = n => n > 1 ? "s" : "";
+  const title = { day: d.day === iso() ? "Ta journée" : "Ta dernière séance", week: "Ta semaine", all: "Depuis le début" }[scope];
+  const kick = scope === "day" ? longDay.format(new Date(d.day + "T12:00:00")) : scope === "week" ? "Semaine du " + weekLabel() : "Ton parcours";
   return [
-    { theme: "ink", html: `<p class="st-kick">${scope === "week" ? "Semaine du " + weekLabel() : "Ton parcours"}</p><h2>${scope === "week" ? "Ta semaine" : "Depuis le début"}<br>sur Lyftu.</h2><svg class="st-squig"><use href="#squiggle"/></svg>` },
+    { theme: "ink", html: `<p class="st-kick">${kick}</p><h2>${title}<br>sur Lyftu.</h2><svg class="st-squig"><use href="#squiggle"/></svg>` },
     { theme: "green", html: `<p class="st-kick">Tu as bougé</p><strong class="st-big" data-count="${minutes}">${minutes}</strong><p class="st-unit">minutes</p><p class="st-foot">en ${count} séance${s(count)}${scope === "week" ? ", sur 7 jours" : ""}.</p>` },
-    top && { theme: "paper", html: `<p class="st-kick">Ton sport n°1</p><div class="st-fig">${top[0] === "program" ? '<svg class="squig"><use href="#squiggle-static"/></svg>' : figure(SPORT_FIG[top[0]] || "jack")}</div><h2>${top[0] === "program" ? "Ton programme" : sports[top[0]].label}</h2><p class="st-foot">${top[1]} minutes au total.</p>` },
-    scope === "week"
-      ? { theme: "lime", html: `<p class="st-kick">Objectif de la semaine</p><strong class="st-big" data-count="${Math.min(100, Math.round(count / freq * 100))}" data-suffix=" %">0</strong><p class="st-foot">${count} séance${s(count)} sur ${freq} visée${s(freq)}.</p>` }
-      : { theme: "lime", html: `<p class="st-kick">Avec Jean</p><strong class="st-big" data-count="${prog}">${prog}</strong><p class="st-unit">séance${s(prog)} du programme</p><p class="st-foot">réalisée${s(prog)} et partagée${s(prog)} avec ton préparateur.</p>` },
-    longest && { theme: "ink", html: `<p class="st-kick">Ta plus longue séance</p><strong class="st-big" data-count="${longest.duration}" data-suffix=" min">0</strong><p class="st-foot">${safe(label(longest))} · ${dateLabel(longest.date)}</p>` },
-    count && { theme: "green", html: `<p class="st-kick">Effort ressenti moyen</p><strong class="st-big">${avg}<small>/10</small></strong><p class="st-foot">Charge totale : ${load.toLocaleString("fr-FR")}. Jean s’en sert pour doser la suite.</p>` },
-    { theme: "ink", html: `<p class="st-kick">Ton rang</p><h2 class="st-rank">${pr.rank}</h2><p class="st-foot">${pr.xp} XP${pr.next ? ` · encore ${pr.next[1] - pr.xp} XP avant ${pr.next[0]}` : ""}</p><button class="btn btn--green st-cta" data-story="close">Continuer</button>` },
+    top && { theme: "paper", html: `<p class="st-kick">${scope === "day" ? "Au programme" : "Ton sport n°1"}</p><div class="st-fig">${top[0] === "program" ? '<svg class="squig"><use href="#squiggle-static"/></svg>' : figure(SPORT_FIG[top[0]] || "jack")}</div><h2>${top[0] === "program" ? "Ton programme" : sports[top[0]].label}</h2><p class="st-foot">${top[1]} minutes${scope === "day" ? "" : " au total"}.</p>` },
+    scope === "week" && { theme: "lime", html: `<p class="st-kick">Objectif de la semaine</p><strong class="st-big" data-count="${Math.min(100, Math.round(count / freq * 100))}" data-suffix=" %">0</strong><p class="st-foot">${count} séance${s(count)} sur ${freq} visée${s(freq)}.</p>` },
+    scope !== "day" && longest && { theme: "ink", html: `<p class="st-kick">Ta plus longue séance</p><strong class="st-big" data-count="${longest.duration}" data-suffix=" min">0</strong><p class="st-foot">${safe(label(longest))} · ${dateLabel(longest.date)}</p>` },
+    count && { theme: "green", html: `<p class="st-kick">Effort ressenti moyen</p><strong class="st-big">${avg}<small>/10</small></strong><p class="st-foot">Ça reste entre toi et Jean : ce chiffre n’apparaît pas sur l’image partagée.</p>` },
+    { theme: "ink", share: scope, html: `<div class="st-share"><div class="st-share-text"><p class="st-kick">À partager</p><h2>Défie<br>tes potes.</h2><p class="st-foot">Une image au format story, avec tes minutes, tes séances et ton rang. Ni ressenti, ni notes, ni infos sur ton suivi.</p><div class="st-actions"><button class="btn btn--green" data-story="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l4 4h-3v8h-2V7H8l4-4Zm-7 9h2v7h10v-7h2v9H5v-9Z"/></svg>Partager en story</button><button class="btn btn--ghost" data-story="close">Fermer</button></div></div><div class="st-card"><img alt="Aperçu de la story à partager"></div></div>` },
   ].filter(Boolean);
+}
+
+/* Image story 1080 × 1920 dessinée sur un canvas */
+function svgImage(id, color) {
+  const sym = document.getElementById(id), vb = sym.getAttribute("viewBox");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" color="${color}" fill="${color}">${sym.innerHTML}</svg>`;
+  return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg) });
+}
+async function storyCard(scope) {
+  const d = wrapData(scope), W = 1080, H = 1920, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d");
+  await Promise.all(["700 100px Outfit", "500 40px Outfit", "300 40px Outfit"].map(f => document.fonts.load(f)));
+  const [logo, squig] = await Promise.all([svgImage("logo", "#fffefb"), svgImage("squiggle-static", "#1cec84")]);
+  g.fillStyle = "#171717"; g.fillRect(0, 0, W, H);
+  g.drawImage(squig, 470, 1660, 760, 760 * 680 / 950);
+  g.drawImage(logo, 90, 110, 300, 300 * 318 / 922);
+  const font = (w, px) => g.font = `${w} ${px}px Outfit, sans-serif`;
+  g.textBaseline = "alphabetic";
+  const when = scope === "day" ? longDay.format(new Date(d.day + "T12:00:00")) : scope === "week" ? "Semaine du " + weekLabel() : "Depuis le début";
+  font(500, 34); g.fillStyle = "rgba(255,254,251,.6)"; g.textAlign = "right"; g.fillText(when, W - 90, 165); g.textAlign = "left";
+  font(600, 44); g.fillStyle = "#defe5a"; g.letterSpacing = "8px";
+  g.fillText({ day: d.day === iso() ? "MA JOURNÉE" : "MA SÉANCE", week: "MA SEMAINE", all: "MON PARCOURS" }[scope], 90, 470);
+  g.letterSpacing = "-14px"; font(700, 380); g.fillStyle = "#fffefb"; g.fillText(String(d.minutes), 74, 820);
+  g.letterSpacing = "-1px"; font(600, 84); g.fillText("minutes", 90, 930);
+  const rows = [
+    ["Séances", String(d.count)],
+    d.top && [scope === "day" ? "Sport" : "Sport n°1", sportName(d.top[0])],
+    scope === "week" ? ["Objectif", Math.min(100, Math.round(d.count / d.freq * 100)) + " %"] : ["Rang", d.pr.rank],
+  ].filter(Boolean);
+  rows.forEach(([k, v], i) => {
+    const y = 1060 + i * 118;
+    g.fillStyle = "rgba(255,254,251,.16)"; g.fillRect(90, y, W - 180, 2);
+    g.letterSpacing = "0px"; font(300, 40); g.fillStyle = "rgba(255,254,251,.65)"; g.fillText(k, 90, y + 74);
+    font(600, 52); g.fillStyle = "#fffefb"; g.textAlign = "right"; g.fillText(v, W - 90, y + 76); g.textAlign = "left";
+  });
+  g.letterSpacing = "-4px"; font(700, 150); g.fillStyle = "#1cec84"; g.fillText("À ton tour.", 84, 1560);
+  g.letterSpacing = "0px"; font(500, 34); g.fillStyle = "rgba(255,254,251,.55)"; g.fillText("lyftu.edouardmouret.fr", 90, 1830);
+  return c;
+}
+async function shareStory(scope) {
+  const c = await storyCard(scope), blob = await new Promise(r => c.toBlob(r, "image/png"));
+  const file = new File([blob], `lyftu-${{ day: "journee", week: "semaine", all: "parcours" }[scope]}.png`, { type: "image/png" });
+  if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: "Ma séance Lyftu" }) } catch (e) { } return }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  notify("Image téléchargée : ajoute-la en story depuis ton téléphone.");
 }
 const story = $("#story");
 let ST = null;
@@ -423,19 +617,334 @@ function showSlide(i) {
   story.innerHTML = `<div class="st-bars">${ST.slides.map((_, k) => `<i class="${k < ST.i ? "done" : k === ST.i ? "now" : ""}"></i>`).join("")}</div><button class="pl-btn st-close" data-story="close" aria-label="Fermer">×</button><button class="st-nav st-prev" data-story="prev" aria-label="Précédent"></button><button class="st-nav st-next" data-story="next" aria-label="Suivant"></button><div class="st-slide">${sl.html}</div>`;
   $$("[data-count]", story).forEach(el => countUp(el, Number(el.dataset.count), el.dataset.suffix || ""));
   freeze(story);
-  clearTimeout(ST.t); if (!reduceMotion) ST.t = setTimeout(() => showSlide(ST.i + 1), 5200);
+  if (sl.share) storyCard(sl.share).then(c => { const im = $(".st-card img", story); if (im) im.src = c.toDataURL("image/png") });
+  clearTimeout(ST.t); if (!reduceMotion && !sl.share) ST.t = setTimeout(() => showSlide(ST.i + 1), 5200);
 }
 function closeStory() { if (!ST) return; clearTimeout(ST.t); ST = null; story.hidden = true; story.innerHTML = ""; document.body.classList.remove("is-playing") }
-story.addEventListener("click", e => { const b = e.target.closest("[data-story]"); if (!b || !ST) return; const a = b.dataset.story; if (a === "close") closeStory(); else showSlide(ST.i + (a === "next" ? 1 : -1)) });
+story.addEventListener("click", e => { const b = e.target.closest("[data-story]"); if (!b || !ST) return; const a = b.dataset.story; if (a === "share") { shareStory(ST.slides[ST.i].share); return } if (a === "close") closeStory(); else showSlide(ST.i + (a === "next" ? 1 : -1)) });
 document.addEventListener("keydown", e => {
   if (!ST) return;
   if (e.key === "Escape") closeStory(); else if (e.key === "ArrowRight") showSlide(ST.i + 1); else if (e.key === "ArrowLeft") showSlide(ST.i - 1);
+});
+
+/* ---------- Pros : invitations, consentement, notifications ---------- */
+// Côté sportif. Le pro invite par lien (?invite=CODE) : le sportif accepte et choisit ce qu'il partage.
+// Le sportif saisit le code d'un pro : la demande part, le pro l'accepte (simulé ici après quelques secondes).
+function proByCode(c) { c = (c || "").trim().toUpperCase(); return Object.keys(PROS).find(k => PROS[k].code === c) || Object.keys(PROS).find(k => c.startsWith(PROS[k].code.split("-")[0] + "-") && c.length >= PROS[k].code.split("-")[0].length + 5) }
+function proKeys() { return Object.keys(state.pros || {}).filter(k => PROS[k]) }
+function proPic(k, cls = "pro-pic") { const x = PROS[k]; return `<span class="${cls}">${x.img ? `<img class="face" src="assets/img/${x.img}" alt="">` : x.name.split(" ").map(w => w[0]).join("")}</span>` }
+const CHECK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 10.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function proId(k, manage) { const x = PROS[k]; return `<div class="pro-id">${proPic(k)}<div><b>${x.name}</b><span>${x.role}</span></div>${manage ? `<button class="pro-share" data-manage="${k}" aria-label="Gérer le partage avec ${x.first}">Partage</button>` : ""}</div>` }
+function inviteLeft(r) { return Math.ceil((r.at + INVITE_DAYS * 24 * H - Date.now()) / (24 * H)) }
+function ago(t) { const m = Math.round((Date.now() - t) / 6e4); if (m < 1) return "à l’instant"; if (m < 60) return `il y a ${m} min`; const h = Math.round(m / 60); if (h < 24) return `il y a ${h} h`; const d = Math.round(h / 24); return d === 1 ? "hier" : `il y a ${d} jours` }
+function notifPush(n) { state.notifs = state.notifs || []; state.notifs.unshift({ id: id(), at: Date.now(), ...n }) }
+function dropInvite(k) { state.notifs = (state.notifs || []).filter(n => !(n.kind === "invite" && n.pro === k)) }
+
+function renderBell() {
+  const ns = state.notifs || [], open = ns.filter(n => n.kind === "invite" && state.pros[n.pro]?.status === "invited"), unread = ns.filter(n => n.kind === "info" && !n.read).length + open.length;
+  $("#bell-n").textContent = unread || ""; $("#bell-n").hidden = !unread;
+  $("#bell").setAttribute("aria-label", unread ? `Notifications, ${unread} non lue${unread > 1 ? "s" : ""}` : "Notifications");
+  $("#notif-list").innerHTML = ns.filter(n => n.kind === "info" || state.pros[n.pro]?.status === "invited").map(n => {
+    const x = PROS[n.pro], fresh = n.kind === "invite" || !n.read;
+    const text = n.kind === "invite" ? `<b>${x.name}</b>, ${x.role.toLowerCase()}, veut suivre tes séances.` : safe(n.text);
+    return `<li class="nf${fresh ? " is-new" : ""}">${proPic(n.pro, "nf-pic")}<div><p>${text}</p><span>${ago(n.at)}</span>${n.kind === "invite" ? `<div class="nf-actions"><button class="btn btn--ink btn--sm" data-invite="${n.pro}">Voir l’invitation</button></div>` : ""}</div></li>`;
+  }).join("") || `<li class="nf-empty">Rien de nouveau.</li>`;
+}
+function toggleBell(force) {
+  const panel = $("#notif-panel"), show = force ?? panel.hidden;
+  panel.hidden = !show; $("#bell").setAttribute("aria-expanded", show);
+  if (show) { renderBell(); (state.notifs || []).forEach(n => n.read = true); save(); const c = $("#bell-n"); const inv = (state.notifs || []).filter(n => n.kind === "invite" && state.pros[n.pro]?.status === "invited").length; c.textContent = inv || ""; c.hidden = !inv }
+}
+
+function consentRow(key, title, sub, on, locked) {
+  return `<label class="sw"><span><b>${title}</b><small>${sub}</small></span><input type="checkbox" name="${key}"${on ? " checked" : ""}${locked ? " disabled" : ""}></label>`;
+}
+function openConsent(k, mode) {
+  const x = PROS[k], r = state.pros[k] || {}, sh = r.share || { feel: true, free: false, peers: false };
+  const others = proKeys().filter(o => o !== k && state.pros[o].status === "linked").map(o => PROS[o].first);
+  const head = { invite: "Invitation", request: "Demande de suivi", manage: "Partage" }[mode];
+  const lead = ({
+    invite: () => `<p class="cs-lead"><b>${x.first} veut suivre tes séances sur Lyftu.</b> Choisis ce que ${x.first} pourra voir. Rien n’est partagé avant ton accord.</p><p class="pro-meta">Invitation reçue ${ago(r.at)} · valable encore ${inviteLeft(r)} jours</p>`,
+    request: () => `<p class="cs-lead"><b>Tu demandes à ${x.first} de te suivre.</b> ${x.first} doit accepter. Choisis dès maintenant ce que tu partageras.</p>`,
+    manage: () => `<p class="cs-lead"><b>${x.first} te suit depuis le ${new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" }).format(new Date(r.since + "T12:00:00"))}.</b> Tu peux changer ce que tu partages quand tu veux.</p>`,
+  })[mode]();
+  const verb = mode === "manage" ? "voit" : "verra";
+  const acts = {
+    invite: `<button type="button" class="btn btn--ghost-ink" data-c="refuse">Refuser</button><button class="btn btn--ink" data-c="accept">Accepter et partager</button>`,
+    request: `<button type="button" class="btn btn--ghost-ink" data-c="close">Annuler</button><button class="btn btn--ink" data-c="send">Envoyer la demande</button>`,
+    manage: `<button type="button" class="cs-stop" data-c="stop">Arrêter le partage</button><button class="btn btn--ink" data-c="save">Enregistrer</button>`,
+  }[mode];
+  $("#consent-form").innerHTML = `
+    <header class="dialog-head"><div><p class="label">${head}</p><h2 tabindex="-1">${x.name}</h2></div><button type="button" class="icon-btn" data-c="close" aria-label="Fermer">×</button></header>
+    <div class="cs-pro">${proPic(k)}<div><b>${x.role}</b><span class="cs-check">${CHECK}${CHECKS[x.kind]}</span></div></div>
+    ${lead}
+    <p class="label cs-h">Ce que ${x.first} ${verb}</p>
+    <div class="cs-rows">
+      ${consentRow("plan", "Tes séances", "Exercices faits, durée, date. Nécessaire au suivi.", true, true)}
+      ${consentRow("feel", "Ton ressenti et tes notes", "La difficulté ressentie et ce que tu écris après chaque séance.", sh.feel)}
+      ${consentRow("free", "Tes activités libres", "Foot, course, muscu… notés dans l’app.", sh.free)}
+      ${others.length ? consentRow("peers", `Échanger avec ${others.join(" et ")}`, `Tes pros peuvent se coordonner sur ton programme.`, sh.peers) : ""}
+    </div>
+    <p class="cs-note">Tu peux modifier ces choix ou arrêter le partage à tout moment depuis ton profil.</p>
+    <footer class="dialog-actions">${acts}</footer>`;
+  $("#consent-form").dataset.pro = k;
+  $("#consent").showModal(); $("#consent-form h2").focus();
+}
+function readShare() { const f = $("#consent-form"); return { feel: !!f.feel?.checked, free: !!f.free?.checked, peers: !!f.peers?.checked } }
+$("#consent-form").addEventListener("click", e => {
+  const b = e.target.closest("[data-c]"); if (!b) return; e.preventDefault();
+  const k = $("#consent-form").dataset.pro, x = PROS[k], c = b.dataset.c;
+  if (c === "close") { $("#consent").close(); return }
+  if (c === "accept") { state.pros[k] = { status: "linked", since: iso(), share: readShare() }; dropInvite(k); notifPush({ kind: "info", pro: k, text: `Tu partages maintenant ton suivi avec ${x.first}.`, read: true }); notify(`${x.name} te suit maintenant.`) }
+  if (c === "refuse") { delete state.pros[k]; dropInvite(k); notify(`Invitation refusée. ${x.first} ne voit rien.`) }
+  if (c === "send") { state.pros[k] = { status: "pending", at: Date.now(), share: readShare() }; notify(`Demande envoyée à ${x.first}.`); setTimeout(settle, 5000) }
+  if (c === "save") { state.pros[k].share = readShare(); notify("Partage mis à jour.") }
+  if (c === "stop") {
+    if (!confirm(`Arrêter le partage avec ${x.name} ? ${x.first} ne verra plus tes nouvelles séances.`)) return;
+    delete state.pros[k]; notifPush({ kind: "info", pro: k, text: `Tu as arrêté le partage avec ${x.first}.`, read: true }); notify(`Partage arrêté avec ${x.first}.`);
+  }
+  save(); $("#consent").close(); render();
+  if (c === "accept") showPro(k);
+});
+// Démo : le pro accepte la demande au bout de quelques secondes.
+function settle() {
+  let changed = false;
+  proKeys().forEach(k => { const r = state.pros[k]; if (r.status === "pending" && Date.now() - r.at >= 4500) { state.pros[k] = { status: "linked", since: iso(), share: r.share }; notifPush({ kind: "info", pro: k, text: `${PROS[k].first} a accepté ta demande et voit maintenant tes séances.` }); notify(`${PROS[k].name} a accepté ta demande.`); changed = true } });
+  if (changed) { save(); render() }
+}
+function showPro(k) { go("profile"); requestAnimationFrame(() => { const t = $("#pro-card .pro-track"), i = proKeys().indexOf(k); if (t && i > 0) t.scrollLeft = t.clientWidth * i }) }
+function receiveInvite(k) {
+  const r = state.pros[k];
+  if (r?.status === "linked") { notify(`${PROS[k].name} te suit déjà.`); return }
+  state.pros[k] = { status: "invited", at: Date.now() }; dropInvite(k); notifPush({ kind: "invite", pro: k }); save(); render();
+  openConsent(k, "invite");
+}
+document.addEventListener("click", e => {
+  if (e.target.closest("#bell")) { toggleBell(); return }
+  const inv = e.target.closest("[data-invite]"); if (inv) { toggleBell(false); openConsent(inv.dataset.invite, "invite"); return }
+  const mg = e.target.closest("[data-manage]"); if (mg) { openConsent(mg.dataset.manage, "manage"); return }
+  if (!e.target.closest("#notif-panel")) toggleBell(false);
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#notif-panel").hidden) { toggleBell(false); $("#bell").focus() } });
+document.addEventListener("submit", e => {
+  if (e.target.id !== "pro-code-form") return; e.preventDefault();
+  const k = proByCode($("#pro-code").value), err = $("#pro-code-error"), r = k && state.pros[k];
+  if (!k) { err.textContent = "Code inconnu. Vérifie-le avec ton pro."; return }
+  if (r?.status === "linked") { err.textContent = `${PROS[k].name} te suit déjà.`; return }
+  if (r?.status === "pending") { err.textContent = `Demande déjà envoyée à ${PROS[k].first}.`; return }
+  err.textContent = "";
+  if (r?.status === "invited") openConsent(k, "invite"); else openConsent(k, "request");
+});
+
+/* ---------- Marketplace : on choisit un pro qui suit, pas un programme ---------- */
+let mkKind = "all", mkSport = "all";
+function proStatusTag(k) { const r = state.pros?.[k]; return r?.status === "linked" ? `<span class="mk-tag is-on">Te suit déjà</span>` : r?.status === "pending" ? `<span class="mk-tag">Demande envoyée</span>` : r?.status === "invited" ? `<span class="mk-tag">T’a invité</span>` : "" }
+function renderMarket() {
+  $("#mk-kinds").innerHTML = Object.entries(KINDS).map(([k, l]) => `<label><input type="radio" name="mk-kind" value="${k}"${k === mkKind ? " checked" : ""}><span>${l}</span></label>`).join("");
+  const opts = [["all", "Tous les sports"], ...state.profile.sports.map(s => [s, sports[s].label])];
+  $("#mk-sport").innerHTML = opts.map(([v, l]) => `<option value="${v}"${v === mkSport ? " selected" : ""}>${l}</option>`).join("");
+  const list = Object.keys(PROS).filter(k => (mkKind === "all" || PROS[k].kind === mkKind) && (mkSport === "all" || PROS[k].sports.includes(mkSport)));
+  $("#mk-grid").innerHTML = list.map(k => { const x = PROS[k];
+    return `<article class="mk-card"><button class="mk-open" data-pro-open="${k}" aria-label="Voir le profil de ${x.name}"></button>
+      <div class="mk-photo">${x.img ? `<img src="assets/img/${x.img}" alt="">` : `<span class="mk-ini">${x.name.split(" ").map(w => w[0]).join("")}</span>`}${proStatusTag(k)}</div>
+      <div class="mk-body"><p class="mk-role">${x.role}</p><h3>${x.name}</h3><p class="mk-spec">${x.spec}</p>
+      <p class="mk-where">${x.city} · ${x.where}</p>
+      <ul class="mk-sports">${x.sports.map(s => `<li>${sports[s].label}</li>`).join("")}</ul>
+      <div class="mk-foot"><p class="mk-price"><b>${x.price} €</b> / mois</p><span class="mk-spots">${x.spots} place${x.spots > 1 ? "s" : ""}</span></div></div></article>` }).join("")
+    || `<p class="muted">Aucun pro pour ce filtre pour l’instant.</p>`;
+}
+$("#mk-kinds").addEventListener("change", e => { mkKind = e.target.value; renderMarket() });
+$("#mk-sport").addEventListener("change", e => { mkSport = e.target.value; renderMarket() });
+function openProDialog(k) {
+  const x = PROS[k], r = state.pros?.[k];
+  const cta = state.mode === "pro" && k === ME_PRO ? `<p class="pd-wait">C’est ta fiche publique, telle que les sportifs la voient.</p>`
+    : r?.status === "linked" ? `<button class="btn btn--ghost-ink" data-manage="${k}">${x.first} te suit déjà · Partage</button>`
+    : r?.status === "pending" ? `<p class="pd-wait">Demande envoyée. ${x.first} doit l’accepter.</p>`
+    : r?.status === "invited" ? `<button class="btn btn--ink" data-invite="${k}">Voir l’invitation de ${x.first}</button>`
+    : `<button class="btn btn--green" data-ask="${k}">Demander un suivi</button>`;
+  $("#pro-dialog-body").innerHTML = `
+    <div class="pd-photo">${x.img ? `<img src="assets/img/${x.img}" alt="">` : `<span class="mk-ini">${x.name.split(" ").map(w => w[0]).join("")}</span>`}<button type="button" class="icon-btn" data-pd-close aria-label="Fermer">×</button></div>
+    <div class="pd-body">
+      <p class="label">${x.role} · ${x.city}</p><h2 tabindex="-1">${x.name}</h2>
+      <span class="cs-check">${CHECK}${CHECKS[x.kind]}</span>
+      <p class="pd-bio">${x.bio}</p>
+      <ul class="mk-sports">${x.sports.map(s => `<li>${sports[s].label}</li>`).join("")}<li>${x.where}</li></ul>
+      <p class="label pd-h">Le suivi comprend</p>
+      <ul class="pd-inc"><li>Un programme construit pour toi, mis à jour chaque semaine</li><li>Tes bilans lus après chaque séance (ressenti, notes)</li><li>Des messages avec ${x.first}, réponse sous 48 h</li><li>Un appel de lancement de 30 min</li></ul>
+      <div class="pd-buy"><div><p class="mk-price"><b>${x.price} €</b> / mois</p><small>Sans engagement · ${x.spots} place${x.spots > 1 ? "s" : ""} ce mois-ci</small></div>${cta}</div>
+      <p class="cs-note">Tu ne paies qu’une fois que ${x.first} a accepté ta demande. Le paiement n’est pas actif dans la démo.</p>
+    </div>`;
+  $("#pro-dialog").showModal(); $("#pro-dialog h2").focus();
+}
+document.addEventListener("click", e => {
+  const o = e.target.closest("[data-pro-open]"); if (o) { openProDialog(o.dataset.proOpen); return }
+  if (e.target.closest("[data-pd-close]")) { $("#pro-dialog").close(); return }
+  const a = e.target.closest("[data-ask]"); if (a) { $("#pro-dialog").close(); openConsent(a.dataset.ask, "request"); return }
+  if (e.target.closest("#pro-dialog [data-manage],#pro-dialog [data-invite]")) $("#pro-dialog").close();
+});
+$("#pro-dialog").addEventListener("click", e => { if (e.target === $("#pro-dialog")) $("#pro-dialog").close() });
+
+/* ---------- Espace pro (démo : Jean Dupont) ---------- */
+const ME_PRO = "jean";
+// Clients fictifs : événements datés par rapport à aujourd'hui (d = décalage en jours).
+const FAKE_CLIENTS = [
+  { key: "hugo", name: "Hugo Lefèvre", face: "assets/img/hugo.png", goal: "Reprise après entorse de cheville", done: 4, total: 8,
+    ev: [{ d: -5, s: "done" }, { d: -3, s: "free" }, { d: -2, s: "done" }, { d: 1, s: "plan" }],
+    hist: [{ d: -2, title: "Proprioception et sauts", min: 28, rpe: 6, note: "Plus aucune douleur en descente." }, { d: -5, title: "Renforcement cheville", min: 24, rpe: 5, note: "" }],
+    share: { feel: true, free: true } },
+  { key: "sarah", name: "Sarah Benoît", face: "assets/img/sarah.png", goal: "Préparation trail 30 km", done: 9, total: 12,
+    ev: [{ d: -6, s: "done" }, { d: -4, s: "done" }, { d: -1, s: "missed" }, { d: 2, s: "plan" }],
+    hist: [{ d: -4, title: "Sortie longue en côte", min: 95, rpe: 8, note: "Grosse fatigue sur la fin, mollets durs." }, { d: -6, title: "Fractionné court", min: 45, rpe: 7, note: "" }],
+    share: { feel: true, free: false } },
+];
+const DAYS1 = ["L", "M", "M", "J", "V", "S", "D"];
+function proClients() {
+  const today = iso(), mon = weekKey(today), wk = Array.from({ length: 7 }, (_, k) => addDays(mon, k));
+  const list = [], link = state.pros?.[ME_PRO], me = state.profile;
+  if (link?.status === "linked") {
+    const sh = link.share || {}, week = wk.map(d => {
+      const p = PLAN.find(x => planDate(x) === d), r = p && state.plan[p.id];
+      if (p) return r?.done ? "done" : d < today ? "missed" : "plan";
+      return sh.free && state.activities.some(a => a.date === d) ? "free" : "";
+    });
+    const done = PLAN.filter(p => state.plan[p.id]?.done).sort((a, b) => state.plan[b.id].date.localeCompare(state.plan[a.id].date));
+    const hist = done.slice(0, 3).map(p => { const r = state.plan[p.id]; return { date: r.date, title: p.title, min: r.minutes, rpe: sh.feel ? r.rpe : null, note: sh.feel ? r.note : "" } });
+    list.push({ key: "camille", name: [me.name, me.lastName].filter(Boolean).join(" "), first: me.name, face: me.avatar, goal: me.goal, done: done.length, total: PLAN.length, week, hist, share: sh, fresh: hist[0]?.date === today });
+  }
+  FAKE_CLIENTS.forEach(c => list.push({ ...c, first: c.name.split(" ")[0], week: wk.map(d => c.ev.find(e => addDays(today, e.d) === d)?.s || ""), hist: c.hist.map(h => ({ ...h, date: addDays(today, h.d) })), fresh: false }));
+  list.forEach(c => { c.missed = c.week.includes("missed"); c.rpe = c.hist[0]?.rpe ?? null; c.wDone = c.week.filter(x => x === "done").length; c.wDue = c.week.filter(x => x === "done" || x === "missed").length });
+  return list;
+}
+function gauge(rpe) {
+  if (rpe == null) return `<div class="pv-gauge is-off"><span>Ressenti</span><b>non partagé</b></div>`;
+  const tone = rpe >= 8 ? "hot" : rpe >= 7 ? "warm" : "ok";
+  return `<div class="pv-gauge is-${tone}" aria-label="Ressenti ${rpe} sur 10"><span>Ressenti</span><b>${rpe}<small>/10</small></b><i>${Array.from({ length: 10 }, (_, k) => `<u${k < rpe ? ' class="on"' : ""}></u>`).join("")}</i></div>`;
+}
+function renderProView() {
+  const x = PROS[ME_PRO], clients = proClients(), invites = state.proInvites || [];
+  $("#pv-role").textContent = x.role.toLowerCase(); $("#pv-name").textContent = x.first;
+  const today = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
+  $("#pv-date").textContent = today.charAt(0).toUpperCase() + today.slice(1);
+  const due = clients.reduce((n, c) => n + c.wDue, 0), dn = clients.reduce((n, c) => n + c.wDone, 0), rp = clients.filter(c => c.rpe != null);
+  const fresh = clients.filter(c => c.fresh).length;
+  $("#pv-kpis").innerHTML = [
+    [clients.length, "clients suivis"],
+    [due ? Math.round(dn / due * 100) + "<small>%</small>" : "–", "des séances prévues faites cette semaine"],
+    [fresh, `bilan${fresh > 1 ? "s" : ""} à lire aujourd’hui`],
+    [rp.length ? (rp.reduce((n, c) => n + c.rpe, 0) / rp.length).toFixed(1).replace(".", ",") + "<small>/10</small>" : "–", "ressenti moyen"],
+  ].map(([v, l]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join("");
+
+  // À traiter : ce qui demande une action du pro aujourd'hui, une ligne par client.
+  const face = c => `<span class="pv-tpic">${c.face ? `<img class="face" src="${c.face}" alt="">` : safe(c.name.split(" ").map(w => w[0]).join(""))}</span>`;
+  const todo = [];
+  clients.filter(c => c.fresh).forEach(c => todo.push(`<li>${face(c)}<div><p><b>${safe(c.first)}</b> a terminé « ${c.hist[0].title} »${c.rpe != null ? ` et note l’effort à ${c.rpe}/10` : ""}.</p><span>Bilan reçu aujourd’hui</span></div><button class="pv-act" data-open-client="${c.key}">Lire le bilan</button></li>`));
+  clients.filter(c => c.missed).forEach(c => { const k = c.week.lastIndexOf("missed"), d = addDays(weekKey(iso()), k);
+    todo.push(`<li>${face(c)}<div><p><b>${safe(c.first)}</b> n’a pas fait sa séance de ${new Intl.DateTimeFormat("fr-FR", { weekday: "long" }).format(new Date(d + "T12:00:00"))}.</p><span>Programme ${c.done}/${c.total}</span></div><button class="pv-act" data-toast="Relance envoyée à ${safe(c.first)} (démo).">Relancer</button></li>`) });
+  clients.filter(c => c.rpe >= 8).forEach(c => todo.push(`<li>${face(c)}<div><p><b>${safe(c.first)}</b> a trouvé « ${c.hist[0].title} » très dure (${c.rpe}/10).</p><span>${c.hist[0].note ? `« ${safe(c.hist[0].note)} »` : "Pense à alléger la suivante"}</span></div><button class="pv-act" data-toast="L’éditeur de programme arrive dans une prochaine version.">Alléger la suite</button></li>`));
+  invites.filter(i => inviteLeft(i) > 0).forEach(i => todo.push(`<li><span class="pv-tpic">${safe(i.name.slice(0, 2).toUpperCase())}</span><div><p>Invitation envoyée à <b>${safe(i.name)}</b>, pas encore acceptée.</p><span>Expire dans ${inviteLeft(i)} jour${inviteLeft(i) > 1 ? "s" : ""}</span></div><button class="pv-act" data-toast="Lien renvoyé à ${safe(i.name)} (démo).">Renvoyer</button></li>`));
+  $("#pv-todo").innerHTML = `<h2>${todo.length ? `Aujourd’hui, ${todo.length === 1 ? "une chose demande" : `${todo.length} choses demandent`} ton attention.` : "Rien d’urgent aujourd’hui."}</h2>
+    ${todo.length ? `<ul>${todo.join("")}</ul>` : `<p class="pv-calm">Tes clients sont à jour. Tu peux préparer la semaine prochaine.</p>`}`;
+
+  const dayLbl = d => dateLabel(d);
+  const todayIdx = (new Date().getDay() + 6) % 7;
+  $("#pv-list").innerHTML = clients.map(c => {
+    const st = c.fresh ? "new" : c.missed ? "miss" : "ok";
+    const chip = c.fresh ? `<span class="mk-tag is-on">Nouveau bilan</span>` : c.missed ? `<span class="mk-tag is-warn">Séance manquée</span>` : `<span class="mk-tag">À jour</span>`;
+    const pic = c.face ? `<img class="face" src="${c.face}" alt="">` : safe(c.name.split(" ").map(w => w[0]).join(""));
+    return `<details class="pv-card is-${st}" id="client-${c.key}"><summary>
+      <div class="pv-who"><span class="pv-pic">${pic}</span><div><p class="pv-name"><b>${safe(c.name)}</b>${chip}</p><p class="pv-goal">${safe(c.goal)}</p></div></div>
+      ${gauge(c.rpe)}
+      <div class="pv-week">${c.week.map((w, k) => `<span class="pv-d${w ? " is-" + w : ""}${k === todayIdx ? " is-today" : ""}"><i></i>${DAYS1[k]}</span>`).join("")}</div>
+      <div class="pv-prog"><div class="pro-bar"><i style="--w:${Math.round(c.done / c.total * 100)}%"></i></div><span>Programme <b>${c.done}/${c.total}</b></span></div>
+      <span class="pv-more" aria-hidden="true"></span></summary>
+      <div class="pv-detail">
+        <p class="label">Dernières séances</p>
+        <ul class="pv-hist">${c.hist.map(h => `<li><time>${dayLbl(h.date)}</time><div><b>${h.title}</b><span>${h.min} min${h.rpe != null ? ` · ressenti ${h.rpe}/10` : ""}</span>${h.note ? `<q>${safe(h.note)}</q>` : ""}</div></li>`).join("") || `<li class="pv-empty">Pas encore de séance.</li>`}</ul>
+        <p class="pv-share">Partagé avec toi : séances${c.share.feel ? " · ressenti et notes" : ""}${c.share.free ? " · activités libres" : ""}${!c.share.feel ? ". Ressenti non partagé par " + safe(c.first) + "." : ""}</p>
+        <div class="pro-actions"><button class="btn btn--ink btn--sm" data-toast="L’éditeur de programme arrive dans une prochaine version.">Ajuster le programme</button><button class="btn btn--ghost-ink btn--sm" data-toast="La messagerie arrive dans une prochaine version.">Écrire à ${safe(c.first)}</button></div>
+      </div></details>`;
+  }).join("") + (state.pros?.[ME_PRO]?.status !== "linked" ? `<p class="pv-left">${safe(state.profile.name)} a arrêté le partage : tu ne vois plus ses nouvelles séances.</p>` : "");
+
+  const last = invites[0];
+  $("#pv-invite").innerHTML = `<svg class="pv-sq" aria-hidden="true"><use href="#squiggle-static"/></svg>
+    <p class="label">Inviter un client</p><h2>Ajoute un client que tu suis déjà.</h2>
+    <form id="pv-form" class="pv-form"><input id="pv-client" placeholder="Prénom du client" required maxlength="40" autocomplete="off"><button class="btn btn--green btn--sm">Créer le lien</button></form>
+    ${last ? `<div class="pv-link"><p>Lien pour <b>${safe(last.name)}</b> · code <b>${last.code}</b></p><code id="pv-url">${location.origin}${location.pathname}?invite=${last.code}</code>
+      <div class="pro-actions"><button class="btn btn--green btn--sm" id="pv-copy">Copier le lien</button>${navigator.share ? `<button class="btn btn--ghost-light btn--sm" id="pv-share">Envoyer…</button>` : ""}</div></div>` : ""}
+    <p class="pv-fine">Valable ${INVITE_DAYS} jours, une seule fois. Ton client choisit ce que tu verras : tu ne vois rien avant son accord.</p>`;
+  $("#pv-shop").innerHTML = `<p class="label">Ma fiche marketplace</p>
+    <div class="pv-shop-id"><img src="assets/img/${x.img}" alt=""><div><b>${x.spec}</b><span>${x.city} · ${x.where}</span></div></div>
+    <div class="pv-shop-num"><div><b>${x.price} €</b><span>par mois</span></div><div><b>${x.spots}</b><span>places libres</span></div></div>
+    <button class="btn btn--ghost-ink btn--sm" data-pro-open="${ME_PRO}">Voir ma fiche publique</button>`;
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-toast]"); if (t) { e.preventDefault(); notify(t.dataset.toast); return }
+  const o = e.target.closest("[data-open-client]"); if (o) { const d = $("#client-" + o.dataset.openClient); d.open = true; d.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" }) }
+});
+document.addEventListener("submit", e => {
+  if (e.target.id !== "pv-form") return; e.preventDefault();
+  const name = $("#pv-client").value.trim(); if (!name) return;
+  const code = PROS[ME_PRO].code.split("-")[0] + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+  state.proInvites = [{ name, code, at: Date.now() }, ...(state.proInvites || [])]; save(); renderProView(); notify(`Lien créé pour ${name}.`);
+});
+document.addEventListener("click", e => {
+  if (e.target.closest("#pv-copy")) { const u = $("#pv-url").textContent; (navigator.clipboard?.writeText(u) || Promise.reject()).then(() => notify("Lien copié."), () => notify(u)) }
+  if (e.target.closest("#pv-share")) navigator.share({ title: "Lyftu", text: `${PROS[ME_PRO].first} t’invite à suivre ton programme sur Lyftu`, url: $("#pv-url").textContent }).catch(() => {});
+});
+
+/* ---------- Compte : menu, changement de compte, déconnexion ---------- */
+function applyMode() {
+  const pro = state.mode === "pro";
+  document.body.classList.toggle("is-pro", pro);
+  const pic = $("#me-pic");
+  if (pro) { pic.style.backgroundImage = `url(assets/img/${PROS[ME_PRO].img})`; pic.textContent = "" } else paintPic(pic);
+  const me = state.profile, who = pro ? PROS[ME_PRO].name : [me.name, me.lastName].filter(Boolean).join(" ");
+  $("#me-menu").innerHTML = `
+    <div class="menu-who"><b>${safe(who)}</b><span>${pro ? "Compte pro" : "Compte sportif"}</span></div>
+    ${pro ? "" : `<button class="menu-it" data-view="profile">Mon profil</button>`}
+    <p class="menu-h">Changer de compte</p>
+    <button class="menu-it${pro ? "" : " is-on"}" data-mode="athlete" role="menuitemradio" aria-checked="${!pro}"><span>Compte sportif<small>${safe([me.name, me.lastName].filter(Boolean).join(" "))}</small></span></button>
+    <button class="menu-it${pro ? " is-on" : ""}" data-mode="pro" role="menuitemradio" aria-checked="${pro}"><span>Compte pro<small>${PROS[ME_PRO].name}</small></span></button>
+    <button class="menu-it menu-out" data-logout>Se déconnecter</button>`;
+}
+function toggleMenu(force) { const m = $("#me-menu"), show = force ?? m.hidden; m.hidden = !show; $("#me-btn").setAttribute("aria-expanded", show) }
+function setMode(mode) { state.mode = mode; save(); render(); go(mode === "pro" ? "pro" : "dashboard"); notify(mode === "pro" ? `Espace pro de ${PROS[ME_PRO].name}.` : "Retour à ton compte sportif.") }
+function showAuth() { $("#app").hidden = true; $("#onboarding").hidden = true; $("#auth").hidden = false; scrollTo(0, 0) }
+document.addEventListener("click", e => {
+  if (e.target.closest("#me-btn")) { toggleMenu(); return }
+  const md = e.target.closest("[data-mode]"); if (md) { toggleMenu(false); if (md.dataset.mode !== (state.mode || "athlete")) setMode(md.dataset.mode); return }
+  if (e.target.closest("[data-logout]")) { toggleMenu(false); state.loggedOut = true; save(); showAuth(); return }
+  if (e.target.closest("#me-menu [data-view]")) { toggleMenu(false); return }
+  if (!e.target.closest("#me-menu")) toggleMenu(false);
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#me-menu").hidden) { toggleMenu(false); $("#me-btn").focus() } });
+$$("[data-auth]").forEach(b => b.addEventListener("click", () => {
+  const up = b.dataset.auth === "up";
+  $$("[data-auth]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", x === b) });
+  $("#login-form").hidden = up; $("#signup-form").hidden = !up;
+}));
+$("#login-form").addEventListener("submit", e => {
+  e.preventDefault(); const as = e.target.querySelector("[name=as]:checked").value;
+  delete state.loggedOut; state.mode = as;
+  if (!state.profile) state = { ...demoState(), mode: as };
+  delete state.fresh; migrate(); save(); $("#auth").hidden = true; showApp(); go(as === "pro" ? "pro" : "dashboard");
+});
+$("#signup-form").addEventListener("submit", e => {
+  e.preventDefault(); const as = e.target.querySelector("[name=as]:checked").value;
+  if (as === "pro") { state = { ...demoState(), mode: "pro" }; migrate(); save(); $("#auth").hidden = true; showApp(); go("pro"); notify("L’inscription pro ouvre avec la bêta : voici l’espace pro de démo."); return }
+  state = { profile: null, activities: [], fresh: true }; save(); $("#auth").hidden = true; $("#onboarding").hidden = false;
 });
 
 /* ---------- Ajout manuel ---------- */
 function prepareForm() { $("#activity-sport").innerHTML = state.profile.sports.map(s => `<option value="${s}">${sports[s].label}</option>`).join(""); $("#activity-date").value = iso(); renderMetrics() }
 function renderMetrics() { const sport = sports[$("#activity-sport").value]; $("#sport-metrics").innerHTML = sport.metrics.map(([k, l]) => `<label class="field"><span>${l}</span><input type="number" min="0" step="${k === "distance" ? ".1" : "1"}" value="0" data-metric="${k}"></label>`).join("") }
 $$(".add").forEach(b => b.addEventListener("click", () => { prepareForm(); $("#activity-dialog").showModal() }));
+document.addEventListener("click", e => {
+  if (e.target.closest("[data-add]")) { prepareForm(); $("#activity-dialog").showModal(); return }
+  if (e.target.closest("[data-soon]")) { notify("Dans la démo, seule la séance 3 se lance."); return }
+  const d = e.target.closest("[data-day-go]"); if (!d) return;
+  selDay = d.dataset.dayGo; selMonth = selDay.slice(0, 7); renderTimeline(); go("activities");
+});
 $$(".close").forEach(b => b.addEventListener("click", () => $("#activity-dialog").close()));
 $("#activity-sport").addEventListener("change", renderMetrics);
 $("#intensity").addEventListener("input", e => $("#intensity-value").value = e.target.value);
@@ -446,7 +955,7 @@ $("#activity-form").addEventListener("submit", event => {
   save(); $("#activity-dialog").close(); event.target.reset(); render(); notify("Activité enregistrée.");
 });
 function notify(text) { const toast = $("#toast"); toast.textContent = text; toast.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove("show"), 2600) }
-$("#reset").addEventListener("click", () => { if (confirm("Réinitialiser et repartir de l’onboarding ?")) { localStorage.setItem(KEY, JSON.stringify({ profile: null, activities: [], fresh: true })); location.reload() } });
+$$("[data-reset]").forEach(b => b.addEventListener("click", () => { if (confirm("Réinitialiser et repartir de l’onboarding ?")) { localStorage.setItem(KEY, JSON.stringify({ profile: null, activities: [], fresh: true })); location.reload() } }));
 
 /* ============ Lecteur de séance ============ */
 const player = $("#player");
@@ -558,7 +1067,7 @@ function renderEnd() {
         <div class="pl-totals"><div><span>Durée</span><strong>${minutes} min</strong></div><div><span>Séries</span><strong>${P.sets}</strong></div><div><span>Répétitions</span><strong>${P.totalReps}</strong></div></div>
       </div>
       <form class="pl-feel" id="pl-feel">
-        ${P.sent ? `<div class="pl-sent"><span class="avatar">JD</span><p style="margin:0">Bilan transmis à <b>Jean Dupont</b>. Il pourra ajuster votre prochaine séance.<br><small style="color:rgba(255,255,255,.5)">Démonstration : rien n’est réellement envoyé.</small></p></div><button type="button" class="btn btn--green btn--wide" data-a="home" style="margin-top:22px">Retour à l’accueil</button>` : `
+        ${P.sent ? `<div class="pl-sent"><span class="avatar"><img class="face" src="assets/img/jean.png" alt="Jean Dupont"></span><p style="margin:0">Bilan transmis à <b>Jean Dupont</b>. Il pourra ajuster votre prochaine séance.<br><small style="color:rgba(255,255,255,.5)">Démonstration : rien n’est réellement envoyé.</small></p></div><button type="button" class="btn btn--green btn--wide" data-a="home" style="margin-top:22px">Retour à l’accueil</button>` : `
         <fieldset><legend>Comment c’était ?</legend><p class="sub">Effort ressenti, de 1 à 10. Votre préparateur le voit avec la séance.</p>
         <div class="rpe" role="radiogroup">${Array.from({ length: 10 }, (_, k) => `<button type="button" data-rpe="${k + 1}" style="--h:${k + 1}" aria-pressed="${P.rpe === k + 1}">${k + 1}</button>`).join("")}</div>
         <div class="rpe-scale"><span>Très facile</span><span>Modéré</span><span>Maximal</span></div></fieldset>
@@ -571,7 +1080,7 @@ function renderEnd() {
 function sendReport(e) {
   e.preventDefault(); if (!P.rpe) return;
   const note = $("#pl-note").value.trim();
-  state.plan.s03 = { done: true, date: iso(), minutes: Math.max(1, Math.round(P.elapsed / 60)), rpe: P.rpe, note };
+  state.plan.s03 = { done: true, date: iso(), time: nowHM(), minutes: Math.max(1, Math.round(P.elapsed / 60)), rpe: P.rpe, note };
   save(); render();
   P.sent = true; renderEnd();
 }
@@ -599,5 +1108,16 @@ document.addEventListener("keydown", e => {
   else if (e.code === "Space") { e.preventDefault(); if (P.phase === "ready") startWork(); else addRep() }
 });
 
-if (state.fresh) $("#onboarding").hidden = false;
-else { if (!state.profile) state = demoState(); migrate(); save(); showApp() }
+// Lien d'invitation envoyé par un pro : ?invite=CODE
+const inviteCode = new URLSearchParams(location.search).get("invite");
+const invited = inviteCode && proByCode(inviteCode);
+if (inviteCode) history.replaceState(null, "", location.pathname + location.hash);
+if (state.loggedOut) showAuth();
+else if (state.fresh) {
+  $("#onboarding").hidden = false;
+  if (invited) { state.pendingInvite = invited; save(); const x = PROS[invited]; $("#onb-invite").innerHTML = `${proPic(invited)}<p><b>${x.name}</b>, ${x.role.toLowerCase()}, t’invite sur Lyftu. Crée ton espace, puis choisis ce que ${x.first} pourra voir.</p>`; $("#onb-invite").hidden = false }
+} else {
+  if (!state.profile) state = demoState(); migrate(); save(); showApp();
+  if (invited) receiveInvite(invited);
+  settle(); setTimeout(settle, 5000);
+}
