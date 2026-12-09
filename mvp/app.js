@@ -150,8 +150,13 @@ function migrate() {
   if (!state.shareSeeded) {
     const last = state.activities.filter(a => a.sport !== "program").sort((a, b) => b.date.localeCompare(a.date))[0];
     if (last) last.shared = true;
-    if (state.plan.s02?.done) state.plan.s02.shared = true;
     state.shareSeeded = true;
+  }
+  if (!state.shareFree) {
+    Object.values(state.plan).forEach(r => delete r.shared);
+    const logs = state.activities.filter(a => a.sport !== "program").sort((a, b) => b.date.localeCompare(a.date));
+    logs.find(a => a.sport !== logs[0]?.sport && (a.shared = true));
+    state.shareFree = true;
   }
 }
 
@@ -268,12 +273,13 @@ function planCard(p) {
       ? `<button class="btn btn--green btn--play btn--sm" data-start><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Lancer</button>`
       : `<span class="pill pill--${st}">${{ missed: "Non réalisée", today: "Aujourd’hui", upcoming: "Prévue" }[st]}</span>`;
   const note = r?.note ? `<p class="tl-note">« ${safe(r.note)} »</p>` : "";
-  return `<details class="tl-card is-plan is-${st}"${st === "today" ? " open" : ""}><summary><div class="activity-icon" aria-hidden="true"><svg class="squig"><use href="#squiggle-static"/></svg></div><div class="tl-body"><p class="tl-kicker">${sessionLabel(p)} · prévue par Jean Dupont</p><h3>${p.title}</h3><p>${n} exercice${n > 1 ? "s" : ""} · environ ${p.minutes} min</p>${note}${st === "done" ? shareBtn("plan", p.id, !!r.shared) : ""}</div>${right}</summary><ul class="exercises">${p.exercises.map(([name, fig, dose]) => `<li class="exercise"><div class="ex-fig">${figure(fig)}</div><div><h3>${name}</h3></div><span class="dose">${dose}</span></li>`).join("")}</ul></details>`;
+  return `<details class="tl-card is-plan is-${st}"${st === "today" ? " open" : ""}><summary><div class="activity-icon" aria-hidden="true"><svg class="squig"><use href="#squiggle-static"/></svg></div><div class="tl-body"><p class="tl-kicker">${sessionLabel(p)} · prévue par Jean Dupont</p><h3>${p.title}</h3><p>${n} exercice${n > 1 ? "s" : ""} · environ ${p.minutes} min</p>${note}</div>${right}</summary><ul class="exercises">${p.exercises.map(([name, fig, dose]) => `<li class="exercise"><div class="ex-fig">${figure(fig)}</div><div><h3>${name}</h3></div><span class="dose">${dose}</span></li>`).join("")}</ul></details>`;
 }
 function shareBtn(kind, id, on) { return `<button class="share${on ? " is-on" : ""}" data-share="${kind}:${id}" aria-pressed="${on}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${on ? "M12 5c-5 0-9 4.5-10 7 1 2.5 5 7 10 7s9-4.5 10-7c-1-2.5-5-7-10-7Zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8Z" : "M17 11V8A5 5 0 0 0 7 8v3H5v10h14V11h-2ZM9 8a3 3 0 0 1 6 0v3H9V8Z"}"/></svg>${on ? "Public" : "Privé"}</button>` }
 function toggleShare(key) {
   const [kind, id] = key.split(":");
-  const item = kind === "plan" ? state.plan[id] : state.activities.find(a => a.id === id); if (!item) return;
+  // Seules les activités libres se partagent : le programme d'un pro est un contenu acheté.
+  const item = kind === "log" && state.activities.find(a => a.id === id); if (!item) return;
   item.shared = !item.shared; save(); renderTimeline(); renderProfile();
   notify(item.shared ? "Séance visible sur ton profil." : "Séance retirée de ton profil.");
 }
@@ -375,8 +381,8 @@ function renderProfile() {
       ${RANKS.map(([n, min], i) => `<span class="course-stop${pr.xp >= min ? " is-on" : ""}${i % 2 ? " is-up" : ""}${i === RANKS.length - 1 ? " is-end" : ""}" style="--x:${at(min)}"><b>${n}</b><small>${min} XP</small></span>`).join("")}
       <span class="course-me" style="--x:${at(pr.xp)}"><em>Toi</em></span>
     </div>`;
-  const list = entries().filter(a => a.shared).sort((a, b) => b.date.localeCompare(a.date));
-  $("#ig-grid").innerHTML = list.length ? list.map(postCard).join("") : `<p class="empty ig-empty">Aucune séance partagée pour l’instant. Dans <button class="link" data-go="activities">Activités</button>, passe une séance en « Public » pour la montrer ici.</p>`;
+  const list = entries().filter(a => a.shared && a.sport !== "program").sort((a, b) => b.date.localeCompare(a.date));
+  $("#ig-grid").innerHTML = list.length ? list.map(postCard).join("") : `<p class="empty ig-empty">Aucune activité partagée pour l’instant. Dans <button class="link" data-go="activities">Activités</button>, passe un match ou une sortie en « Public » pour le montrer ici.</p>`;
   idleFigs($("#ig-grid"));
 }
 $("#avatar-input").addEventListener("change", e => {
