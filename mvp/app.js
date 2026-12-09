@@ -114,21 +114,21 @@ const PLAN = [
 ];
 // Annuaire de démo : pros fictifs. Le code sert au client qui l'ajoute lui-même ; le lien ?invite=CODE vient du pro.
 const PROS = {
-  jean: { first: "Jean", name: "Jean Dupont", role: "Préparateur physique", kind: "prep", img: "jean.png", code: "JEAN-7Q2M", quote: "Bonne régularité. Reste à intensité modérée cette semaine.",
+  jean: { headline: "Préparateur physique à Montpellier, je t’aide à reprendre le sport après une blessure, sans brûler les étapes.", first: "Jean", name: "Jean Dupont", role: "Préparateur physique", kind: "prep", img: "jean.png", code: "JEAN-7Q2M", quote: "Bonne régularité. Reste à intensité modérée cette semaine.",
     city: "Montpellier", where: "Visio et salle", sports: ["football", "running", "strength"], spec: "Reprise après blessure", price: 59, spots: 2, bio: "J’accompagne les sportifs amateurs qui reprennent après une blessure : on remonte la charge pas à pas, sans brûler les étapes." },
-  lea: { first: "Léa", name: "Léa Moreau", role: "Kinésithérapeute", kind: "kine", img: "lea.png", code: "LEA-4K7P", quote: "Garde 10 minutes de mobilité du genou après chaque séance.",
+  lea: { headline: "Kiné du sport : je prolonge ta rééducation du genou ou de la cheville à la maison, entre deux rendez-vous.", first: "Léa", name: "Léa Moreau", role: "Kinésithérapeute", kind: "kine", img: "lea.png", code: "LEA-4K7P", quote: "Garde 10 minutes de mobilité du genou après chaque séance.",
     city: "Montpellier", where: "Cabinet et visio", sports: ["football", "running", "tennis"], spec: "Genou, cheville", price: 69, spots: 1, bio: "Kiné du sport. Je prolonge la rééducation du cabinet à la maison, avec des exercices que je peux ajuster entre deux rendez-vous." },
-  sami: { first: "Sami", name: "Sami Benali", role: "Coach football", kind: "coach", img: "", code: "SAMI-9D3F", quote: "Content de te suivre. On cale ta reprise avec le groupe ?",
+  sami: { headline: "Coach football en club : je te remets au niveau du groupe après une coupure, appuis et volume de match.", first: "Sami", name: "Sami Benali", role: "Coach football", kind: "coach", img: "", code: "SAMI-9D3F", quote: "Content de te suivre. On cale ta reprise avec le groupe ?",
     city: "Montpellier", where: "Terrain et visio", sports: ["football"], spec: "Retour au groupe", price: 39, spots: 5, bio: "Coach en club amateur. Je t’aide à revenir au niveau du groupe : appuis, changements de direction, volume de match." },
-  claire: { first: "Claire", name: "Claire Fabre", role: "Kinésithérapeute du sport", kind: "kine", img: "claire.png", code: "CLAIRE-2H6T", quote: "On commence par un bilan en visio, puis je construis ton programme.",
+  claire: { headline: "Kiné du sport à Lyon : coureurs et joueurs de tennis, on règle ta tendinite en adaptant la charge chaque semaine.", first: "Claire", name: "Claire Fabre", role: "Kinésithérapeute du sport", kind: "kine", img: "claire.png", code: "CLAIRE-2H6T", quote: "On commence par un bilan en visio, puis je construis ton programme.",
     city: "Lyon", where: "Visio", sports: ["running", "tennis"], spec: "Tendinites, course à pied", price: 65, spots: 3, bio: "Je suis des coureurs et des joueurs de tennis gênés par une tendinite : on adapte la charge semaine après semaine." },
-  ines: { first: "Inès", name: "Inès Haddad", role: "Préparatrice physique", kind: "prep", img: "ines.png", code: "INES-8R3W", quote: "On pose les bases de force, puis on monte en intensité.",
+  ines: { headline: "Préparatrice physique pour sports de contact : de la force et de la prévention pour tenir toute la saison.", first: "Inès", name: "Inès Haddad", role: "Préparatrice physique", kind: "prep", img: "ines.png", code: "INES-8R3W", quote: "On pose les bases de force, puis on monte en intensité.",
     city: "Paris", where: "Visio", sports: ["rugby", "football", "strength"], spec: "Force, prévention des blessures", price: 55, spots: 4, bio: "Préparation physique pour sports de contact. Objectif : être solide sur toute la saison, pas seulement en septembre." },
-  nathalie: { first: "Nathalie", name: "Nathalie Roux", role: "Kinésithérapeute", kind: "kine", img: "nathalie.png", code: "NATH-5K9B", quote: "Chaque bilan compte : écris-moi ce que tu ressens.",
+  nathalie: { headline: "Kiné spécialisée LCA à Bordeaux : je te suis de la ligamentoplastie jusqu’au retour sur le terrain.", first: "Nathalie", name: "Nathalie Roux", role: "Kinésithérapeute", kind: "kine", img: "nathalie.png", code: "NATH-5K9B", quote: "Chaque bilan compte : écris-moi ce que tu ressens.",
     city: "Bordeaux", where: "Cabinet et visio", sports: ["football", "rugby", "other"], spec: "Rééducation du genou (LCA)", price: 75, spots: 2, bio: "Spécialisée dans les reprises après ligamentoplastie. Je suis chaque étape jusqu’au retour sur le terrain." },
-  sacha: { first: "Sacha", name: "Sacha Lambert", role: "Coach running", kind: "coach", img: "sacha.png", code: "SACHA-3P7M", quote: "On vise la régularité avant la vitesse.",
+  sacha: { headline: "Coach running à Nantes : du 10 km au semi, un plan construit sur ton vrai rythme, ajusté chaque semaine.", first: "Sacha", name: "Sacha Lambert", role: "Coach running", kind: "coach", img: "sacha.png", code: "SACHA-3P7M", quote: "On vise la régularité avant la vitesse.",
     city: "Nantes", where: "Visio", sports: ["running"], spec: "Du 10 km au semi", price: 35, spots: 6, bio: "Plans de course construits sur ton rythme réel, ajustés chaque semaine d’après tes sorties et ton ressenti." },
-  julie: { first: "Julie", name: "Julie Perrin", role: "Coach musculation", kind: "coach", img: "julie.png", code: "JULIE-6N4D", quote: "Technique d’abord, charges ensuite.",
+  julie: { headline: "Coach musculation à Lille : on reprend les bases en douceur, la technique d’abord, les charges ensuite.", first: "Julie", name: "Julie Perrin", role: "Coach musculation", kind: "coach", img: "julie.png", code: "JULIE-6N4D", quote: "Technique d’abord, charges ensuite.",
     city: "Lille", where: "Visio et salle", sports: ["strength", "other"], spec: "Reprise en douceur, posture", price: 45, spots: 3, bio: "Je reprends avec toi les bases de la musculation, avec des retours sur ta technique à partir de tes notes et vidéos." },
 };
 const KINDS = { all: "Tous", kine: "Kiné", prep: "Préparation physique", coach: "Coach" };
@@ -764,29 +764,29 @@ function openProDialog(k) {
     : r?.status === "invited" ? `<button class="btn btn--ink" data-invite="${k}">Voir l’invitation de ${x.first}</button>`
     : `<button class="btn btn--green" data-ask="${k}">Demander un suivi</button>`;
   const pic = k === "jean" ? "assets/img/portrait/jean.png" : x.img ? `assets/img/${x.img}` : "";
-  const sp = x.sports.map(s => sports[s].label.toLowerCase()), spTxt = sp.length > 1 ? sp.slice(0, -1).join(", ") + " et " + sp[sp.length - 1] : sp[0];
+  const where = x.where.split(" et ").map(w => w.charAt(0).toUpperCase() + w.slice(1));
   $("#pro-dialog-body").innerHTML = `
     <button type="button" class="icon-btn pf-x" data-pd-close aria-label="Fermer">×</button>
-    <div class="pf-scroll">
-      <header class="pf-head">
-        <figure class="pf-pic">${pic ? `<img src="${pic}" alt="">` : `<span>${x.name.split(" ").map(w => w[0]).join("")}</span>`}</figure>
-        <div class="pf-id"><p class="pf-kicker">${x.role}, ${x.city}</p><h2 tabindex="-1">${x.name}</h2><p class="pf-spec">${x.spec}</p>
-          <p class="pf-ver">${CHECKS[x.kind]} par Lyftu</p></div>
-      </header>
-      <blockquote class="pf-bio">${x.bio}</blockquote>
-      <dl class="pf-facts">
-        <div><dt>Sports</dt><dd>${spTxt.charAt(0).toUpperCase() + spTxt.slice(1)}</dd></div>
-        <div><dt>Où</dt><dd>${x.where}, ${x.city}</dd></div>
-        <div><dt>Réponse</dt><dd>Sous 48 h, en semaine</dd></div>
-        <div><dt>Disponibilité</dt><dd>${x.spots} place${x.spots > 1 ? "s" : ""} ce mois-ci</dd></div>
-      </dl>
-      <section class="pf-steps"><h3>Comment ça démarre</h3><ol>
-        <li><b>Tu envoies ta demande</b><span>Ton objectif, ton sport, tes disponibilités. ${x.first} répond sous 48 h.</span></li>
-        <li><b>Un appel de 30 min</b><span>Pour faire le point et caler le rythme des séances.</span></li>
-        <li><b>Ton programme dans l’app</b><span>${x.first} lit tes bilans et l’ajuste chaque semaine.</span></li>
-      </ol></section>
-    </div>
-    <footer class="pf-foot"><div><p class="pf-price"><b>${x.price} €</b> par mois</p><small>Sans engagement. Tu ne paies qu’après l’accord de ${x.first}.</small></div>${cta}</footer>`;
+    <aside class="pf-card">
+      <figure class="pf-pic">${pic ? `<img src="${pic}" alt="">` : `<span>${x.name.split(" ").map(w => w[0]).join("")}</span>`}</figure>
+      <div class="pf-cbody">
+        <h2 tabindex="-1">${x.first}</h2><p class="pf-role">${x.role}</p>
+        <p class="pf-new">Nouveau sur Lyftu · pas encore d’avis</p>
+        <dl class="pf-rows"><div><dt>Tarif</dt><dd><b>${x.price} €</b>/mois</dd></div><div><dt>Réponse</dt><dd>sous 48 h</dd></div><div><dt>Places</dt><dd>${x.spots} ce mois-ci</dd></div></dl>
+        ${cta}
+        <p class="pf-ver">${CHECK}${CHECKS[x.kind]}</p>
+      </div>
+    </aside>
+    <div class="pf-main">
+      <p class="pf-kicker">${x.city} · ${where.join(" · ")}</p>
+      <h3 class="pf-headline">${x.headline}</h3>
+      <ul class="pf-tags">${x.sports.map(k2 => `<li>${sports[k2].label}</li>`).join("")}<li>${x.spec}</li></ul>
+      <section><h4>À propos de ${x.first}</h4><p>${x.bio}</p></section>
+      <section><h4>Comment se passe le suivi</h4>
+        <p>Tu envoies ta demande avec ton objectif et tes disponibilités. ${x.first} te répond sous 48 h, puis vous faites un premier appel de 30 minutes pour caler le rythme.</p>
+        <p>Ensuite, ton programme arrive dans l’app. Après chaque séance tu laisses un bilan (ressenti, notes) et ${x.first} ajuste la suite chaque semaine.</p>
+        <p class="pf-fine">Sans engagement. Tu ne paies qu’après l’accord de ${x.first}. Le paiement n’est pas actif dans la démo.</p></section>
+    </div>`;
   $("#pro-dialog").showModal(); $("#pro-dialog h2").focus();
 }
 document.addEventListener("click", e => {
