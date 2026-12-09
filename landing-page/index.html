@@ -286,12 +286,34 @@ body,.pillar,.figure,.compare-card,.review{transition:background-color .45s ease
 .theme-toggle .sun{display:none}
 [data-theme=light] .theme-toggle .sun{display:block}
 [data-theme=light] .theme-toggle .moon{display:none}
+
+/* ---------- Curseur lumineux ---------- */
+#cursor{display:none}
+.has-cursor #cursor{display:block;position:fixed;inset:0;pointer-events:none;z-index:200}
+.has-cursor,.has-cursor *{cursor:none!important}
+.has-cursor input,.has-cursor textarea{cursor:text!important}
+.c-dot,.c-ring{position:fixed;left:0;top:0;border-radius:50%;will-change:transform}
+.c-dot{width:10px;height:10px;background:var(--green);transform:translate3d(calc(var(--x) - 50%),calc(var(--y) - 50%),0);box-shadow:0 0 8px 2px #1cec84d9,0 0 24px 7px #1cec8470,0 0 64px 20px #1cec842e;transition:width .25s,height .25s,opacity .3s}
+.c-ring{width:38px;height:38px;border:1px solid #1cec8480;transform:translate3d(calc(var(--rx) - 50%),calc(var(--ry) - 50%),0);transition:width .35s cubic-bezier(.22,1,.36,1),height .35s cubic-bezier(.22,1,.36,1),background .3s,border-color .3s,opacity .3s}
+#cursor.is-hover .c-ring{width:62px;height:62px;background:#1cec8412;border-color:var(--green)}
+#cursor.is-hover .c-dot{width:6px;height:6px}
+#cursor.is-out .c-dot,#cursor.is-out .c-ring{opacity:0}
+[data-theme=light] .c-dot{background:#0bc46c;box-shadow:0 0 8px 2px #1cec84cc,0 0 22px 6px #1cec8466,0 0 50px 16px #1cec8430}
+
+/* ---------- Aura du hero ---------- */
+.hero{position:relative}
+.hero-inner{position:relative;z-index:1}
+.aura{position:absolute;left:0;top:0;width:min(62vw,680px);aspect-ratio:1;border-radius:50%;pointer-events:none;z-index:0;opacity:0;transition:opacity .9s ease;background:radial-gradient(circle,#1cec8452 0%,#1cec841f 34%,transparent 68%);mix-blend-mode:screen;will-change:transform}
+.aura.on{opacity:1}
+[data-theme=light] .aura{mix-blend-mode:multiply;background:radial-gradient(circle,#1cec8466 0%,#1cec8424 34%,transparent 68%)}
+@media(prefers-reduced-motion:reduce){.aura{display:none}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="logo" viewBox="40 366 922 322"><g fill="currentColor"><g><g><circle cx="73.08" cy="543.89" r="25.89"/><path d="M116.86,527.69c-8.61,10.09-16.71,22.59-11.91,36.69,3.14,9.66,11.62,15.69,21.02,17.98,7.36,1.85,14.47,2.36,21.73,2.94,10.25.77,34.47,1.92,45.02,2.5,15.23.73,30.15,1.76,45.65,1.87,7.81-.16,15.16-.06,23.09-3.96,8.28-4.19,13.88-12.58,15.79-21.51,1.45-6.36.51-14.58-1.01-20.1-2.1-8.28-5.45-15.77-8.49-23.48-5.4-13.15-10.4-26.36-13.97-39.89-7.12-26.67-9.47-54.42-7.29-81.99,0,0,1.03-13.22,1.42-18.16h-40.42c-.35,5.49-.99,15.32-.99,15.32-3.42,47.92,6.28,95.72,25.92,139.37,2.02,5.09,4.98,11.25,6.65,16.86-14.68.41-29.88-.75-44.69-1.13-10.15-.46-34.52-1.21-44.28-1.84-1.52-.1-3.12-.2-4.73-.32,1.16-1.39,2.34-2.78,3.47-4.17,3.22-3.86,6.62-7.97,9.91-12.39,13.52-17.82,22.5-39.46,26.65-61.25,5.14-25.05,3.9-50.79,1.6-75.99h-33.49s1.01,14.64,1.01,14.64c2.25,31.02-.43,63.74-16.6,90.77-5.85,9.97-13.51,18.22-21.09,27.23ZM245.42,551.75c.17-.05.21-.04.12-.02-.03,0-.08.02-.12.02ZM240.17,556.87s0,0,0,0c0,0,0,.01,0,.02-.01,0-.01-.01,0-.02ZM138.97,557.77s.02-.04.03-.06c0,.01,0,.03-.01.04,0,0,0,.01-.02.01Z"/></g><rect x="339.87" y="376.7" width="5.9" height="213.79"/></g><g><path d="M434.57,560.83v-183.91h-28.91v212.81h86.75v-28.9h-57.85ZM407.67,587.73h0s82.75,0,82.75,0h0s-82.75,0-82.75,0Z"/><path d="M590.42,466.96h-1.31l-.52,1.2-34.56,79.67-34.56-79.67-.52-1.2h-31.18l1.22,2.8,49.84,114.52-41.02,93.07-1.24,2.81h31.19l.52-1.2,38.3-87.31.74-1.49.03-.05.02-.05,4.6-10.72,47.12-109.58,1.2-2.79h-29.85ZM564.75,590.8l-38.32,87.36,38.32-87.36.76-1.53-.76,1.53Z"/><path d="M642.81,438.31v151.81h28.91v-95.02h37.16v-28.91h-37.16v-27.88c0-9.36,3.64-18.24,10.25-24.99,6.67-6.81,15.51-10.56,24.91-10.56h2v-28.91h-2c-35.33,0-64.07,28.91-64.07,64.45ZM644.81,588.12h0s24.91,0,24.91,0h0s-24.91,0-24.91,0Z"/><path d="M762.89,466.19v-89.27h-28.9v151.81c0,35.33,28.74,64.07,64.07,64.07h2v-28.91h-2c-19.39,0-35.17-15.77-35.17-35.16v-33.63h37.17v-28.91h-37.17ZM735.99,528.73h0c0,3.2.24,6.34.71,9.41-.47-3.07-.71-6.21-.71-9.41ZM738.76,547.12c.6,1.94,1.29,3.84,2.08,5.69-.78-1.85-1.47-3.75-2.08-5.69ZM760.84,578.42c1.59,1.2,3.24,2.32,4.95,3.36-1.71-1.04-3.36-2.16-4.95-3.36Z"/><path d="M951.68,466.96h-26.9v61.77c0,19.39-15.95,35.16-35.55,35.16-9.47,0-18.33-3.64-24.93-10.24-6.6-6.6-10.24-15.45-10.24-24.93v-61.77h-28.9v61.77c0,17.21,6.64,33.33,18.69,45.38,12.05,12.05,28.17,18.69,45.38,18.69s33.41-6.64,45.56-18.68c12.18-12.08,18.89-28.19,18.89-45.39v-61.77h-2ZM926.78,528.73v-59.77h0v59.77c0,10.35-4.22,19.64-11.02,26.34,6.8-6.7,11.02-16,11.02-26.34ZM914.26,556.47c-.73.64-1.48,1.26-2.26,1.84.78-.59,1.53-1.2,2.26-1.84ZM889.23,590.8h0c3.23,0,6.41-.24,9.51-.71-3.1.47-6.28.71-9.51.71ZM907.8,588.03c-1.96.6-3.95,1.11-5.98,1.52,2.03-.41,4.03-.92,5.98-1.52,3.91-1.2,7.66-2.77,11.2-4.68-3.54,1.9-7.29,3.48-11.2,4.68ZM951.68,528.73c0,14.01-4.62,26.88-12.41,37.22-2.4,3.18-5.1,6.13-8.05,8.79-1.48,1.33-3.02,2.59-4.63,3.78,1.6-1.19,3.15-2.45,4.63-3.78,2.96-2.66,5.66-5.61,8.05-8.79,7.79-10.35,12.41-23.22,12.41-37.22v-59.77h0v59.77Z"/></g></g></symbol>
 </svg>
+<div id="cursor" class="is-out" aria-hidden="true"><span class="c-dot"></span><span class="c-ring"></span></div>
 <svg id="trail" aria-hidden="true"><path id="trail-path"/><circle id="trail-dot" r="0"/></svg>
 
 <nav class="nav wrap" aria-label="Navigation principale">
@@ -304,6 +326,7 @@ body,.pillar,.figure,.compare-card,.review{transition:background-color .45s ease
 </nav>
 
 <header class="hero" id="top">
+  <div class="aura" id="aura" aria-hidden="true"></div>
   <div class="hero-inner">
     <h1 class="reveal"><span class="sr-only">Lyftu</span><svg viewBox="0 0 922 322" aria-hidden="true"><use href="#logo"/></svg></h1>
     <p class="slogan reveal" style="--d:2">Le sport, <b>après la pause.</b></p>
@@ -468,59 +491,37 @@ if('IntersectionObserver' in window){
 }else player.src=player.dataset.src;
 
 /* ---------- Le trait (plan de travail 13) qui parcourt toute la page ---------- */
-const DA=[[60,392],[60,378],[62,364],[66,351],[73,339],[82,328],[93,319],[105,312],[118,306],[131,302],[145,299],[159,297],[173,297],[187,299],[200,302],[214,307],[226,314],[236,323],[246,334],[254,345],[260,358],[266,370],[270,384],[274,398],[276,411],[278,425],[280,439],[280,453],[281,467],[280,481],[280,496],[278,510],[276,523],[274,537],[271,551],[268,565],[263,578],[258,591],[253,604],[247,617],[241,630],[234,642],[227,654],[219,666],[212,678],[203,689],[195,700],[186,711],[176,721],[165,730],[153,736],[139,739],[125,736],[113,729],[103,719],[95,708],[88,695],[83,682],[80,669],[78,655],[78,641],[80,627],[82,613],[86,599],[90,586],[95,573],[101,560],[107,547],[114,535],[120,523],[128,510],[135,498],[142,487],[150,475],[158,463],[166,451],[174,440],[182,428],[190,417],[198,405],[206,394],[215,382],[223,371],[232,360],[240,349],[249,338],[258,327],[267,316],[276,305],[285,295],[294,284],[304,274],[313,264],[323,254],[333,244],[344,235],[355,226],[366,217],[377,209],[389,201],[401,193],[413,186],[426,180],[438,174],[452,170],[466,167],[480,166],[493,168],[506,175],[515,185],[523,197],[528,210],[532,223],[535,237],[535,251],[535,265],[532,279],[529,293],[525,306],[520,320],[515,332],[509,345],[503,358],[496,370],[490,383],[484,396],[478,408],[472,421],[467,434],[463,448],[459,461],[456,475],[455,489],[455,503],[457,517],[461,531],[467,544],[475,555],[486,563],[499,567],[513,567],[527,563],[540,559],[553,553],[565,546],[577,538],[587,528],[597,518],[607,508],[616,497],[624,486],[632,474],[639,462],[646,450],[653,438],[660,426],[668,414],[674,401],[682,389],[689,377],[697,366],[705,354],[714,343],[723,332],[732,322],[743,313],[754,305],[767,298],[780,293],[794,290],[808,290],[822,292],[835,295],[848,302],[859,311],[867,322],[871,335],[873,349],[873,363],[871,377],[868,391],[865,405],[860,418],[856,431],[850,444],[844,457],[838,470],[832,482],[825,494],[818,507],[811,519],[804,531],[798,544],[792,556],[786,569],[780,582],[776,596],[772,609],[770,623],[767,637],[766,651],[766,665],[766,679],[768,693],[770,707],[774,720],[780,733],[788,744],[798,754],[811,760],[825,763],[839,763],[853,761],[866,757],[879,752],[891,745],[903,737],[913,727],[922,716],[928,704],[932,690],[933,676],[934,662],[937,648],[941,635]];
+const DA=[[60,392],[62,364],[73,339],[93,319],[118,306],[145,299],[173,297],[200,302],[226,314],[246,334],[260,358],[270,384],[276,411],[280,439],[281,467],[280,496],[276,523],[271,551],[263,578],[253,604],[241,630],[227,654],[212,678],[195,700],[176,721],[153,736],[125,736],[103,719],[88,695],[80,669],[78,641],[82,613],[90,586],[101,560],[114,535],[128,510],[142,487],[158,463],[174,440],[190,417],[206,394],[223,371],[240,349],[258,327],[276,305],[294,284],[313,264],[333,244],[355,226],[377,209],[401,193],[426,180],[452,170],[480,166],[506,175],[523,197],[532,223],[535,251],[532,279],[525,306],[515,332],[503,358],[490,383],[478,408],[467,434],[459,461],[455,489],[457,517],[467,544],[486,563],[513,567],[540,559],[565,546],[587,528],[607,508],[624,486],[639,462],[653,438],[668,414],[682,389],[697,366],[714,343],[732,322],[754,305],[780,293],[808,290],[835,295],[859,311],[871,335],[873,363],[868,391],[860,418],[850,444],[838,470],[825,494],[811,519],[798,544],[786,569],[776,596],[770,623],[766,651],[766,679],[770,707],[780,733],[798,754],[825,763],[825,763]];
 const trail=document.getElementById('trail'),tpath=document.getElementById('trail-path'),tdot=document.getElementById('trail-dot');
-let PX=[],PY=[],CUM=[],RMAX=[],total=0,heroLen=0,curLen=0,introStart=null,introDone=false,raf=null;
-const INTRO_MS=2800;
+const finePointer=matchMedia('(hover: hover) and (pointer: fine)').matches;
+let PX=new Float32Array(0),PY=PX,NX=PX,NY=PX,OF=PX,VF=PX,CUM=PX,RMAX=PX;
+let total=0,heroLen=0,curLen=0,introStart=null,introDone=false,deformed=false;
+const INTRO_MS=2600;
 
-/* Catmull-Rom centripète : passe par chaque point sans boucle parasite ni dépassement */
-function crDense(P,step){
-  const out=[P[0]];
-  const tj=(a,b)=>Math.max(1e-4,Math.sqrt(Math.hypot(b[0]-a[0],b[1]-a[1])));
-  for(let i=0;i<P.length-1;i++){
-    const p0=P[i-1]||[2*P[i][0]-P[i+1][0],2*P[i][1]-P[i+1][1]],p1=P[i],p2=P[i+1],p3=P[i+2]||[2*P[i+1][0]-P[i][0],2*P[i+1][1]-P[i][1]];
-    const t0=0,t1=t0+tj(p0,p1),t2=t1+tj(p1,p2),t3=t2+tj(p2,p3);
-    const n=Math.max(1,Math.ceil(Math.hypot(p2[0]-p1[0],p2[1]-p1[1])/step));
-    for(let k=1;k<=n;k++){
-      const t=t1+(t2-t1)*k/n;
-      const L=(a,b,ta,tb)=>[(tb-t)/(tb-ta)*a[0]+(t-ta)/(tb-ta)*b[0],(tb-t)/(tb-ta)*a[1]+(t-ta)/(tb-ta)*b[1]];
-      const A1=L(p0,p1,t0,t1),A2=L(p1,p2,t1,t2),A3=L(p2,p3,t2,t3);
-      const B1=L(A1,A2,t0,t2),B2=L(A2,A3,t1,t3);
-      out.push(L(B1,B2,t1,t2));
+/* Une seule B-spline cubique uniforme pour tout le parcours : courbure continue, aucune cassure */
+function bspline(C,step){
+  const P=[C[0],C[0],...C,C[C.length-1],C[C.length-1]],out=[],seg=[];
+  for(let i=0;i<P.length-3;i++){
+    const p0=P[i],p1=P[i+1],p2=P[i+2],p3=P[i+3];
+    const n=Math.max(2,Math.ceil(Math.hypot(p2[0]-p1[0],p2[1]-p1[1])/step));
+    for(let k=0;k<n;k++){
+      const t=k/n,t2=t*t,t3=t2*t;
+      const b0=(1-t)*(1-t)*(1-t)/6,b1=(3*t3-6*t2+4)/6,b2=(-3*t3+3*t2+3*t+1)/6,b3=t3/6;
+      out.push([b0*p0[0]+b1*p1[0]+b2*p2[0]+b3*p3[0],b0*p0[1]+b1*p1[1]+b2*p2[1]+b3*p3[1]]);seg.push(i);
     }
   }
-  return out;
+  out.push(C[C.length-1]);seg.push(P.length-3);
+  return {pts:out,seg};
 }
-/* Rééchantillonnage régulier puis lissage gaussien : supprime tout tremblement */
-function resample(P,step){
-  const out=[P[0]];let acc=0;
-  for(let i=1;i<P.length;i++){
-    let a=P[i-1],b=P[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]);
-    while(acc+d>=step){const r=(step-acc)/d;a=[a[0]+(b[0]-a[0])*r,a[1]+(b[1]-a[1])*r];out.push(a);d=Math.hypot(b[0]-a[0],b[1]-a[1]);acc=0}
-    acc+=d;
-  }
-  out.push(P[P.length-1]);return out;
-}
-function gauss(P,sigma){
-  const R=Math.ceil(sigma*3),w=[];let sum=0;for(let k=-R;k<=R;k++){const v=Math.exp(-k*k/(2*sigma*sigma));w.push(v);sum+=v}
-  const n=P.length,out=new Array(n);
-  for(let i=0;i<n;i++){
-    let x=0,y=0;for(let k=-R;k<=R;k++){const q=P[Math.min(n-1,Math.max(0,i+k))];x+=q[0]*w[k+R];y+=q[1]*w[k+R]}
-    out[i]=[x/sum,y/sum];
-  }
-  return out;
-}
-/* Boucle dans l'esprit de la DA : une trochoïde (le trait avance, tourne sur lui-même, repart) */
-function loopPts(mid,y,h,dir,tiltDeg){
-  // trochoïde : x = a·t − b·sin t, y = −b(1 + cos t) ; b nettement > a donne une boucle bien ronde, légèrement penchée comme sur la DA
-  const pts=[],a=h*.2,b=h*.5,th=(tiltDeg||0)*Math.PI/180,c=Math.cos(th),s=Math.sin(th);
-  for(let i=0;i<=64;i++){
-    const t=-Math.PI+2*Math.PI*i/64,x=dir*(a*t-b*Math.sin(t)),yy=-b*(1+Math.cos(t));
+/* Points de contrôle d'une boucle (trochoïde échantillonnée), penchée comme celle de la DA */
+function loopCtrl(mid,y,h,dir,tiltDeg){
+  const pts=[],a=h*.2,b=h*.56,th=tiltDeg*Math.PI/180,c=Math.cos(th),s=Math.sin(th);
+  for(let i=1;i<12;i++){
+    const t=-Math.PI+2*Math.PI*i/12,x=dir*(a*t-b*Math.sin(t)),yy=-b*(1+Math.cos(t));
     pts.push([mid+x*c-yy*s*dir,y+x*s*dir+yy*c]);
   }
   return pts;
 }
-function arcPts(cx,cy,r,a0,a1){const n=Math.max(6,Math.ceil(Math.abs(a1-a0)*r/10)),out=[];for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;out.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}return out}
 
 function build(){
   const W=document.documentElement.clientWidth;
@@ -530,85 +531,82 @@ function build(){
   const sw=Math.max(12,Math.min(32,W*.021));
   tpath.style.strokeWidth=sw;tdot.setAttribute('r',sw*.62);
   const lane=Math.max(sw*1.05,Math.min(W*.03,54));
-  const R=Math.max(40,Math.min(W*.09,150));          // rayon des virages
-  const LH=Math.max(96,Math.min(W*.14,230));         // hauteur des boucles
+  const R=Math.max(60,Math.min(W*.11,170));         // longueur des bras de virage (rayon apparent ≈ R/2)
+  const LH=Math.max(100,Math.min(W*.14,230));       // taille des boucles
   const top=el=>el.getBoundingClientRect().top+scrollY;
-  const pts=[];
-  const add=arr=>arr.forEach(p=>pts.push(p));
+  const C=[];const add=a=>a.forEach(p=>C.push(p));
+  const rightX=W-lane,leftX=lane,laneX=s=>s>0?rightX:leftX;
+  const run=(x,yA,yB)=>{if(yB<=yA+8)return;const n=Math.max(1,Math.round((yB-yA)/220));for(let k=1;k<=n;k++)C.push([x,yA+(yB-yA)*k/n])};
 
-  /* 1. Hero : le motif de la DA */
+  /* 1. Hero : le motif de la DA, coupé à son dernier creux pour repartir vers l'avant */
   const hero=document.querySelector('.hero'),hT=top(hero),hH=hero.offsetHeight;
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;DA.forEach(([x,y])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)});
-  const portrait=W<hH*.8;
-  const rightX=W-lane,leftX=lane,endX=rightX-R*2.2;
+  const portrait=W<hH*.8,endX=rightX-R*1.25;
   let sy,sx;
-  if(portrait){sy=sx=(hH*.5)/(y1-y0)}
-  else{sy=Math.min(hH*.76/(y1-y0),(endX+sw*1.5)/(x1-x0));sx=Math.min(sy*1.4,(endX+sw*1.5)/(x1-x0))}
-  const ox=endX-x1*sx,oy=hT+hH*.5-(y0+y1)/2*sy;
+  if(portrait){sy=sx=(hH*.52)/(y1-y0)}
+  else{sy=Math.min(hH*.72/(y1-y0),(endX+sw*2)/(x1-x0));sx=Math.min(sy*1.4,(endX+sw*2)/(x1-x0))}
+  const ox=endX-x1*sx,oy=hT+hH*.47-(y0+y1)/2*sy;
   const map=([x,y])=>[ox+x*sx,oy+y*sy];
-  const first=map(DA[0]),second=map(DA[4]);
-  const dx=second[0]-first[0],dy=second[1]-first[1],k=(first[0]+sw*4)/Math.max(1,dx);
-  pts.push([first[0]-dx*k,first[1]-dy*k]);
+  const f0=map(DA[0]),f1=map(DA[3]),dx=f1[0]-f0[0],dy=f1[1]-f0[1],k=(f0[0]+sw*4)/Math.max(1,dx);
+  C.push([f0[0]-dx*k,f0[1]-dy*k]);C.push([f0[0]-dx*k*.5,f0[1]-dy*k*.5]);
   add(DA.map(map));
-  /* sortie du hero : le trait se recourbe vers le couloir de droite */
-  const E=pts[pts.length-1];
-  // le trait finit en montant : il fait une arche puis redescend dans le couloir de droite
-  const exitY=Math.max(E[1]+R*1.2,hT+hH*.92);
-  pts.push([E[0]+(rightX-E[0])*.12,E[1]-R*.85]);
-  pts.push([E[0]+(rightX-E[0])*.5,E[1]-R*1.25]);
-  pts.push([rightX-R*.08,E[1]-R*.55]);
-  pts.push([rightX,E[1]+R*.4]);
-  pts.push([rightX,exitY]);
-  const heroEnd=[rightX,exitY];
+  const V=C[C.length-1];
+  /* sortie : on continue vers la droite puis le trait plonge dans le couloir */
+  C.push([V[0]+(rightX-V[0])*.55,V[1]+4]);
+  C.push([rightX,V[1]+R*.15]);
+  const heroCtrl=C.length;
+  const exitY=Math.max(V[1]+R*1.1,hT+hH*.95);
+  run(rightX,V[1]+R*.15,exitY);
 
-  /* 2. Section après section : couloir vertical, virage, boucle, virage, couloir opposé */
-  let side=1;const laneX=s=>s>0?rightX:leftX;
+  /* 2. Section après section : couloir, virage arrondi, boucle dans la marge, couloir opposé */
+  let side=1;
   const secs=[...document.querySelectorAll('main>section')];
   secs.forEach((sec,i)=>{
     const t=top(sec),padTop=parseFloat(getComputedStyle(sec).paddingTop)||120;
-    const Y=t+padTop*.45;                               // ligne de traversée dans la marge
-    const tilt=R*.22;
-    const X=laneX(side),dir=-side;                      // on traverse vers l'autre bord
-    const last=i===secs.length-1;
-    pts.push([X,Y-tilt-R*1.6]);
-    // virage du couloir vers l'horizontale
-    add((side>0?arcPts(X-R,Y-R,R,0,Math.PI/2):arcPts(X+R,Y-R,R,Math.PI,Math.PI/2)).map(([x,y])=>[x,y-tilt]));
+    const Y=t+padTop*.42,tilt=Math.min(R*.25,padTop*.12),X=laneX(side),dir=-side,last=i===secs.length-1;
+    run(X,C[C.length-1][1],Y-tilt-R);
+    C.push([X,Y-tilt]);                                          // coin : la B-spline l'arrondit
     if(last){
-      // arrivée : une dernière boucle au centre, au-dessus de la carte bêta
-      const cx=W/2;pts.push([cx-dir*LH*1.4,Y]);add(loopPts(cx,Y,LH,dir,12));
-      pts.push([cx+dir*LH*1.2,Y+LH*.05]);
+      const cx=W/2;C.push([X+dir*R,Y-tilt*.6]);C.push([cx-dir*LH*1.1,Y-tilt*.2]);
+      add(loopCtrl(cx,Y,LH,dir,12));
+      C.push([cx+dir*LH*1.1,Y+LH*.02]);C.push([cx+dir*LH*1.5,Y+LH*.04]);
       return;
     }
-    const nx=laneX(-side);
-    const cx=W*(.5+dir*(i%3-1)*.12);
-    const span=LH*.2*Math.PI;
-    pts.push([cx-dir*span*1.7,Y-tilt*.5]);
-    add(loopPts(cx,Y,LH,dir,i%2?-14:14));
-    pts.push([cx+dir*span*1.7,Y+tilt*.5]);
-    // virage de l'horizontale vers le couloir opposé
-    add((dir<0?arcPts(nx+R,Y+R,R,-Math.PI/2,-Math.PI):arcPts(nx-R,Y+R,R,-Math.PI/2,0)).map(([x,y])=>[x,y+tilt]));
+    const nx=laneX(-side),cx=W*(.5+dir*((i%3)-1)*.12),span=LH*.2*Math.PI;
+    C.push([X+dir*R,Y-tilt]);
+    C.push([cx-dir*span*1.5,Y-tilt*.45]);
+    add(loopCtrl(cx,Y,LH,dir,i%2?-14:14));
+    C.push([cx+dir*span*1.5,Y+tilt*.45]);
+    C.push([nx-dir*R,Y+tilt]);
+    C.push([nx,Y+tilt]);                                         // coin
+    C.push([nx,Y+tilt+R]);
     side=-side;
-    const nextTop=i+1<secs.length?top(secs[i+1]):H;
-    pts.push([nx,Y+tilt+R*1.6]);
-    pts.push([nx,Math.max(Y+R*1.7,nextTop-R*1.2)]);
   });
 
-  /* 3. Courbe dense, régulière et lissée */
-  let D=crDense(pts,5);D=resample(D,4);D=gauss(D,Math.max(1.5,sw*.4/4));
-  const n=D.length;PX=new Float32Array(n);PY=new Float32Array(n);CUM=new Float32Array(n);RMAX=new Float32Array(n);
-  let d='M'+D[0][0].toFixed(1)+' '+D[0][1].toFixed(1),acc=0,m=-1e9,best=1e18,heroIdx=0;
+  /* 3. Échantillonnage dense de la courbe */
+  const {pts:D,seg}=bspline(C,4);
+  const n=D.length;
+  PX=new Float32Array(n);PY=new Float32Array(n);NX=new Float32Array(n);NY=new Float32Array(n);OF=new Float32Array(n);VF=new Float32Array(n);CUM=new Float32Array(n);RMAX=new Float32Array(n);
+  let acc=0,m=-1e9,heroIdx=n-1,found=false;
   for(let i=0;i<n;i++){
     PX[i]=D[i][0];PY[i]=D[i][1];
-    if(i){acc+=Math.hypot(PX[i]-PX[i-1],PY[i]-PY[i-1]);d+='L'+PX[i].toFixed(1)+' '+PY[i].toFixed(1)}
+    if(i)acc+=Math.hypot(PX[i]-PX[i-1],PY[i]-PY[i-1]);
     CUM[i]=acc;m=Math.max(m,PY[i]);RMAX[i]=m;
-    const dd=Math.hypot(PX[i]-heroEnd[0],PY[i]-heroEnd[1]);if(dd<best){best=dd;heroIdx=i}
+    if(!found&&seg[i]>=heroCtrl&&PY[i]>=hT+hH*.9){heroIdx=i;found=true}
   }
+  for(let i=0;i<n;i++){const a=D[Math.max(0,i-3)],b=D[Math.min(n-1,i+3)],tx=b[0]-a[0],ty=b[1]-a[1],l=Math.hypot(tx,ty)||1;NX[i]=-ty/l;NY[i]=tx/l}
   total=acc;heroLen=CUM[heroIdx];
-  tpath.setAttribute('d',d);tpath.setAttribute('pathLength',total);
+  tpath.setAttribute('pathLength',total);
   tpath.style.strokeDasharray=total+' '+(total+10);
-  if(reduceMotion){curLen=total;paint();return}
+  writePath();
+  if(reduceMotion){curLen=total;introDone=true}
   paint();
-  if(!raf)raf=requestAnimationFrame(tick);
+}
+function writePath(){
+  const n=PX.length;if(!n)return;
+  let d='M'+(PX[0]+NX[0]*OF[0]).toFixed(1)+' '+(PY[0]+NY[0]*OF[0]).toFixed(1);
+  for(let i=1;i<n;i++)d+='L'+(PX[i]+NX[i]*OF[i]).toFixed(1)+' '+(PY[i]+NY[i]*OF[i]).toFixed(1);
+  tpath.setAttribute('d',d);
 }
 function lenForY(y){
   const n=RMAX.length;if(!n)return 0;
@@ -620,28 +618,137 @@ function idxForLen(L){let lo=0,hi=CUM.length-1;while(lo<hi){const m=(lo+hi)>>1;i
 function paint(){
   tpath.style.strokeDashoffset=Math.max(0,total-curLen);
   const i=idxForLen(curLen);
-  tdot.setAttribute('cx',PX[i]||0);tdot.setAttribute('cy',PY[i]||0);
+  const o=OF[i]||0;tdot.setAttribute('cx',(PX[i]||0)+(NX[i]||0)*o);tdot.setAttribute('cy',(PY[i]||0)+(NY[i]||0)*o);
   tdot.style.opacity=curLen>2&&curLen<total-2?1:0;
 }
+
+/* ---------- Souris : position, curseur lumineux, aura du hero ---------- */
+const mouse={cx:-1e4,cy:-1e4,in:false,hover:false};
+const cursor=document.getElementById('cursor'),aura=document.getElementById('aura'),heroEl=document.querySelector('.hero');
+let auraX=0,auraY=0,ringX=-1e4,ringY=-1e4;
+if(finePointer){
+  document.documentElement.classList.add('has-cursor');
+  addEventListener('pointermove',e=>{
+    if(e.pointerType!=='mouse')return;
+    mouse.cx=e.clientX;mouse.cy=e.clientY;mouse.in=true;
+    mouse.hover=!!e.target.closest('a,button,select,input,label,[data-view]');
+  },{passive:true});
+  document.addEventListener('pointerleave',()=>{mouse.in=false});
+  addEventListener('blur',()=>{mouse.in=false});
+}
+
+/* ---------- Défilement doux avec arrêt sur le haut des sections ---------- */
+const smooth=!reduceMotion&&finePointer;
+let sTarget=scrollY,sCur=scrollY,sActive=false,snapTimer=null;
+const maxScroll=()=>document.documentElement.scrollHeight-innerHeight;
+const clampS=v=>Math.max(0,Math.min(maxScroll(),v));
+function stops(){return[0,...[...document.querySelectorAll('main>section,.footer')].map(s=>s.getBoundingClientRect().top+scrollY)]}
+function snap(){
+  const vh=innerHeight;let best=null,bd=1e9;
+  stops().forEach(y=>{const d=Math.abs(y-sTarget);if(d<bd){bd=d;best=y}});
+  if(best!==null&&bd<vh*.28)sTarget=clampS(best);
+  sActive=true;
+}
+function canScrollInside(el,dy){
+  for(let n=el;n&&n!==document.body&&n.nodeType===1;n=n.parentElement){
+    const st=getComputedStyle(n);if(!/(auto|scroll)/.test(st.overflowY))continue;
+    if(n.scrollHeight>n.clientHeight+1&&((dy>0&&n.scrollTop+n.clientHeight<n.scrollHeight-1)||(dy<0&&n.scrollTop>0)))return true;
+  }
+  return false;
+}
+if(smooth){
+  document.documentElement.style.scrollBehavior='auto';
+  addEventListener('wheel',e=>{
+    if(e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||canScrollInside(e.target,e.deltaY))return;
+    e.preventDefault();
+    const d=e.deltaY*(e.deltaMode===1?36:e.deltaMode===2?innerHeight:1);
+    if(!sActive)sTarget=sCur=scrollY;
+    sTarget=clampS(sTarget+d);sActive=true;
+    clearTimeout(snapTimer);snapTimer=setTimeout(snap,170);
+  },{passive:false});
+  addEventListener('keydown',e=>{
+    if(e.target.closest&&e.target.closest('input,select,textarea'))return;
+    if(e.key===' '&&e.target.closest&&e.target.closest('button,a'))return;
+    const vh=innerHeight;let to=null;
+    if(e.key==='PageDown'||(e.key===' '&&!e.shiftKey))to=sTarget+vh*.88;
+    else if(e.key==='PageUp'||(e.key===' '&&e.shiftKey))to=sTarget-vh*.88;
+    else if(e.key==='ArrowDown')to=sTarget+120;else if(e.key==='ArrowUp')to=sTarget-120;
+    else if(e.key==='Home')to=0;else if(e.key==='End')to=maxScroll();
+    if(to===null)return;
+    e.preventDefault();if(!sActive)sTarget=sCur=scrollY;sTarget=clampS(to);sActive=true;
+    clearTimeout(snapTimer);snapTimer=setTimeout(snap,220);
+  });
+  addEventListener('scroll',()=>{if(!sActive){sTarget=sCur=scrollY}},{passive:true});
+}
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
+  const el=document.querySelector(a.getAttribute('href'));if(!el)return;
+  e.preventDefault();
+  const y=a.getAttribute('href')==='#top'?0:el.getBoundingClientRect().top+scrollY;
+  if(smooth){if(!sActive)sTarget=sCur=scrollY;sTarget=clampS(y);sActive=true}
+  else scrollTo({top:y,behavior:reduceMotion?'auto':'smooth'});
+}));
+
+/* ---------- Une seule boucle d'animation ---------- */
 const easeInOut=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 function tick(now){
+  // défilement doux
+  if(smooth&&sActive){
+    sCur+=(sTarget-sCur)*.085;
+    if(Math.abs(sTarget-sCur)<.4){sCur=sTarget;sActive=false}
+    scrollTo(0,sCur);
+  }
+  // tracé : intro depuis le tout début, puis suivi du scroll, toujours vers l'avant pendant l'intro
   if(introStart===null)introStart=now;
-  let target;
   if(!introDone){
-    // l'intro part du tout début du trait, quelle que soit la position de scroll
     const p=Math.min(1,(now-introStart)/INTRO_MS);
     curLen=heroLen*easeInOut(p);
     if(p>=1)introDone=true;
-  }else{
-    target=Math.max(heroLen,lenForY(scrollY+innerHeight*.72));
-    curLen+=(target-curLen)*.085;
+  }else if(!reduceMotion){
+    const target=Math.max(heroLen,lenForY(scrollY+innerHeight*.72));
+    curLen+=(target-curLen)*.08;
     if(Math.abs(target-curLen)<.3)curLen=target;
   }
+  // déformation du trait par la souris : le trait se bombe perpendiculairement à sa direction (cloche gaussienne),
+  // avec un ressort amorti pour revenir en douceur ; aucune cassure possible
+  if(finePointer&&PX.length&&!reduceMotion){
+    const mx=mouse.cx,my=mouse.cy+scrollY,RM=Math.max(110,Math.min(innerWidth*.11,170)),sig2=2*(RM*.42)*(RM*.42),F=RM*.26,lim=RM*RM*2.2;
+    let moving=false;
+    for(let i=0;i<PX.length;i++){
+      let target=0;
+      if(mouse.in){
+        const dx=mx-PX[i],dy=my-PY[i],d2=dx*dx+dy*dy;
+        if(d2<lim){const side=dx*NX[i]+dy*NY[i];target=-(side>=0?1:-1)*F*Math.exp(-d2/sig2)}
+      }
+      if(target||OF[i]||VF[i]){
+        VF[i]=(VF[i]+(target-OF[i])*.08)*.82;OF[i]+=VF[i];
+        if(!target&&Math.abs(OF[i])<.03&&Math.abs(VF[i])<.03){OF[i]=0;VF[i]=0}
+        moving=true;
+      }
+    }
+    if(moving){ // léger lissage le long du trait pour garder une courbure continue
+      for(let pass=0;pass<2;pass++)for(let i=1;i<OF.length-1;i++)if(OF[i]||OF[i-1]||OF[i+1])OF[i]=(OF[i-1]+2*OF[i]+OF[i+1])/4;
+    }
+    if(moving||deformed){writePath();deformed=moving}
+  }
   paint();
-  raf=requestAnimationFrame(tick);
+  // curseur lumineux et aura du hero
+  if(finePointer&&cursor){
+    if(ringX<-1e3){ringX=mouse.cx;ringY=mouse.cy}
+    ringX+=(mouse.cx-ringX)*.18;ringY+=(mouse.cy-ringY)*.18;
+    cursor.style.setProperty('--x',mouse.cx+'px');cursor.style.setProperty('--y',mouse.cy+'px');
+    cursor.style.setProperty('--rx',ringX+'px');cursor.style.setProperty('--ry',ringY+'px');
+    cursor.classList.toggle('is-hover',mouse.hover);cursor.classList.toggle('is-out',!mouse.in);
+    const hr=heroEl.getBoundingClientRect(),inHero=mouse.in&&mouse.cy>=hr.top&&mouse.cy<=hr.bottom;
+    const ax=mouse.cx-hr.left,ay=mouse.cy-hr.top;
+    if(!aura.dataset.init&&mouse.in){auraX=ax;auraY=ay;aura.dataset.init=1}
+    auraX+=(ax-auraX)*.06;auraY+=(ay-auraY)*.06;
+    aura.style.transform='translate3d('+(auraX-aura.offsetWidth/2)+'px,'+(auraY-aura.offsetHeight/2)+'px,0)';
+    aura.classList.toggle('on',inHero);
+  }
+  requestAnimationFrame(tick);
 }
-let rt,lastW=document.documentElement.clientWidth;
-addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{build()},150)});
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(build,150)});
+build();requestAnimationFrame(tick);
 (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>{build();setTimeout(build,700)});
 
 /* ---------- Démo interactive de l'application ---------- */

@@ -38,4 +38,5 @@ Le projet est une page statique dans `landing-page/`. Servez ce dossier avec un 
 
 Les éléments de la DA sont dans `DA/` : logos (plans de travail 7, 9, 11, 12), motif du trait (plan de travail 13), couleurs (`codecouleur.css` : `#1cec84`, `#defe5a`) et polices.
 La landing utilise Outfit (titres en Bold), copiée dans `landing-page/fonts/`. Elle propose un mode clair et un mode sombre (bouton en haut à droite, choix mémorisé).
-Le trait du plan de travail 13 est redessiné en courbe lisse : il se trace au chargement dans le hero, puis suit le scroll sur toute la page avec une boucle entre chaque section.
+Le trait du plan de travail 13 est une seule courbe continue (B-spline) : il se trace au chargement dans le hero, puis suit le scroll sur toute la page avec une boucle entre chaque section. À la souris, il se bombe légèrement pour s'écarter du curseur.
+Sur ordinateur : défilement doux qui se cale sur le haut des sections, curseur en point lumineux et aura qui suit la souris dans le hero. Ces effets sont désactivés sur écran tactile et si l'utilisateur réduit les animations.
