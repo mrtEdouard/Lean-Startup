@@ -794,13 +794,13 @@ const FAKE_CLIENTS = [
   { key: "sarah", name: "Sarah Benoît", face: "assets/img/sarah.png", goal: "Préparer un trail de 30 km", sport: "running", done: 9, total: 12,
     ev: [{ d: -6, s: "done" }, { d: -4, s: "done" }, { d: -1, s: "missed" }, { d: 2, s: "plan" }],
     hist: [{ d: -4, title: "Sortie longue en côte", min: 95, rpe: 8, note: "Grosse fatigue sur la fin, mollets durs." }, { d: -6, title: "Fractionné court", min: 45, rpe: 7, note: "" }], share: { feel: true, free: false } },
-  { key: "thomas", name: "Thomas Garnier", goal: "Retrouver le rythme du club", sport: "rugby", done: 2, total: 10,
+  { key: "thomas", name: "Thomas Garnier", face: "assets/img/thomas.png", goal: "Retrouver le rythme du club", sport: "rugby", done: 2, total: 10,
     ev: [{ d: -2, s: "done" }, { d: 0, s: "done" }, { d: 3, s: "plan" }],
     hist: [{ d: 0, title: "Gainage et appuis", min: 35, rpe: 5, note: "Bonne séance, rien à signaler." }, { d: -2, title: "Mobilité hanches", min: 25, rpe: 4, note: "" }], share: { feel: true, free: true } },
-  { key: "emma", name: "Emma Roussel", goal: "Reprendre la course après l’été", sport: "running", done: 6, total: 6,
+  { key: "emma", name: "Emma Roussel", face: "assets/img/emma.png", goal: "Reprendre la course après l’été", sport: "running", done: 6, total: 6,
     ev: [{ d: -6, s: "done" }, { d: -3, s: "done" }],
     hist: [{ d: -3, title: "Test 5 km", min: 31, rpe: 7, note: "Programme fini, on fait la suite ?" }], share: { feel: true, free: false } },
-  { key: "yanis", name: "Yanis Cherif", goal: "Préparer la saison de tennis", sport: "tennis", done: 3, total: 8,
+  { key: "yanis", name: "Yanis Cherif", face: "assets/img/yanis.png", goal: "Préparer la saison de tennis", sport: "tennis", done: 3, total: 8,
     ev: [{ d: -5, s: "done" }, { d: -2, s: "missed" }, { d: 1, s: "plan" }],
     hist: [{ d: -5, title: "Vitesse et déplacements", min: 40, rpe: 6, note: "" }], share: { feel: false, free: false } },
 ];
@@ -893,14 +893,31 @@ function renderProView() {
 function openDrawer(key, clients = proClients()) {
   const c = clients.find(x => x.key === key); if (!c) { closeDrawer(); return }
   pdOpen = key; const [lbl, cls] = STATUS[c.status];
-  $("#pd-drawer").innerHTML = `<header class="pd-dh">${avatar(c, "pd-av pd-av--lg")}<div><h2>${safe(c.name)}</h2><p>${safe(c.goal)}</p></div><button class="icon-btn" data-pd-close aria-label="Fermer">×</button></header>
-    <div class="pd-dstats"><div><span>Statut</span><span class="mk-tag ${cls}">${lbl}</span></div><div><span>Programme</span><b>${c.done}/${c.total}</b></div><div><span>Cette semaine</span><b>${c.wDone}/${c.wDue || 0}</b></div><div><span>Ressenti</span>${rpeCell(c.rpe)}</div></div>
-    <p class="label">Semaine</p><div class="pd-dweek">${c.week.map((w, k) => `<span class="${w ? "is-" + w : ""}"><i></i>${DAYS1[k]}</span>`).join("")}</div>
-    <p class="pd-legend"><span><i class="is-done"></i>Faite</span><span><i class="is-plan"></i>Prévue</span><span><i class="is-missed"></i>Manquée</span><span><i class="is-free"></i>Activité libre</span></p>
-    <p class="label">Dernières séances</p>
-    <ul class="pv-hist">${c.hist.map(h => `<li><time>${dateLabel(h.date)}</time><div><b>${h.title}</b><span>${h.min} min${h.rpe != null ? ` · ressenti ${h.rpe}/10` : ""}</span>${h.note ? `<q>${safe(h.note)}</q>` : ""}</div></li>`).join("") || `<li class="pd-muted">Pas encore de séance.</li>`}</ul>
-    <p class="pv-share">Partagé avec toi : séances${c.share.feel ? " · ressenti et notes" : ""}${c.share.free ? " · activités libres" : ""}.${c.share.feel ? "" : ` ${safe(c.first)} ne partage pas son ressenti.`}</p>
-    <div class="pd-dactions"><button class="btn btn--ink btn--sm" data-toast="L’éditeur de programme arrive dans une prochaine version.">Ajuster le programme</button>${c.missed ? `<button class="btn btn--ghost-ink btn--sm" data-toast="Relance envoyée à ${safe(c.first)} (démo).">Relancer</button>` : ""}</div>`;
+  const mon = weekKey(iso()), ti = (new Date().getDay() + 6) % 7;
+  const rpeBars = c.rpe == null ? `<b class="pdx-off">Non partagé</b>` : `<b>${c.rpe}<small>/10</small></b><span class="pdx-bars is-${c.rpe >= 8 ? "hot" : c.rpe >= 7 ? "warm" : "ok"}">${Array.from({ length: 10 }, (_, k) => `<i${k < c.rpe ? ' class="on"' : ""}></i>`).join("")}</span>`;
+  $("#pd-drawer").innerHTML = `
+    <div class="pdx-hero">
+      ${c.face ? `<img src="${c.face}" alt="">` : `<span class="pdx-ini">${safe(c.name.split(" ").map(w => w[0]).join("").slice(0, 2))}</span>`}
+      <button class="pdx-close" data-pd-close aria-label="Fermer">×</button>
+      <div class="pdx-id"><span class="mk-tag ${cls}">${lbl}</span><h2>${safe(c.name)}</h2><p>${safe(c.goal)}</p></div>
+    </div>
+    <div class="pdx-body">
+      <dl class="pdx-stats">
+        <div><dt>Programme</dt><dd><b>${c.done}<small>/${c.total}</small></b><span class="pro-bar"><i style="--w:${Math.round(c.done / c.total * 100)}%"></i></span></dd></div>
+        <div><dt>Cette semaine</dt><dd><b>${c.wDone}<small>/${c.wDue || 0}</small></b><span class="pdx-sub">séances faites</span></dd></div>
+        <div><dt>Ressenti</dt><dd>${rpeBars}</dd></div>
+        <div><dt>Sport</dt><dd><b class="pdx-txt">${c.sport ? sports[c.sport].label : "–"}</b></dd></div>
+      </dl>
+      <section class="pdx-sec"><h3>Sa semaine</h3>
+        <div class="pdx-week">${c.week.map((w, k) => `<span class="${w ? "is-" + w : ""}${k === ti ? " is-today" : ""}"><small>${DAYS1[k]}</small><b>${new Date(addDays(mon, k) + "T12:00:00").getDate()}</b><i></i></span>`).join("")}</div>
+        <p class="pd-legend"><span><i class="is-done"></i>Faite</span><span><i class="is-plan"></i>Prévue</span><span><i class="is-missed"></i>Manquée</span><span><i class="is-free"></i>Activité libre</span></p>
+      </section>
+      <section class="pdx-sec"><h3>Dernières séances</h3>
+        <ol class="pdx-tl">${c.hist.map(h => `<li><time>${h.date === iso() ? "Aujourd’hui" : dateLabel(h.date)}</time><b>${h.title}</b><span>${h.min} min${h.rpe != null ? ` · ressenti ${h.rpe}/10` : ""}</span>${h.note ? `<blockquote>${safe(h.note)}</blockquote>` : ""}</li>`).join("") || `<li class="pd-muted">Pas encore de séance.</li>`}</ol>
+      </section>
+      <p class="pdx-share"><span>Partagé avec toi</span>${["Séances", c.share.feel && "Ressenti et notes", c.share.free && "Activités libres"].filter(Boolean).map(x => `<em>${x}</em>`).join("")}${c.share.feel ? "" : `<em class="is-off">Ressenti non partagé</em>`}</p>
+    </div>
+    <footer class="pdx-foot"><button class="btn btn--ink" data-toast="L’éditeur de programme arrive dans une prochaine version.">Ajuster le programme</button>${c.missed ? `<button class="btn btn--ghost-ink" data-toast="Relance envoyée à ${safe(c.first)} (démo).">Relancer ${safe(c.first)}</button>` : ""}</footer>`;
   $("#pd-drawer").hidden = false; $("#pd-scrim").hidden = false;
   $$("#pv-rows tr").forEach(r => r.classList.toggle("is-sel", r.dataset.client === key));
 }
