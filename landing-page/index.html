@@ -943,17 +943,28 @@ function build(){
     KR[i]=cross<1e-6?1e4:(ab*ac*cb)/(2*cross);
   }
   total=acc;heroLen=CUM[heroIdx];
-  tpath.removeAttribute('pathLength');
-  tpath.setAttribute('stroke-dasharray',total.toFixed(1)+' '+(total+10).toFixed(1));
+  tpath.removeAttribute('pathLength');tpath.removeAttribute('stroke-dasharray');tpath.removeAttribute('stroke-dashoffset');
   writePath();
   if(reduceMotion){curLen=total;introDone=true}
   paint();
 }
+/* Le trait n'est plus dessiné par pointillés (stroke-dasharray, ignoré par Safari sur un tracé
+   aussi long) : le path ne contient que la partie déjà parcourue. La chaîne complète est mise en
+   cache et on n'en garde que le début, ce qui reste léger à chaque image. */
+let fullD='',POS=[],pathDirty=true,drawnLen=-1;
 function writePath(){
-  const n=PX.length;if(!n)return;
-  let d='M'+(PX[0]+NX[0]*OF[0]).toFixed(1)+' '+(PY[0]+NY[0]*OF[0]).toFixed(1);
-  for(let i=1;i<n;i++)d+='L'+(PX[i]+NX[i]*OF[i]).toFixed(1)+' '+(PY[i]+NY[i]*OF[i]).toFixed(1);
-  tpath.setAttribute('d',d);
+  const n=PX.length;POS=new Array(n);if(!n){fullD='';pathDirty=true;return}
+  const parts=new Array(n);let pos=0;
+  for(let i=0;i<n;i++){const s=(i?'L':'M')+(PX[i]+NX[i]*OF[i]).toFixed(1)+' '+(PY[i]+NY[i]*OF[i]).toFixed(1);parts[i]=s;pos+=s.length;POS[i]=pos}
+  fullD=parts.join('');pathDirty=true;
+}
+function drawUpTo(L){
+  const n=PX.length;
+  if(!n||L<=.5){tpath.setAttribute('d','M-99 -99');return}
+  if(L>=total-.01){tpath.setAttribute('d',fullD);return}
+  const i=Math.max(1,idxForLen(L)),a=CUM[i-1],b=CUM[i],f=b>a?(L-a)/(b-a):1;
+  const x0=PX[i-1]+NX[i-1]*OF[i-1],y0=PY[i-1]+NY[i-1]*OF[i-1],x1=PX[i]+NX[i]*OF[i],y1=PY[i]+NY[i]*OF[i];
+  tpath.setAttribute('d',fullD.slice(0,POS[i-1])+'L'+(x0+(x1-x0)*f).toFixed(1)+' '+(y0+(y1-y0)*f).toFixed(1));
 }
 function lenForY(y){
   const n=RMAX.length;if(!n)return 0;
@@ -963,7 +974,7 @@ function lenForY(y){
 }
 function idxForLen(L){let lo=0,hi=CUM.length-1;while(lo<hi){const m=(lo+hi)>>1;if(CUM[m]<L)lo=m+1;else hi=m}return lo}
 function paint(){
-  tpath.setAttribute('stroke-dashoffset',Math.max(0,total-curLen).toFixed(1));
+  if(pathDirty||Math.abs(curLen-drawnLen)>.2){drawUpTo(curLen);drawnLen=curLen;pathDirty=false}
   const i=idxForLen(curLen);
   const o=OF[i]||0;tdot.setAttribute('cx',(PX[i]||0)+(NX[i]||0)*o);tdot.setAttribute('cy',(PY[i]||0)+(NY[i]||0)*o);
   tdot.style.opacity=curLen>2&&curLen<total-2?1:0;
