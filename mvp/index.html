@@ -6,9 +6,10 @@
   <meta name="description" content="Prototype MVP de suivi sportif Lyftu">
   <title>Lyftu — MVP</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="app-home.css">
 </head>
 <body>
-  <section class="onboarding" id="onboarding">
+  <section class="onboarding" id="onboarding" hidden>
     <form class="onboarding-card" id="onboarding-form">
       <p class="label">LYFTU / CONFIGURATION</p>
       <h1>Créons votre suivi sportif.</h1>
@@ -43,6 +44,21 @@
   </section>
 
   <div class="app" id="app" hidden>
+    <header class="app-navbar">
+      <button class="app-brand" data-view="dashboard" aria-label="Accueil Lyftu">LYFTU</button>
+      <button class="app-menu-toggle" id="app-menu-toggle" aria-expanded="false" aria-controls="app-nav-links">Menu</button>
+      <nav class="app-nav-links" id="app-nav-links" aria-label="Navigation de l'application">
+        <button class="app-nav-link active" data-view="dashboard">Accueil</button>
+        <button class="app-nav-link" data-view="activities">Activités</button>
+        <button class="app-nav-link" data-view="program">Programme</button>
+      </nav>
+      <div class="app-nav-actions">
+        <span class="demo-badge">Données de démonstration</span>
+        <button class="notification-button" aria-label="2 notifications">2</button>
+        <button class="profile-button" data-view="profile"><span>CM</span><strong>Camille</strong></button>
+      </div>
+    </header>
+
     <aside class="sidebar">
       <strong class="brand">LYFTU</strong>
       <nav>
@@ -58,7 +74,7 @@
 
     <main>
       <section class="view active" id="dashboard">
-        <header class="page-head"><div><p class="label">TABLEAU DE BORD</p><h1>Bonjour <span id="hello-name"></span>.</h1><p class="muted" id="hello-goal"></p></div><button class="button primary add">+ Ajouter une activité</button></header>
+        <header class="page-head"><div><p class="label">ACCUEIL · <span id="current-week"></span></p><h1>Bonjour <span id="hello-name"></span>.</h1><p class="muted" id="hello-goal"></p></div><button class="button primary add">+ Ajouter une activité</button></header>
         <div class="stats">
           <article><span>Séances cette semaine</span><strong id="sessions">0</strong><small id="target"></small></article>
           <article><span>Temps d'activité</span><strong id="duration">0 min</strong><small>7 derniers jours</small></article>
@@ -96,7 +112,7 @@
 
       <section class="view" id="profile">
         <header class="page-head"><div><p class="label">PARAMÈTRES</p><h1>Mon profil sportif</h1></div></header>
-        <div class="panel profile"><div><span>Prénom</span><strong id="summary-name"></strong></div><div><span>Objectif</span><strong id="summary-goal"></strong></div><div><span>Sports</span><strong id="summary-sports"></strong></div><button class="button" id="reset">Recommencer le prototype</button></div>
+        <div class="panel profile"><div><span>Prénom</span><strong id="summary-name"></strong></div><div><span>Objectif</span><strong id="summary-goal"></strong></div><div><span>Sports</span><strong id="summary-sports"></strong></div><button class="button" id="reset">Réinitialiser les données de démonstration</button></div>
       </section>
     </main>
 

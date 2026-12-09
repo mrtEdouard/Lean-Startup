@@ -1,0 +1,36 @@
+[hidden] { display: none !important; }
+.sidebar, .mobile-head, .bottom-nav { display: none !important; }
+.app { min-height: 100vh; padding-top: 72px; }
+main { margin-left: 0; padding-top: 44px; }
+
+.app-navbar { position: fixed; inset: 0 0 auto; z-index: 20; display: grid; min-height: 72px; padding: 0 clamp(20px,4vw,58px); border-bottom: 1px solid #111; background: rgba(255,255,255,.97); grid-template-columns: minmax(110px,1fr) auto minmax(250px,1fr); align-items: center; }
+.app-brand { justify-self: start; padding: 0; border: 0; background: transparent; font-size: 1.2rem; font-weight: 850; letter-spacing: -.07em; }
+.app-nav-links { display: flex; height: 72px; align-items: stretch; }
+.app-nav-link { position: relative; padding: 0 20px; border: 0; background: transparent; color: #666; font-size: .78rem; font-weight: 650; }
+.app-nav-link:hover, .app-nav-link.active { color: #111; }
+.app-nav-link.active::after { position: absolute; right: 20px; bottom: -1px; left: 20px; height: 2px; background: #111; content: ""; }
+.app-nav-actions { display: flex; gap: 12px; align-items: center; justify-self: end; }
+.demo-badge { padding: 6px 9px; border: 1px solid #bbb; color: #666; font-size: .62rem; letter-spacing: .04em; }
+.notification-button { display: grid; width: 34px; height: 34px; padding: 0; border: 1px solid #111; border-radius: 50%; background: #fff; place-items: center; font-size: .68rem; font-weight: 750; }
+.profile-button { display: flex; gap: 9px; padding: 0; border: 0; background: transparent; align-items: center; }
+.profile-button span { display: grid; width: 36px; height: 36px; border-radius: 50%; background: #111; color: #fff; place-items: center; font-size: .65rem; }
+.profile-button strong { font-size: .76rem; }
+.app-menu-toggle { display: none; }
+
+@media (max-width:880px) {
+  .app-navbar { grid-template-columns: 1fr auto auto; }
+  .app-menu-toggle { display: block; padding: 8px; border: 0; background: transparent; font-size: .75rem; font-weight: 700; }
+  .app-nav-links { position: absolute; top: 71px; right: 0; left: 0; display: none; height: auto; padding: 10px 16px 16px; border-bottom: 1px solid #111; background: #fff; flex-direction: column; }
+  .app-nav-links.is-open { display: flex; }
+  .app-nav-link { min-height: 48px; padding: 0; text-align: left; }
+  .app-nav-link.active::after { right: 0; left: 0; }
+  .demo-badge, .profile-button strong { display: none; }
+  .app-nav-actions { margin-left: 10px; }
+  main { padding-top: 30px; }
+}
+
+@media (max-width:520px) {
+  .app-navbar { padding: 0 15px; }
+  .notification-button { display: none; }
+  main { padding-bottom: 40px; }
+}
