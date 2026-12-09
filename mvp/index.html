@@ -160,7 +160,7 @@
         <nav class="sf-cols" aria-label="Pied de page">
           <div><p class="sf-h">L’app</p><button data-view="dashboard">Accueil</button><button data-view="activities">Activités</button><button data-view="profile">Profil</button></div>
           <div><p class="sf-h">Le projet</p><a href="/">Découvrir Lyftu</a><a href="/#beta">Rejoindre la bêta</a><a href="/#pro">Je suis un pro</a></div>
-          <div><p class="sf-h">La démo</p><p class="sf-note">Prototype : les données sont fictives et restent dans ton navigateur.</p><label class="sf-hour">Heure simulée <select id="demo-hour"><option value="">Heure réelle</option><option value="9">9 h</option><option value="12.5">12 h 30</option><option value="16">16 h</option><option value="18.75">18 h 45</option><option value="22">22 h</option></select></label><button data-reset>Réinitialiser la démo</button></div>
+          <div><p class="sf-h">La démo</p><p class="sf-note">Prototype : les données sont fictives et restent dans ton navigateur.</p><button data-reset>Réinitialiser la démo</button></div>
         </nav>
       </div>
       <div class="sf-bottom"><span>© 2026 Lyftu · Projet Lean Startup, MyDigitalSchool</span><span>Photos d’exercices : free-exercise-db (domaine public)</span></div>
@@ -183,7 +183,6 @@
       <div class="form-grid">
         <label class="field"><span>Sport</span><select id="activity-sport"></select></label>
         <label class="field"><span>Date</span><input id="activity-date" type="date" required></label>
-        <label class="field"><span>Heure</span><input id="activity-time" type="time" required></label>
         <label class="field"><span>Durée (minutes)</span><input id="activity-duration" type="number" min="1" value="45" required></label>
         <label class="field"><span>Intensité · <output id="intensity-value">5</output>/10</span><input id="intensity" type="range" min="1" max="10" value="5"></label>
       </div>

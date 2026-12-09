@@ -239,26 +239,9 @@ function countUp(el, to, suffix = "") {
   const step = now => { const k = Math.min(1, (now - t0) / 1100), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(to * e).toLocaleString("fr-FR") + suffix; if (k < 1) requestAnimationFrame(step) };
   requestAnimationFrame(step);
 }
-/* Créneaux d'entraînement : questionnaires (12 h – 14 h, 18 h – 21 h), puis ajustés aux heures réelles */
-const WINDOWS = [[12, 14], [18, 21]];
 function nowHM() { const d = new Date(); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") }
-function hours(t) { const [h, m] = t.split(":").map(Number); return h + m / 60 }
-function nowH() { return state.demoHour ?? hours(nowHM()) }
-function fmtH(x) { const h = Math.floor(x), m = Math.round((x - h) * 60); return m ? `${h} h ${String(m).padStart(2, "0")}` : `${h} h` }
-function slots() {
-  const t = entries().map(a => a.time).filter(Boolean).map(hours).sort((a, b) => a - b);
-  if (t.length < 3) return { wins: WINDOWS, perso: false };
-  const c = Math.round(t[Math.floor(t.length / 2)] * 4) / 4;
-  return { wins: [[c - .75, c + .75]], center: c, perso: true, n: t.length };
-}
-function phase() {
-  const sl = slots(), h = nowH();
-  if (sl.wins.some(([a, b]) => h >= a - .5 && h < b)) return { k: "go", sl };
-  const nx = sl.wins.find(([a]) => h < a - .5);
-  return nx ? { k: "before", at: sl.perso ? sl.center : nx[0], sl } : { k: "late", sl };
-}
 
-/* Accueil : une seule question, « qu'est-ce que je fais aujourd'hui ? » */
+/* Accueil : on ouvre l’app pour s’entraîner, donc une seule action, lancer la prochaine séance */
 function renderWeek() {
   const today = iso(), mon = weekKey(today), days = Array.from({ length: 7 }, (_, k) => addDays(mon, k));
   const items = logItems(), doneWeek = items.filter(i => i.date >= mon && i.date <= days[6] && i.date <= today && (!i.p || state.plan[i.p.id]?.done));
@@ -272,34 +255,20 @@ function renderWeek() {
     return `<button class="wk-d${d === today ? " is-today" : ""}${d < today ? " is-past" : ""}" data-day-go="${d}"><span>${dayFmt.format(x).replace(".", "")}</span><b>${x.getDate()}</b><span class="dots">${its.map(dot).join("")}</span></button>`;
   }).join("") + `<p class="wk-sum-line"><b>${mins} min</b> cette semaine</p>`;
 
-  // Le bloc du jour change selon la situation.
-  const todayPlan = PLAN.find(p => planDate(p) === today && !state.plan[p.id]?.done);
-  const doneToday = PLAN.find(p => state.plan[p.id]?.done && state.plan[p.id].date === today);
-  const next = PLAN.find(p => planStatus(p) === "upcoming" || (planStatus(p) === "today" && p !== todayPlan));
-  const when = p => { const d = planDate(p), n = Math.round((new Date(d + "T12:00:00") - new Date(today + "T12:00:00")) / 864e5); return n === 1 ? "demain" : longDay.format(new Date(d + "T12:00:00")) };
+  // Toujours la même carte : la prochaine séance du programme, et un seul bouton.
+  const next = PLAN.find(p => !state.plan[p.id]?.done && planDate(p) >= today);
   const play = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
   let st, html;
-  if (todayPlan) {
-    const ph = phase(), why = ph.sl.perso ? `d’après l’heure de tes ${ph.sl.n} dernières séances` : "d’après les habitudes des sportifs interrogés";
-    const meta = `${todayPlan.exercises.length} exercices · environ ${todayPlan.minutes} min · intensité modérée`;
-    const launch = t => todayPlan.live ? `<button class="btn btn--green btn--play" data-start>${play}${t}</button>` : "";
-    st = "today is-" + ph.k;
-    if (ph.k === "go") html = `<p class="label">C’est ton créneau · séance prévue par Jean</p><h2>${todayPlan.title}</h2><p class="next-meta">${meta}</p>
-      <div class="next-actions">${launch("Lancer la séance")}<button class="btn btn--ghost" data-go="activities">Voir le détail</button></div>`;
-    else if (ph.k === "before") html = `<p class="label">Séance du jour · ${ph.sl.perso ? "vers" : "à partir de"} ${fmtH(ph.at)}</p><h2>${todayPlan.title}</h2><p class="next-meta">${meta}</p>
-      <div class="next-preview">${todayPlan.exercises.map(([n, f, d]) => `<div>${exMedia(f, n)}<span>${n}</span><b>${d}</b></div>`).join("")}</div>
-      <div class="next-actions">${launch("Lancer maintenant")}<button class="btn btn--ghost" data-go="activities">Voir le détail</button></div>`;
-    else html = `<p class="label">Séance du jour · pas encore faite</p><h2>${todayPlan.title}</h2><p class="next-meta">Il est tard. Tu peux la faire maintenant, ou la décaler à demain : Jean sera prévenu.</p>
-      <div class="next-actions">${launch("La faire maintenant")}<button class="btn btn--ghost" data-move="${todayPlan.id}">Décaler à demain</button></div>`;
-    html += `<p class="next-why">Créneau ${why}.</p>`;
-  } else if (doneToday) {
-    st = "done";
-    html = `<p class="label">Séance terminée · bilan envoyé à Jean</p><h2>Bien joué, ${safe(state.profile.name)}.</h2><p class="next-meta">${next ? `Prochaine séance : <b>${next.title}</b>, ${when(next)}.` : "Programme terminé."}</p>
-      <div class="next-actions"><button class="btn btn--green" data-wrapped="day">Partager ma journée</button><button class="btn btn--ghost" data-go="activities">Voir le programme</button></div>`;
+  if (next) {
+    const d = planDate(next), n = Math.round((new Date(d + "T12:00:00") - new Date(today + "T12:00:00")) / 864e5);
+    const when = n === 0 ? "aujourd’hui" : n === 1 ? "demain" : longDay.format(new Date(d + "T12:00:00"));
+    st = n === 0 ? "today" : "ahead";
+    html = `<p class="label">${sessionLabel(next)} · ${when} · prévue par Jean</p><h2>${next.title}</h2><p class="next-meta">${next.exercises.length} exercice${next.exercises.length > 1 ? "s" : ""} · environ ${next.minutes} min</p>
+      <div class="next-preview">${next.exercises.map(([nm, f, ds]) => `<div>${exMedia(f, nm)}<span>${nm}</span><b>${ds}</b></div>`).join("")}</div>
+      <div class="next-actions"><button class="btn btn--green btn--play" ${next.live ? "data-start" : `data-soon="${next.id}"`}>${play}Lancer la séance</button></div>`;
   } else {
     st = "rest";
-    html = `<p class="label">Pas de séance prévue aujourd’hui</p><h2>Jour de repos.</h2><p class="next-meta">${next ? `Prochaine séance avec Jean : <b>${next.title}</b>, ${when(next)}.` : "Ton programme est terminé : demande la suite à Jean."}</p>
-      <div class="next-actions"><button class="btn btn--green" data-add>+ Noter une activité</button><button class="btn btn--ghost" data-go="activities">Voir le programme</button></div>`;
+    html = `<p class="label">Programme terminé</p><h2>Bien joué, ${safe(state.profile.name)}.</h2><p class="next-meta">Jean prépare la suite de ton programme.</p>`;
   }
   $("#next-session").className = "next is-" + st;
   $("#next-body").innerHTML = html;
@@ -603,13 +572,12 @@ document.addEventListener("keydown", e => {
 });
 
 /* ---------- Ajout manuel ---------- */
-function prepareForm() { $("#activity-sport").innerHTML = state.profile.sports.map(s => `<option value="${s}">${sports[s].label}</option>`).join(""); $("#activity-date").value = iso(); $("#activity-time").value = nowHM(); renderMetrics() }
+function prepareForm() { $("#activity-sport").innerHTML = state.profile.sports.map(s => `<option value="${s}">${sports[s].label}</option>`).join(""); $("#activity-date").value = iso(); renderMetrics() }
 function renderMetrics() { const sport = sports[$("#activity-sport").value]; $("#sport-metrics").innerHTML = sport.metrics.map(([k, l]) => `<label class="field"><span>${l}</span><input type="number" min="0" step="${k === "distance" ? ".1" : "1"}" value="0" data-metric="${k}"></label>`).join("") }
 $$(".add").forEach(b => b.addEventListener("click", () => { prepareForm(); $("#activity-dialog").showModal() }));
 document.addEventListener("click", e => {
   if (e.target.closest("[data-add]")) { prepareForm(); $("#activity-dialog").showModal(); return }
-  const mv = e.target.closest("[data-move]");
-  if (mv) { const id = mv.dataset.move; state.plan[id] = { ...(state.plan[id] || {}), moved: iso(1) }; save(); render(); notify("Séance décalée à demain. Jean est prévenu (démo)."); return }
+  if (e.target.closest("[data-soon]")) { notify("Dans la démo, seule la séance 3 se lance."); return }
   const d = e.target.closest("[data-day-go]"); if (!d) return;
   selDay = d.dataset.dayGo; selMonth = selDay.slice(0, 7); renderTimeline(); go("activities");
 });
@@ -619,12 +587,10 @@ $("#intensity").addEventListener("input", e => $("#intensity-value").value = e.t
 $("#activity-form").addEventListener("submit", event => {
   event.preventDefault(); const metrics = {};
   $$("[data-metric]").forEach(i => metrics[i.dataset.metric] = Number(i.value));
-  state.activities.push({ id: id(), sport: $("#activity-sport").value, date: $("#activity-date").value, time: $("#activity-time").value, duration: Number($("#activity-duration").value), intensity: Number($("#intensity").value), metrics, note: $("#note").value.trim() });
+  state.activities.push({ id: id(), sport: $("#activity-sport").value, date: $("#activity-date").value, duration: Number($("#activity-duration").value), intensity: Number($("#intensity").value), metrics, note: $("#note").value.trim() });
   save(); $("#activity-dialog").close(); event.target.reset(); render(); notify("Activité enregistrée.");
 });
 function notify(text) { const toast = $("#toast"); toast.textContent = text; toast.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove("show"), 2600) }
-$("#demo-hour").value = state.demoHour ?? "";
-$("#demo-hour").addEventListener("change", e => { const v = e.target.value; if (v === "") delete state.demoHour; else state.demoHour = Number(v); save(); render(); go("dashboard") });
 $$("[data-reset]").forEach(b => b.addEventListener("click", () => { if (confirm("Réinitialiser et repartir de l’onboarding ?")) { localStorage.setItem(KEY, JSON.stringify({ profile: null, activities: [], fresh: true })); location.reload() } }));
 
 /* ============ Lecteur de séance ============ */
