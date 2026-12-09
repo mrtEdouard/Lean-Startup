@@ -1516,3 +1516,70 @@ body.is-pro main{max-width:none;padding-top:0}
 .pl-adj b{min-width:64px;text-align:center;font-size:.9rem;font-variant-numeric:tabular-nums}
 .pl-totals strong small{font-size:.5em;opacity:.55}
 @media (max-width:760px){.pl-actions{flex-wrap:wrap;justify-content:flex-end}.pl-adj{order:-1;width:100%;justify-content:center}.pl-photo{width:110px}}
+
+/* ---------- Réputation : badges, avis ---------- */
+.stars{color:var(--ink);letter-spacing:1px;font-size:.9em}
+.stars i{font-style:normal;color:var(--paper-2)}
+.linkish{padding:0;border:0;background:none;font-weight:600;text-decoration:underline;text-underline-offset:3px;font-size:inherit}
+.mk-rate{margin:6px 0 0;font-size:.82rem;color:var(--muted)}
+.mk-rate b{color:var(--ink)}
+.mk-badges{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;padding:0;list-style:none}
+.mk-badges li{display:inline-flex;align-items:center;gap:5px;padding:4px 9px 4px 6px;border-radius:999px;background:var(--paper);font-size:.7rem;font-weight:600}
+.mk-badges li.is-super{background:var(--ink);color:var(--white)}
+.mk-badges svg,.pf-badges svg{width:14px;height:14px;fill:currentColor;stroke:none;flex:none}
+.mk-badges li.is-super svg{color:var(--green)}
+.pf-new .stars{font-size:.85rem}
+.pf-new a{color:inherit}
+.pf-badges{display:grid;gap:10px;margin:22px 0 0;padding:0;list-style:none}
+.pf-badges li{display:flex;align-items:flex-start;gap:12px}
+.pf-badges li svg{width:30px;height:30px;padding:7px;border-radius:50%;background:var(--paper);box-sizing:border-box}
+.pf-badges li.is-super svg{background:var(--ink);color:var(--green)}
+.pf-badges b{display:block;font-size:.92rem}
+.pf-badges small{display:block;font-size:.8rem;color:var(--muted)}
+.rv-list{display:grid;gap:0;margin:8px 0 0;padding:0;list-style:none}
+.rv{padding:18px 0;border-top:1px solid var(--line)}
+.rv:first-child{border-top:0}
+.rv.is-mine{margin:0 -14px;padding:18px 14px;border-radius:14px;background:#e9fbf1}
+.rv-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.rv-meta{margin:2px 0 8px!important;font-size:.75rem!important;color:var(--muted)!important}
+.rv-text{margin:0!important;line-height:1.55}
+.rv-reply{margin-top:12px;padding:12px 14px;border-left:2px solid var(--ink);background:var(--paper);border-radius:0 10px 10px 0}
+.rv-reply b{font-size:.78rem}
+.rv-reply p{margin:4px 0 0!important;font-size:.9rem}
+.rv .pv-act{margin-top:10px}
+.rv-rform{display:grid;gap:8px;margin-top:12px}
+.rv-rform textarea,#rv-text{width:100%;min-height:96px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--white);font:inherit;resize:vertical}
+.rv-rform .btn{justify-self:start}
+.rv-stars{display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:4px;margin:18px 0 14px;padding:0;border:0}
+.rv-stars input{position:absolute;opacity:0}
+.rv-stars label{font-size:2.4rem;line-height:1;color:var(--paper-2);cursor:pointer;transition:color .15s}
+.rv-stars label:hover,.rv-stars label:hover~label,.rv-stars input:checked~label{color:var(--ink)}
+.rv-stars input:focus-visible+label{outline:2px solid var(--green-deep);outline-offset:2px;border-radius:4px}
+#rv-form .btn{margin-top:14px}
+.pro-rv{margin:14px 0 0;font-size:.85rem;color:var(--muted)}
+.pro-rv .linkish{color:var(--ink)}
+/* Ma fiche (pro) */
+.fi-sec{margin-top:36px}
+.fi-h{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px 24px;margin-bottom:16px}
+.fi-h h2{font-size:1.4rem}
+.fi-h p{margin:0;font-size:.85rem;color:var(--muted)}
+.fi-badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.fi-b{display:grid;align-content:start;gap:10px;padding:18px;border-radius:18px;background:var(--white);box-shadow:0 0 0 1px var(--line)}
+.fi-bh{display:flex;align-items:center;gap:12px}
+.fi-bh h3{margin:0;font-size:.98rem}
+.fi-bh p{margin:2px 0 0;font-size:.75rem;color:var(--muted)}
+.bdg-i{flex:none;width:40px;height:40px;padding:10px;border-radius:50%;background:var(--paper);fill:var(--muted);box-sizing:border-box}
+.fi-b.is-won .bdg-i{background:var(--ink);fill:var(--green)}
+.fi-b.is-won .fi-bh p{color:var(--green-deep);font-weight:600}
+.fi-desc{margin:0;font-size:.82rem;color:var(--muted)}
+.fi-b ul{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.fi-b li{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;background:var(--paper);font-size:.8rem}
+.fi-b li small{color:var(--muted);white-space:nowrap}
+.fi-b li.is-ok{background:#e9fbf1}
+.fi-b li.is-ok span::before{content:"✓ ";color:var(--green-deep);font-weight:700}
+.fi-sw{padding:6px 0 0;border:0}
+#pd-fiche .rv-list{max-width:760px;padding:4px 22px;border-radius:18px;background:var(--white);box-shadow:0 0 0 1px var(--line)}
+#pd-fiche .rv.is-mine{margin:0 -22px;padding:18px 22px;border-radius:0}
+.mk-badges .bdg-i,.pf-badges .bdg-i{padding:0;border-radius:0;background:none;fill:currentColor}
+.pf-badges li .bdg-i{width:30px;height:30px;padding:7px;border-radius:50%;background:var(--paper)}
+.pf-badges li.is-super .bdg-i{background:var(--ink);fill:var(--green)}

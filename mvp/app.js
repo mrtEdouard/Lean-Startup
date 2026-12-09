@@ -476,7 +476,9 @@ function renderProfile() {
   const slides = proKeys().map(k => {
     const x = PROS[k], r = state.pros[k], idb = proId(k, r.status === "linked");
     if (r.status === "linked") return `<article class="pro-slide">${idb}<blockquote class="pro-quote">« ${x.quote} »</blockquote>${body[k] || `<p class="pro-next">${x.first} prépare ton premier programme.</p>`}
-      <div class="pro-actions">${k === "jean" ? `<button class="btn btn--ink btn--sm" data-go="activities">Voir le programme</button>` : ""}<button class="btn btn--ghost-ink btn--sm" data-msg>Écrire à ${x.first}</button></div></article>`;
+      <div class="pro-actions">${k === "jean" ? `<button class="btn btn--ink btn--sm" data-go="activities">Voir le programme</button>` : ""}<button class="btn btn--ghost-ink btn--sm" data-msg>Écrire à ${x.first}</button></div>
+      ${state.reviews?.[k] ? `<p class="pro-rv">Ton avis : ${stars(state.reviews[k][0].stars)} <button class="linkish" data-review="${k}">Modifier</button> · <button class="linkish" data-review-del="${k}">Retirer</button></p>`
+        : dayDiff(r.since || iso(), iso()) >= 14 ? `<p class="pro-rv">Suivi depuis ${Math.round(dayDiff(r.since, iso()) / 7)} semaines. <button class="linkish" data-review="${k}">Laisser un avis sur ${x.first}</button></p>` : ""}</article>`;
     if (r.status === "invited") { const left = inviteLeft(r);
       return `<article class="pro-slide is-wait">${idb}<p class="pro-next"><b>${x.first} t’invite à partager ton suivi.</b> Rien n’est partagé tant que tu n’as pas accepté.</p><p class="pro-meta">${left > 0 ? `Invitation valable encore ${left} jour${left > 1 ? "s" : ""}` : "Invitation expirée : demande un nouveau lien."}</p>
       ${left > 0 ? `<div class="pro-actions"><button class="btn btn--ink btn--sm" data-invite="${k}">Voir l’invitation</button></div>` : ""}</article>` }
@@ -749,6 +751,7 @@ function renderMarket() {
     return `<article class="mk-card"><button class="mk-open" data-pro-open="${k}" aria-label="Voir le profil de ${x.name}"></button>
       <div class="mk-photo">${x.img ? `<img src="assets/img/${x.img}" alt="">` : `<span class="mk-ini">${x.name.split(" ").map(w => w[0]).join("")}</span>`}${proStatusTag(k)}</div>
       <div class="mk-body"><p class="mk-role">${x.role}</p><h3>${x.name}</h3><p class="mk-spec">${x.spec}</p>
+      ${(() => { const st = proStats(k), b = badgesOf(k).filter(b => b.k !== "call").slice(0, 2); return `<p class="mk-rate">${st.n ? `<b>★ ${rate(st.rating)}</b> (${st.n} avis)` : "Nouveau"}</p>${b.length ? `<ul class="mk-badges">${b.map(b => `<li class="is-${b.k}">${badgeIcon(b.k)}${b.label}</li>`).join("")}</ul>` : ""}` })()}
       <p class="mk-where">${x.city} · ${x.where}</p>
       <ul class="mk-sports">${x.sports.map(s => `<li>${sports[s].label}</li>`).join("")}</ul>
       <div class="mk-foot"><p class="mk-price"><b>${x.price} €</b> / mois</p><span class="mk-spots">${x.spots} place${x.spots > 1 ? "s" : ""}</span></div></div></article>` }).join("")
@@ -756,6 +759,137 @@ function renderMarket() {
 }
 $("#mk-kinds").addEventListener("change", e => { mkKind = e.target.value; renderMarket() });
 $("#mk-sport").addEventListener("change", e => { mkSport = e.target.value; renderMarket() });
+/* ---------- Réputation des pros : statistiques, badges, avis ---------- */
+// Démo : chiffres et avis d'exemple pour des pros fictifs. Dans le produit, tout est calculé sur les 30 derniers jours.
+const PRO_STATS = {
+  jean: { resp: 95, done: 6, renew: 72, freeCall: false }, lea: { resp: 40, done: 14, renew: 81, freeCall: true },
+  sami: { resp: 300, done: 3, renew: 60, freeCall: true }, claire: { resp: 50, done: 22, renew: 78, freeCall: false },
+  ines: { resp: 180, done: 9, renew: 74, freeCall: true }, nathalie: { resp: 30, done: 31, renew: 85, freeCall: false },
+  sacha: { resp: 600, done: 4, renew: 55, freeCall: true }, julie: { resp: 70, done: 11, renew: 69, freeCall: false },
+};
+const DEMO_REVIEWS = {
+  jean: [
+    { id: "j1", who: "Emma R.", stars: 5, weeks: 6, d: -9, text: "Je reprenais la course après un été sans rien faire. Jean a adapté chaque semaine à ce que je lui disais, sans jamais forcer. J’ai fini le test 5 km sans douleur.", reply: "Merci Emma, bravo pour la régularité. On attaque la suite quand tu veux." },
+    { id: "j2", who: "Marc D.", stars: 5, weeks: 12, d: -40, text: "Entorse de cheville en novembre, retour sur le terrain en février. Les bilans après chaque séance changent tout : il voit tout de suite quand ça coince." },
+    { id: "j3", who: "Sofia B.", stars: 4, weeks: 8, d: -75, text: "Programme très clair et bien expliqué. Seul bémol, les réponses le week-end sont un peu longues." },
+    { id: "j4", who: "Karim A.", stars: 5, weeks: 10, d: -120, text: "Jean a pris le temps de comprendre mon boulot et mes horaires. Les séances tiennent en 25 minutes, c’est ce qu’il me fallait." },
+  ],
+  lea: [
+    { id: "l1", who: "Julien P.", stars: 5, weeks: 9, d: -14, text: "Léa m’a suivi après ma rééducation du genou. Les exercices à la maison étaient simples, et elle les modifiait entre deux séances au cabinet." },
+    { id: "l2", who: "Anaïs M.", stars: 5, weeks: 6, d: -50, text: "Très à l’écoute, répond vite. Je me suis sentie suivie même à distance." },
+  ],
+  sami: [{ id: "s1", who: "Yoann T.", stars: 4, weeks: 5, d: -30, text: "Bon suivi pour revenir au niveau de l’équipe. Un peu long à répondre parfois, mais les séances sont top." }],
+  claire: [
+    { id: "c1", who: "Lucie G.", stars: 5, weeks: 10, d: -6, text: "Tendinite d’Achille qui traînait depuis un an. Claire a baissé la charge au bon moment, je recours 3 fois par semaine." },
+    { id: "c2", who: "Hugo V.", stars: 5, weeks: 8, d: -33, text: "Très pédagogue, chaque exercice est expliqué. Les visios sont efficaces." },
+    { id: "c3", who: "Mélanie F.", stars: 5, weeks: 12, d: -90, text: "Je joue au tennis 3 fois par semaine sans douleur au coude. Merci !" },
+  ],
+  ines: [
+    { id: "i1", who: "Baptiste L.", stars: 5, weeks: 16, d: -20, text: "Prépa d’avant-saison sérieuse, je n’ai pas eu une blessure de toute la phase aller." },
+    { id: "i2", who: "Nicolas R.", stars: 4, weeks: 8, d: -60, text: "Programme exigeant mais bien dosé. J’aurais aimé un peu plus de vidéos." },
+  ],
+  nathalie: [
+    { id: "n1", who: "Thibault C.", stars: 5, weeks: 24, d: -10, text: "Ligamentoplastie en mars, retour au rugby en novembre. Nathalie connaît chaque étape par cœur." },
+    { id: "n2", who: "Inès K.", stars: 5, weeks: 20, d: -45, text: "Rassurante et précise. Les tests de reprise m’ont donné confiance avant de rejouer." },
+    { id: "n3", who: "Paul M.", stars: 5, weeks: 18, d: -100, text: "Le meilleur suivi que j’ai eu, et pourtant j’en ai eu plusieurs." },
+  ],
+  sacha: [{ id: "a1", who: "Chloé D.", stars: 4, weeks: 10, d: -25, text: "Plan bien construit pour mon premier semi. Réponses parfois lentes." }],
+  julie: [
+    { id: "u1", who: "Romain S.", stars: 5, weeks: 8, d: -18, text: "Reprise de la muscu après 5 ans d’arrêt. Julie corrige la technique à partir de mes vidéos, c’est précieux." },
+    { id: "u2", who: "Sarah T.", stars: 4, weeks: 6, d: -70, text: "Bon programme, progression douce. Parfait pour reprendre." },
+  ],
+};
+function reviewsOf(k) {
+  const mine = (state.reviews?.[k] || []).map(r => ({ ...r, mine: true }));
+  return [...mine, ...(DEMO_REVIEWS[k] || []).map(r => ({ ...r, at: Date.now() + r.d * 864e5 }))].map(r => ({ ...r, reply: state.replies?.[r.id] ?? r.reply }));
+}
+function proStats(k) {
+  const rv = reviewsOf(k), s = { ...PRO_STATS[k], ...(k === ME_PRO && state.freeCall != null ? { freeCall: state.freeCall } : {}) };
+  s.n = rv.length; s.rating = rv.length ? rv.reduce((n, r) => n + r.stars, 0) / rv.length : 0;
+  return s;
+}
+const rate = r => r.toFixed(1).replace(".", ",");
+function respTxt(m) { return m <= 60 ? "moins d’1 h" : m < 1440 ? `${Math.round(m / 60)} h environ` : "sous 48 h" }
+const BI = {
+  fast: '<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>', super: '<path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
+  loyal: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>', exp: '<circle cx="12" cy="9" r="5"/><path d="m9 13-2 8 5-3 5 3-2-8"/>',
+  call: '<path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/>',
+};
+const BADGES = [
+  { k: "super", label: "Super Pro", desc: "Les pros les mieux notés et les plus réactifs.", goals: s => [[`Note de ${s.n ? rate(s.rating) : "–"} sur 5`, "4,8 minimum", s.rating >= 4.8], [`${s.n} avis`, "5 minimum", s.n >= 5], [`Réponse en ${respTxt(s.resp)}`, "moins de 24 h", s.resp <= 1440], [`${s.done} suivis menés au bout`, "5 minimum", s.done >= 5]] },
+  { k: "fast", label: "Répond en moins d’1 h", desc: "Temps de réponse médian sur 30 jours.", goals: s => [[`Réponse en ${respTxt(s.resp)}`, "1 h maximum", s.resp <= 60]] },
+  { k: "loyal", label: "Clients fidèles", desc: "Les clients continuent après le premier mois.", goals: s => [[`${s.renew} % continuent`, "70 % minimum", s.renew >= 70]] },
+  { k: "exp", label: "Expérimenté", desc: "Des suivis menés jusqu’à l’objectif.", goals: s => [[`${s.done} suivis menés au bout`, "20 minimum", s.done >= 20]] },
+  { k: "call", label: "Premier appel offert", desc: "L’appel de lancement de 30 min est gratuit.", goals: s => [["Option activée sur ta fiche", "à activer", !!s.freeCall]] },
+];
+function badgesOf(k) { const s = proStats(k); return BADGES.filter(b => b.goals(s).every(g => g[2])) }
+const badgeIcon = (k, cls = "bdg-i") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${BI[k]}</svg>`;
+const stars = n => `<span class="stars" aria-label="${n} sur 5">${"★★★★★".slice(0, Math.round(n))}<i>${"★★★★★".slice(Math.round(n))}</i></span>`;
+function agoD(t) { const d = Math.round((Date.now() - t) / 864e5); return d < 1 ? "aujourd’hui" : d < 7 ? `il y a ${d} jour${d > 1 ? "s" : ""}` : d < 60 ? `il y a ${Math.round(d / 7)} semaine${Math.round(d / 7) > 1 ? "s" : ""}` : `il y a ${Math.round(d / 30)} mois` }
+function reviewHtml(r, k, pro) {
+  const x = PROS[k];
+  return `<li class="rv${r.mine ? " is-mine" : ""}"><div class="rv-top"><b>${safe(r.who)}</b>${stars(r.stars)}</div>
+    <p class="rv-meta">Suivi vérifié · ${r.weeks} semaine${r.weeks > 1 ? "s" : ""} avec ${x.first} · ${agoD(r.at)}${r.mine ? " · ton avis" : ""}</p>
+    <p class="rv-text">${safe(r.text)}</p>
+    ${r.reply ? `<div class="rv-reply"><b>Réponse de ${x.first}</b><p>${safe(r.reply)}</p>${pro ? `<button class="pv-act" data-rv-reply="${r.id}">Modifier</button>` : ""}</div>`
+      : pro ? `<button class="pv-act" data-rv-reply="${r.id}">Répondre</button>` : ""}</li>`;
+}
+// Fiche pro (espace pro) : progression des badges et avis reçus.
+function renderFiche() {
+  const k = ME_PRO, x = PROS[k], s = proStats(k), rv = reviewsOf(k);
+  $("#pd-fiche").innerHTML = `
+    <header class="pd-head"><div><p class="pd-date">Visible par les sportifs dans « Trouver un pro »</p><h1>Ma fiche</h1></div><button class="btn btn--ink" data-pro-open="${k}">Voir ma fiche publique</button></header>
+    <div class="pd-kpis">${[["Note moyenne", s.n ? rate(s.rating) + "/5" : "–", `${s.n} avis`], ["Temps de réponse", respTxt(s.resp), "médiane sur 30 jours"], ["Suivis menés au bout", s.done, "depuis ton arrivée"], ["Clients qui continuent", s.renew + " %", "après le premier mois"]].map(([l, v, sub]) => `<div class="pd-kpi"><span>${l}</span><b>${v}</b><small>${sub}</small></div>`).join("")}</div>
+    <section class="fi-sec"><div class="fi-h"><h2>Badges</h2><p>Ils s’affichent sur ta fiche et dans les résultats. Recalculés chaque semaine.</p></div>
+      <div class="fi-badges">${BADGES.map(b => { const g = b.goals(s), ok = g.filter(x => x[2]).length, won = ok === g.length;
+        return `<article class="fi-b${won ? " is-won" : ""}"><div class="fi-bh">${badgeIcon(b.k)}<div><h3>${b.label}</h3><p>${won ? "Obtenu" : g.length > 1 ? `${ok} critère${ok > 1 ? "s" : ""} sur ${g.length}` : "Pas encore"}</p></div></div>
+          <p class="fi-desc">${b.desc}</p><ul>${g.map(([a, need, m]) => `<li class="${m ? "is-ok" : ""}"><span>${a}</span><small>${need}</small></li>`).join("")}</ul>
+          ${b.k === "call" ? `<label class="sw fi-sw"><span><b>Offrir le premier appel</b></span><input type="checkbox" data-free-call${s.freeCall ? " checked" : ""}></label>` : ""}</article>` }).join("")}</div></section>
+    <section class="fi-sec"><div class="fi-h"><h2>Avis reçus</h2><p>Seuls les sportifs suivis au moins 2 semaines peuvent laisser un avis. Tu peux répondre publiquement.</p></div>
+      <ul class="rv-list">${rv.map(r => reviewHtml(r, k, true)).join("")}</ul></section>`;
+}
+function openReview(k) {
+  const x = PROS[k];
+  $("#rv-body").innerHTML = `<form id="rv-form" data-k="${k}"><header class="dialog-head"><div><p class="label">Ton avis sur ${x.name}</p><h2 tabindex="-1">Comment se passe ton suivi ?</h2></div><button type="button" class="icon-btn" data-rv-close aria-label="Fermer">×</button></header>
+    <fieldset class="rv-stars"><legend class="sr">Note</legend>${[5, 4, 3, 2, 1].map(n => `<input type="radio" name="rv-n" id="rv-${n}" value="${n}" required><label for="rv-${n}" title="${n} sur 5">★</label>`).join("")}</fieldset>
+    <textarea id="rv-text" required minlength="20" maxlength="500" placeholder="Ce qui t’a aidé, ce qui pourrait être mieux… (20 caractères minimum)"></textarea>
+    <p class="pv-fine">Affiché avec ton prénom et l’initiale de ton nom. ${x.first} peut y répondre publiquement. Tu peux le retirer quand tu veux.</p>
+    <button class="btn btn--green btn--wide">Publier mon avis</button></form>`;
+  $("#rv-dlg").showModal(); $("#rv-dlg h2").focus();
+}
+document.addEventListener("click", e => {
+  if (e.target.closest("[data-rv-close]")) { $("#rv-dlg").close(); return }
+  const w = e.target.closest("[data-review]"); if (w) { openReview(w.dataset.review); return }
+  const rm = e.target.closest("[data-review-del]"); if (rm) { delete state.reviews[rm.dataset.reviewDel]; save(); render(); notify("Ton avis est retiré."); return }
+  const rp = e.target.closest("[data-rv-reply]"); if (rp) {
+    const li = rp.closest(".rv"), id = rp.dataset.rvReply, cur = reviewsOf(ME_PRO).find(r => r.id === id)?.reply || "";
+    li.querySelector(".rv-reply")?.remove(); rp.remove();
+    li.insertAdjacentHTML("beforeend", `<form class="rv-rform" data-id="${id}"><textarea maxlength="400" required placeholder="Ta réponse, visible sur ta fiche">${safe(cur)}</textarea><button class="btn btn--ink btn--sm">Publier la réponse</button></form>`);
+    li.querySelector("textarea").focus(); return;
+  }
+  const tab = e.target.closest("[data-pd-tab]"); if (tab) { pdTab(tab.dataset.pdTab); return }
+});
+function pdTab(t) {
+  $("#pd-dash").hidden = t !== "dash"; $("#pd-fiche").hidden = t !== "fiche";
+  $$(".pd-nav nav button").forEach(b => b.classList.toggle("is-on", (b.dataset.pdTab || (b.hasAttribute("data-pd-home") ? "dash" : "")) === t));
+  if (t === "fiche") { closeDrawer(); renderFiche() }
+}
+document.addEventListener("change", e => { if (e.target.matches("[data-free-call]")) { state.freeCall = e.target.checked; save(); renderFiche(); notify(e.target.checked ? "Premier appel offert : affiché sur ta fiche." : "Option retirée de ta fiche.") } });
+document.addEventListener("submit", e => {
+  if (e.target.id === "rv-form") {
+    e.preventDefault(); const k = e.target.dataset.k, n = +($("input[name=rv-n]:checked")?.value || 0), text = $("#rv-text").value.trim(); if (!n || text.length < 20) return;
+    const p = state.profile, since = state.pros[k]?.since || iso(), was = badgesOf(k).length;
+    state.reviews = state.reviews || {};
+    state.reviews[k] = [{ id: "me-" + k, who: `${p.name}${p.lastName ? " " + p.lastName[0] + "." : ""}`, stars: n, text, weeks: Math.max(2, Math.round(dayDiff(since, iso()) / 7)), at: Date.now() }];
+    save(); $("#rv-dlg").close(); render();
+    notify(`Merci, ton avis est publié sur la fiche de ${PROS[k].first}.`);
+  } else if (e.target.matches(".rv-rform")) {
+    e.preventDefault(); const t = e.target.querySelector("textarea").value.trim(); if (!t) return;
+    state.replies = state.replies || {}; state.replies[e.target.dataset.id] = t; save(); renderFiche(); notify("Réponse publiée sur ta fiche.");
+  }
+});
+$("#rv-dlg").addEventListener("click", e => { if (e.target === $("#rv-dlg")) $("#rv-dlg").close() });
+
 function openProDialog(k) {
   const x = PROS[k], r = state.pros?.[k];
   const cta = state.mode === "pro" && k === ME_PRO ? `<p class="pd-wait">C’est ta fiche publique, telle que les sportifs la voient.</p>`
@@ -764,15 +898,15 @@ function openProDialog(k) {
     : r?.status === "invited" ? `<button class="btn btn--ink" data-invite="${k}">Voir l’invitation de ${x.first}</button>`
     : `<button class="btn btn--green" data-ask="${k}">Demander un suivi</button>`;
   const pic = k === "jean" ? "assets/img/portrait/jean.png" : x.img ? `assets/img/${x.img}` : "";
-  const where = x.where.split(" et ").map(w => w.charAt(0).toUpperCase() + w.slice(1));
+  const where = x.where.split(" et ").map(w => w.charAt(0).toUpperCase() + w.slice(1)), st = proStats(k), bd = badgesOf(k), rv = reviewsOf(k);
   $("#pro-dialog-body").innerHTML = `
     <button type="button" class="icon-btn pf-x" data-pd-close aria-label="Fermer">×</button>
     <aside class="pf-card">
       <figure class="pf-pic">${pic ? `<img src="${pic}" alt="">` : `<span>${x.name.split(" ").map(w => w[0]).join("")}</span>`}</figure>
       <div class="pf-cbody">
         <h2 tabindex="-1">${x.first}</h2><p class="pf-role">${x.role}</p>
-        <p class="pf-new">Nouveau sur Lyftu · pas encore d’avis</p>
-        <dl class="pf-rows"><div><dt>Tarif</dt><dd><b>${x.price} €</b>/mois</dd></div><div><dt>Réponse</dt><dd>sous 48 h</dd></div><div><dt>Places</dt><dd>${x.spots} ce mois-ci</dd></div></dl>
+        <p class="pf-new">${st.n ? `${stars(st.rating)} <b>${rate(st.rating)}</b> · <a href="#pf-avis" data-pf-avis>${st.n} avis</a>` : "Nouveau sur Lyftu · pas encore d’avis"}</p>
+        <dl class="pf-rows"><div><dt>Tarif</dt><dd><b>${x.price} €</b>/mois</dd></div><div><dt>Réponse</dt><dd>${respTxt(st.resp)}</dd></div><div><dt>Suivis menés au bout</dt><dd>${st.done}</dd></div><div><dt>Places</dt><dd>${x.spots} ce mois-ci</dd></div></dl>
         ${cta}
         <p class="pf-ver">${CHECK}${CHECKS[x.kind]}</p>
       </div>
@@ -780,14 +914,18 @@ function openProDialog(k) {
     <div class="pf-main">
       <p class="pf-kicker">${x.city} · ${where.join(" · ")}</p>
       <h3 class="pf-headline">${x.headline}</h3>
+      ${bd.length ? `<ul class="pf-badges">${bd.map(b => `<li class="is-${b.k}">${badgeIcon(b.k)}<span><b>${b.label}</b><small>${b.desc}</small></span></li>`).join("")}</ul>` : ""}
       <ul class="pf-tags">${x.sports.map(k2 => `<li>${sports[k2].label}</li>`).join("")}<li>${x.spec}</li></ul>
       <section><h4>À propos de ${x.first}</h4><p>${x.bio}</p></section>
       <section><h4>Comment se passe le suivi</h4>
-        <p>Tu envoies ta demande avec ton objectif et tes disponibilités. ${x.first} te répond sous 48 h, puis vous faites un premier appel de 30 minutes pour caler le rythme.</p>
+        <p>Tu envoies ta demande avec ton objectif et tes disponibilités. ${x.first} te répond sous 48 h, puis vous faites un premier appel de 30 minutes pour caler le rythme${st.freeCall ? ", offert" : ""}.</p>
         <p>Ensuite, ton programme arrive dans l’app. Après chaque séance tu laisses un bilan (ressenti, notes) et ${x.first} ajuste la suite chaque semaine.</p>
         <p class="pf-fine">Sans engagement. Tu ne paies qu’après l’accord de ${x.first}. Le paiement n’est pas actif dans la démo.</p></section>
+      <section id="pf-avis"><h4>${rv.length ? `Avis · ${rate(st.rating)}/5 sur ${rv.length}` : "Avis"}</h4>
+        ${rv.length ? `<p class="pf-fine">Seuls les sportifs suivis au moins 2 semaines peuvent noter. Démo : avis d’exemple, sauf le tien.</p><ul class="rv-list">${rv.map(r => reviewHtml(r, k)).join("")}</ul>` : `<p>Pas encore d’avis.</p>`}</section>
     </div>`;
   $("#pro-dialog").showModal(); $("#pro-dialog h2").focus();
+  $("[data-pf-avis]", $("#pro-dialog"))?.addEventListener("click", ev => { ev.preventDefault(); $("#pf-avis").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" }) });
 }
 document.addEventListener("click", e => {
   const o = e.target.closest("[data-pro-open]"); if (o) { openProDialog(o.dataset.proOpen); return }
@@ -1189,7 +1327,7 @@ function closeDrawer() { pdOpen = null; $("#pd-drawer").hidden = true; $("#pd-sc
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-toast]"); if (t) { e.preventDefault(); notify(t.dataset.toast); return }
   const pg = e.target.closest("[data-pd-page]"); if (pg && !pg.disabled) { pdPage = Number(pg.dataset.pdPage); renderProView(); return }
-  if (e.target.closest("[data-pd-home]")) { pdStatus = "all"; pdSport = "all"; pdQuery = ""; pdPage = 0; $("#pv-search").value = ""; renderProView(); scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" }); return }
+  if (e.target.closest("[data-pd-home]")) { pdTab("dash"); pdStatus = "all"; pdSport = "all"; pdQuery = ""; pdPage = 0; $("#pv-search").value = ""; renderProView(); scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" }); return }
   const row = e.target.closest("tr[data-client]"); if (row) { openDrawer(row.dataset.client); return }
   const po = e.target.closest("[data-pe-open]"); if (po) { openEditor(po.dataset.peOpen, po.dataset.peMode); return }
   if (e.target.closest("[data-pd-close],#pd-scrim")) { closeDrawer(); return }
