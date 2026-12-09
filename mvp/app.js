@@ -763,18 +763,30 @@ function openProDialog(k) {
     : r?.status === "pending" ? `<p class="pd-wait">Demande envoyée. ${x.first} doit l’accepter.</p>`
     : r?.status === "invited" ? `<button class="btn btn--ink" data-invite="${k}">Voir l’invitation de ${x.first}</button>`
     : `<button class="btn btn--green" data-ask="${k}">Demander un suivi</button>`;
+  const pic = k === "jean" ? "assets/img/portrait/jean.png" : x.img ? `assets/img/${x.img}` : "";
+  const sp = x.sports.map(s => sports[s].label.toLowerCase()), spTxt = sp.length > 1 ? sp.slice(0, -1).join(", ") + " et " + sp[sp.length - 1] : sp[0];
   $("#pro-dialog-body").innerHTML = `
-    <div class="pd-photo">${x.img ? `<img src="assets/img/${x.img}" alt="">` : `<span class="mk-ini">${x.name.split(" ").map(w => w[0]).join("")}</span>`}<button type="button" class="icon-btn" data-pd-close aria-label="Fermer">×</button></div>
-    <div class="pd-body">
-      <p class="label">${x.role} · ${x.city}</p><h2 tabindex="-1">${x.name}</h2>
-      <span class="cs-check">${CHECK}${CHECKS[x.kind]}</span>
-      <p class="pd-bio">${x.bio}</p>
-      <ul class="mk-sports">${x.sports.map(s => `<li>${sports[s].label}</li>`).join("")}<li>${x.where}</li></ul>
-      <p class="label pd-h">Le suivi comprend</p>
-      <ul class="pd-inc"><li>Un programme construit pour toi, mis à jour chaque semaine</li><li>Tes bilans lus après chaque séance (ressenti, notes)</li><li>Des messages avec ${x.first}, réponse sous 48 h</li><li>Un appel de lancement de 30 min</li></ul>
-      <div class="pd-buy"><div><p class="mk-price"><b>${x.price} €</b> / mois</p><small>Sans engagement · ${x.spots} place${x.spots > 1 ? "s" : ""} ce mois-ci</small></div>${cta}</div>
-      <p class="cs-note">Tu ne paies qu’une fois que ${x.first} a accepté ta demande. Le paiement n’est pas actif dans la démo.</p>
-    </div>`;
+    <button type="button" class="icon-btn pf-x" data-pd-close aria-label="Fermer">×</button>
+    <div class="pf-scroll">
+      <header class="pf-head">
+        <figure class="pf-pic">${pic ? `<img src="${pic}" alt="">` : `<span>${x.name.split(" ").map(w => w[0]).join("")}</span>`}</figure>
+        <div class="pf-id"><p class="pf-kicker">${x.role}, ${x.city}</p><h2 tabindex="-1">${x.name}</h2><p class="pf-spec">${x.spec}</p>
+          <p class="pf-ver">${CHECKS[x.kind]} par Lyftu</p></div>
+      </header>
+      <blockquote class="pf-bio">${x.bio}</blockquote>
+      <dl class="pf-facts">
+        <div><dt>Sports</dt><dd>${spTxt.charAt(0).toUpperCase() + spTxt.slice(1)}</dd></div>
+        <div><dt>Où</dt><dd>${x.where}, ${x.city}</dd></div>
+        <div><dt>Réponse</dt><dd>Sous 48 h, en semaine</dd></div>
+        <div><dt>Disponibilité</dt><dd>${x.spots} place${x.spots > 1 ? "s" : ""} ce mois-ci</dd></div>
+      </dl>
+      <section class="pf-steps"><h3>Comment ça démarre</h3><ol>
+        <li><b>Tu envoies ta demande</b><span>Ton objectif, ton sport, tes disponibilités. ${x.first} répond sous 48 h.</span></li>
+        <li><b>Un appel de 30 min</b><span>Pour faire le point et caler le rythme des séances.</span></li>
+        <li><b>Ton programme dans l’app</b><span>${x.first} lit tes bilans et l’ajuste chaque semaine.</span></li>
+      </ol></section>
+    </div>
+    <footer class="pf-foot"><div><p class="pf-price"><b>${x.price} €</b> par mois</p><small>Sans engagement. Tu ne paies qu’après l’accord de ${x.first}.</small></div>${cta}</footer>`;
   $("#pro-dialog").showModal(); $("#pro-dialog h2").focus();
 }
 document.addEventListener("click", e => {
