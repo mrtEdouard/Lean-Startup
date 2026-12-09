@@ -177,16 +177,125 @@ body{overscroll-behavior-y:none}
 .motion-ready .hero.is-active video{transform:scale(1)}
 @media(max-aspect-ratio:4/5){.hero video{object-position:center bottom}}
 @media(prefers-reduced-motion:reduce){.motion-ready .hero video,.motion-ready .hero.is-active video{transform:none;transition:none}}
+
+/* Parcours : problème, promesse, solution, preuves */
+.kicker{display:flex;align-items:center;gap:12px;margin:0 0 22px;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.kicker:before{content:"";width:28px;height:2px;background:var(--accent)}
+.problem h2,.promise h2,.proof h2{font-size:clamp(42px,5.6vw,84px);letter-spacing:-.065em;line-height:.96;margin:0;font-weight:800}
+.lead{font-size:clamp(17px,1.5vw,21px);line-height:1.5;max-width:560px;margin:26px 0 0;color:#4d4f49}
+
+.problem{display:grid;grid-template-columns:1.05fr .95fr;gap:7vw;align-items:center;padding-block:clamp(48px,9vh,100px)}
+.problem-stat{border-bottom:1px solid #d9d9d0;padding-bottom:26px;margin-bottom:8px}
+.problem-stat span{display:block;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.problem-stat strong{display:block;font-size:clamp(92px,11vw,170px);font-weight:900;letter-spacing:-.07em;line-height:.85;color:var(--accent);margin:6px 0 12px}
+.problem-stat p{font-size:18px;line-height:1.4;margin:0;max-width:430px;font-weight:600}
+.problem-stat small,.figure small,.compare-note,.reviews-note{display:block;font-size:11px;line-height:1.4;color:#7a7c75;margin-top:10px}
+.problem-list{list-style:none;margin:0;padding:0}
+.problem-list li{display:grid;grid-template-columns:34px 1fr;padding:15px 0;border-bottom:1px solid #e3e3db;font-size:15px;line-height:1.45;color:#55574f}
+.problem-list li:before{content:"×";font-size:20px;line-height:1;color:var(--accent);font-weight:700}
+.problem-list b{display:block;color:#242522;font-size:16px}
+
+.promise{background:#151515;color:#f5f5f2;display:flex;flex-direction:column;justify-content:center;padding-block:clamp(48px,9vh,100px)}
+.promise .kicker{color:#9c9c96}
+.promise h2 em{font-style:normal;color:var(--accent)}
+.promise-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,3vw,48px);margin-top:clamp(36px,8vh,84px)}
+.promise-grid div{border-top:1px solid #3a3a3a;padding-top:20px}
+.promise-grid span{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.1em}
+.promise-grid h3{font-size:clamp(20px,1.8vw,26px);letter-spacing:-.03em;margin:10px 0 8px}
+.promise-grid p{font-size:15px;line-height:1.5;color:#b9b9b3;margin:0;max-width:330px}
+
+.solution-steps{list-style:none;margin:26px 0 30px;padding:0;border-top:1px solid #cfcfc6;max-width:480px}
+.solution-steps li{display:grid;grid-template-columns:42px 1fr;padding:14px 0;border-bottom:1px solid #cfcfc6;font-size:15px;line-height:1.4;color:#55574f}
+.solution-steps li span{font-size:12px;font-weight:700;color:var(--accent);padding-top:3px}
+.solution-steps b{display:block;color:#242522;font-size:17px}
+
+.proof{display:flex;flex-direction:column;justify-content:center;padding-block:clamp(44px,8vh,96px)}
+.proof-head{display:flex;justify-content:space-between;align-items:end;gap:6vw;margin-bottom:clamp(28px,6vh,64px)}
+.proof-head .lead{margin:0;max-width:430px;font-size:17px}
+.figures{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #d9d9d0}
+.figure{padding:clamp(20px,4vh,40px) clamp(16px,2.5vw,36px) 0 0}
+.figure+.figure{border-left:1px solid #d9d9d0;padding-left:clamp(16px,2.5vw,36px)}
+.figure strong{display:block;font-size:clamp(54px,6.4vw,104px);font-weight:900;letter-spacing:-.065em;line-height:.9}
+.figure:nth-child(2) strong{color:var(--accent)}
+.figure p{font-size:16px;line-height:1.45;margin:14px 0 0;max-width:300px}
+
+.compare-wrap{overflow-x:auto}
+.compare{width:100%;border-collapse:collapse;font-size:15px;min-width:640px}
+.compare th,.compare td{padding:15px 14px;text-align:center;border-bottom:1px solid #dcdcd3}
+.compare th{font-size:13px;font-weight:700;vertical-align:bottom}
+.compare th small{display:block;font-weight:400;color:#7a7c75;font-size:11px;margin-top:3px}
+.compare th:first-child,.compare td:first-child{text-align:left;font-weight:600;width:30%}
+.compare .is-lyftu{background:color-mix(in srgb,var(--accent) 11%,transparent)}
+.compare th.is-lyftu{border-top:3px solid var(--accent)}
+.compare th.is-lyftu .logo{font-size:24px;letter-spacing:-2px}
+.compare .yes{color:var(--accent);font-weight:900;font-size:18px}
+.compare .no{color:#a9aaa2}
+.compare .txt{font-size:13px;color:#55574f}
+
+.reviews{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2vw,28px)}
+.review{margin:0;background:#fff;border:1px solid #e1e1d8;padding:clamp(22px,3vw,34px);display:flex;flex-direction:column;justify-content:space-between;gap:28px;position:relative}
+.review blockquote{margin:0;font-size:clamp(18px,1.55vw,23px);line-height:1.38;letter-spacing:-.02em;font-weight:600}
+.review blockquote:before{content:"“";display:block;font-size:64px;line-height:.6;color:var(--accent);font-weight:900;margin-bottom:12px}
+.review figcaption{font-size:13px;color:#62645e;line-height:1.4}
+.review figcaption b{display:block;color:#242522;font-size:14px}
+.sample{position:absolute;top:14px;right:14px;font-size:10px;font-weight:700;letter-spacing:.1em;border:1px dashed #a9aaa2;color:#7a7c75;padding:3px 7px}
+
+@media(max-width:800px){
+  .problem{grid-template-columns:1fr;gap:22px;padding-block:9vh 5vh}
+  .problem h2,.promise h2,.proof h2{font-size:clamp(34px,10vw,52px)}
+  .lead{font-size:15px;margin-top:14px}
+  .problem-stat{padding-bottom:12px;display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center}
+  .problem-stat span{grid-column:1/-1}
+  .problem-stat strong{font-size:clamp(64px,20vw,90px);margin:2px 0}
+  .problem-stat p{font-size:14px}
+  .problem-stat small{grid-column:1/-1;margin-top:4px}
+  .problem-list li{padding:9px 0;font-size:13px;grid-template-columns:26px 1fr}
+  .problem-list b{font-size:14px}
+  .promise-grid{grid-template-columns:1fr;gap:0;margin-top:26px}
+  .promise-grid div{padding:14px 0 14px;display:grid;grid-template-columns:34px 1fr;column-gap:4px}
+  .promise-grid span{grid-row:1/3}
+  .promise-grid h3{margin:0 0 4px;font-size:18px}
+  .promise-grid p{font-size:14px}
+  .solution-steps{display:none}
+  .proof{padding-block:8vh 6vh}
+  .proof-head{flex-direction:column;align-items:start;gap:12px;margin-bottom:22px}
+  .proof-head .lead{font-size:14px}
+  .figures{grid-template-columns:1fr}
+  .figure,.figure+.figure{border-left:0;padding:14px 0;border-bottom:1px solid #d9d9d0;display:grid;grid-template-columns:minmax(118px,auto) 1fr;column-gap:16px;align-items:center}
+  .figure strong{font-size:clamp(40px,11vw,54px)}
+  .figure p{font-size:13px;margin:0}
+  .figure small{grid-column:2;margin-top:4px}
+  .compare{min-width:0;font-size:12px}
+  .compare th,.compare td{padding:10px 4px}
+  .compare th{font-size:11px}
+  .compare th small{display:none}
+  .compare th:first-child,.compare td:first-child{width:34%}
+  .compare th.is-lyftu .logo{font-size:18px}
+  .compare .txt{font-size:10px}
+  .reviews{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:84%;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-6vw;padding-inline:6vw;scrollbar-width:none}
+  .review{scroll-snap-align:center}
+  .review blockquote{font-size:17px}
+}
+@media(max-width:800px) and (max-height:700px){
+  .problem-list li:nth-child(3){display:none}
+  .lead{display:none}
+  .promise-grid p{display:none}
+  .figure p{font-size:12px}
+}
 </style></head>
-<body><nav class="nav wrap"><a class="logo" href="#top" aria-label="Lyftu">lyftu<i>↗</i></a><div class="links"><a href="#concept">Le concept</a><a href="#demo">L'application</a><a href="#video">Vidéo</a><a href="#pro">Professionnels</a></div><a class="nav-cta" href="#beta">Tester Lyftu ↗</a></nav>
-<header class="hero" id="top"><video class="hero-video" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video><div class="hero-copy wrap"><h1>Le sport,<br>après la pause.</h1><p>Retrouvez les séances de votre coach ou de votre kiné. Entraînez-vous chez vous, gardez le lien et avancez à votre rythme.</p><a class="action" href="#demo">Découvrir l'application <span>↗</span></a></div><div class="hero-index">LYFTU / 2026</div></header>
-<main><section class="intro wrap" id="concept"><h2>Le suivi, même entre deux rendez-vous.</h2><div><p>Votre professionnel vous donne un programme. Lyftu vous permet de le retrouver, de réaliser vos séances et de lui faire savoir comment elles se sont passées.</p><p>Vous n'avez pas encore de professionnel ? Retrouvez les coachs et préparateurs présents sur la plateforme.</p></div></section>
-<section class="demo" id="demo"><div class="demo-grid wrap"><div class="demo-copy"><h2>Essayez une séance.</h2><p>Retrouvez votre programme, lancez un exercice et partagez votre bilan. Essayez directement dans le téléphone.</p><button class="action demo-start" data-view="exercise">Lancer la démo <span>↗</span></button><p class="step-help">Démonstration fictive, pas un programme de rééducation prescrit.</p></div><div class="device-stage"><div class="device"><div class="screen"><div class="statusbar"><span>9:41</span><span>▴ ▰ ▮</span></div><div class="island"></div><div class="apphead"><span class="logo">lyftu<i>↗</i></span><span class="avatar">AM</span></div><div class="appbody" id="appbody"></div><nav class="appnav"><button data-view="home"><b>⌂</b>Accueil</button><button data-view="exercise"><b>▷</b>Séance</button><button data-view="market"><b>⌕</b>Explorer</button><button data-view="finish"><b>▤</b>Suivi</button></nav><div class="homebar"></div></div></div></div></div></section>
+<body><nav class="nav wrap"><a class="logo" href="#top" aria-label="Lyftu">lyftu<i>↗</i></a><div class="links"><a href="#probleme">Le problème</a><a href="#solution">La solution</a><a href="#preuves">Le marché</a><a href="#pro">Professionnels</a></div><a class="nav-cta" href="#beta">Tester Lyftu ↗</a></nav>
+<header class="hero" id="top"><video class="hero-video" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video><div class="hero-copy wrap"><h1>Le sport,<br>après la pause.</h1><p>Retrouvez les séances de votre coach ou de votre kiné. Entraînez-vous chez vous, gardez le lien et avancez à votre rythme.</p><a class="action" href="#probleme">Découvrir Lyftu <span>↗</span></a></div><div class="hero-index">LYFTU / 2026</div></header>
+<main><section class="problem wrap" id="probleme"><div class="problem-head"><p class="kicker">Le problème</p><h2>Entre deux séances, on décroche.</h2><p class="lead">Votre coach ou votre kiné vous donne un programme. Puis vous rentrez chez vous avec une feuille, une vidéo reçue par message ou quelques notes… et la motivation retombe.</p></div><div class="problem-side"><div class="problem-stat"><span>Jusqu'à</span><strong>70 %</strong><p>des patients ne suivent pas leur programme d'exercices à domicile.</p><small>Source : Essery et al., <i>Disability and Rehabilitation</i>, 2016 (revue systématique).</small></div><ul class="problem-list"><li><div><b>Un programme qui s'éparpille</b>Papier, PDF, captures d'écran : rien n'est au même endroit.</div></li><li><div><b>Un geste dont on doute</b>Seul chez soi, difficile de savoir si l'on fait bien le mouvement.</div></li><li><div><b>Un professionnel sans nouvelles</b>Jusqu'au prochain rendez-vous, il ne sait pas comment ça se passe.</div></li></ul></div></section>
+<section class="promise" id="promesse"><div class="wrap"><p class="kicker">La promesse</p><h2>Votre programme dans la poche.<br><em>Votre pro dans la boucle.</em></h2><div class="promise-grid"><div><span>01</span><h3>Toujours le bon programme</h3><p>Les séances préparées par votre coach ou votre kiné, à jour, sur votre téléphone.</p></div><div><span>02</span><h3>Le bon geste, chez vous</h3><p>Chaque exercice expliqué pas à pas, avec chrono et compteur de répétitions.</p></div><div><span>03</span><h3>Un lien qui continue</h3><p>Après chaque séance, votre ressenti arrive chez votre professionnel.</p></div></div></div></section>
+<section class="demo" id="solution"><div class="demo-grid wrap"><div class="demo-copy"><p class="kicker">La solution</p><h2>Lyftu, l'appli de vos séances.</h2><p>Une application qui relie ce que prescrit votre professionnel à ce que vous faites vraiment chez vous. Essayez-la directement dans le téléphone.</p><ol class="solution-steps"><li><span>01</span><div><b>Recevez</b>votre programme, préparé par votre coach ou votre kiné.</div></li><li><span>02</span><div><b>Réalisez</b>chaque exercice, guidé, avec chrono et répétitions.</div></li><li><span>03</span><div><b>Partagez</b>votre ressenti pour que le programme s'adapte.</div></li></ol><button class="action demo-start" data-view="exercise">Essayer une séance <span>↗</span></button><p class="step-help">Démonstration fictive, pas un programme de rééducation prescrit.</p></div><div class="device-stage"><div class="device"><div class="screen"><div class="statusbar"><span>9:41</span><span>▴ ▰ ▮</span></div><div class="island"></div><div class="apphead"><span class="logo">lyftu<i>↗</i></span><span class="avatar">AM</span></div><div class="appbody" id="appbody"></div><nav class="appnav"><button data-view="home"><b>⌂</b>Accueil</button><button data-view="exercise"><b>▷</b>Séance</button><button data-view="market"><b>⌕</b>Explorer</button><button data-view="finish"><b>▤</b>Suivi</button></nav><div class="homebar"></div></div></div></div></div></section>
+<section class="proof wrap" id="preuves"><div class="proof-head"><div><p class="kicker">Le marché</p><h2>Un besoin qui existe déjà.</h2></div><p class="lead">Les pratiquants sont là, les professionnels aussi. Ce qui manque, c'est le lien entre les deux au quotidien.</p></div><div class="figures"><div class="figure"><strong>111 400</strong><p>kinésithérapeutes en activité en France.</p><small>DREES, répertoire RPPS, 1<sup>er</sup> janvier 2026.</small></div><div class="figure"><strong>61 %</strong><p>des Français de 15 ans et plus font du sport chaque semaine.</p><small>INJEP, Baromètre national des pratiques sportives 2025.</small></div><div class="figure"><strong>3 M+</strong><p>téléchargements de PhysiApp, l'application patient de Physitrack : les patients adoptent déjà ce type d'outil.</p><small>Physitrack, 2026.</small></div></div></section>
+<section class="proof wrap" id="concurrents"><div class="proof-head"><div><p class="kicker">La concurrence</p><h2>Ce qui existe aujourd'hui.</h2></div><p class="lead">Les outils actuels sont pensés soit pour la santé, soit pour le fitness. Lyftu réunit le kiné et le coach autour du même pratiquant.</p></div><div class="compare-wrap"><table class="compare"><thead><tr><th scope="col"></th><th scope="col" class="is-lyftu"><span class="logo">lyftu<i>↗</i></span></th><th scope="col">Physitrack<small>kinés, santé</small></th><th scope="col">Trainerize<small>coachs, fitness</small></th><th scope="col">Papier / PDF<small>+ messages</small></th></tr></thead><tbody><tr><td>Conçu pour les kinés</td><td class="is-lyftu yes">✓</td><td class="yes">✓</td><td class="no">—</td><td class="txt">Possible</td></tr><tr><td>Conçu pour les coachs</td><td class="is-lyftu yes">✓</td><td class="no">—</td><td class="yes">✓</td><td class="txt">Possible</td></tr><tr><td>Kiné et coach dans la même appli</td><td class="is-lyftu yes">✓</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr><tr><td>Exercices guidés sur téléphone</td><td class="is-lyftu yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">—</td></tr><tr><td>Retour du pratiquant au pro</td><td class="is-lyftu yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">—</td></tr><tr><td>Prix pour le professionnel</td><td class="is-lyftu txt">Bêta en test</td><td class="txt">dès 18,99 $/mois</td><td class="txt">gratuit (1 client), puis dès 10 $/mois</td><td class="txt">gratuit</td></tr></tbody></table></div><p class="compare-note">Prix publics relevés en décembre 2026 sur les sites de Physitrack et de Trainerize.</p></section>
+<section class="proof wrap" id="avis"><div class="proof-head"><div><p class="kicker">Les avis</p><h2>Ce qu'en disent les premiers utilisateurs.</h2></div><p class="lead">Les retours recueillis pendant nos entretiens avec des pratiquants et des professionnels.</p></div><div class="reviews"><figure class="review"><span class="sample">EXEMPLE</span><blockquote>J'avais mes exercices sur une feuille que je perdais tout le temps. Là, tout est dans mon téléphone.</blockquote><figcaption><b>Prénom N.</b>Pratiquante en reprise après une blessure</figcaption></figure><figure class="review"><span class="sample">EXEMPLE</span><blockquote>Je vois enfin si mes patients font leurs exercices entre deux séances.</blockquote><figcaption><b>Prénom N.</b>Kinésithérapeute</figcaption></figure><figure class="review"><span class="sample">EXEMPLE</span><blockquote>Mes clients gardent le rythme même quand on ne se voit pas.</blockquote><figcaption><b>Prénom N.</b>Coach sportif</figcaption></figure></div><p class="reviews-note">Témoignages d'exemple, à remplacer par les verbatims des entretiens.</p></section>
 <section class="film wrap" id="video"><div class="film-heading"><h2>Lyftu en mouvement.</h2><span>Film de présentation / aperçu</span></div><iframe data-src="https://www.youtube-nocookie.com/embed/k7alqZDGF68?autoplay=1&amp;mute=1&amp;loop=1&amp;playlist=k7alqZDGF68&amp;playsinline=1&amp;rel=0" title="Vidéo de présentation Lyftu" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><p>Vidéo de présentation.</p></section><section class="pro wrap" id="pro"><h2>Pour ceux qui accompagnent.</h2><div><p>Une seule plateforme pour vos programmes et le suivi de vos clients, y compris lorsque vous ne les voyez pas en personne.</p><strong>Créer des séances avec vos propres exercices.</strong><strong>Inviter vos clients sur Lyftu.</strong><strong>Consulter leurs retours et adapter le programme.</strong></div></section>
 <section class="end" id="beta"><div class="end-grid wrap"><h2>On reprend ?</h2><div><p>Découvrez le parcours d'inscription à la future bêta de Lyftu.</p><form id="form"><input type="email" placeholder="Votre e-mail" aria-label="Adresse e-mail" required><select aria-label="Votre profil" required><option value="">Votre profil</option><option>Sportif</option><option>Professionnel</option></select><button class="action">Tester l'inscription ↗</button></form><p id="feedback" role="status"></p><small>Prototype : aucune donnée n'est envoyée ni conservée.</small></div></div><footer class="footer wrap"><span class="logo">lyftu<i>↗</i></span><span>Projet Lean Startup — 2026</span></footer></section></main><button class="palette" id="palette" aria-label="Changer de palette"><i></i><span id="palette-label">Bleu · 1/3</span> ↻</button>
 <script>
 const chapters=[document.querySelector('.hero'),...document.querySelectorAll('main>section')];
-const motionSelector='h1,h2,.hero-copy>p,.hero-copy>.action,.hero-index,.intro>div,.demo-copy>p,.demo-copy>.action,.device-stage,.film-heading>span,.film>iframe,.film>p,.pro>div,.end-grid>div,.footer';
+const motionSelector='h1,h2,.hero-copy>p,.hero-copy>.action,.hero-index,.intro>div,.kicker,.lead,.problem-stat,.problem-list li,.promise-grid>div,.solution-steps,.figure,.compare-wrap,.compare-note,.review,.reviews-note,.demo-copy>p,.demo-copy>.action,.device-stage,.film-heading>span,.film>iframe,.film>p,.pro>div,.end-grid>div,.footer';
 chapters.forEach((chapter,index)=>{
   chapter.classList.add('chapter');
   chapter.style.setProperty('--chapter-index',index);
