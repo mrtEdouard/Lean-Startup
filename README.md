@@ -32,7 +32,7 @@ Le MVP est disponible sur `http://localhost:4200/`. Le build de production se g√
 
 ### Landing page
 
-Le projet est une page statique dans `landing-page/`. Servez ce dossier avec un serveur HTTP local (par exemple `python3 -m http.server` depuis `landing-page/`) pour que la vid√©o du hero se charge.
+Le projet est une page statique dans `landing-page/`. Servez ce dossier avec un serveur HTTP local (par exemple `python3 -m http.server` depuis `landing-page/`) pour que les polices et les scripts se chargent correctement.
 
 ## Direction artistique
 
