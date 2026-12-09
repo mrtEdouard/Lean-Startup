@@ -890,14 +890,16 @@ function renderProView() {
     <p class="pv-fine">Valable ${INVITE_DAYS} jours, une seule fois. Ton client choisit ce que tu verras : tu ne vois rien avant son accord.</p>`;
   if (pdOpen) openDrawer(pdOpen, clients);
 }
+const PORTRAITS = ["camille", "hugo", "sarah", "thomas", "emma", "yanis"];
 function openDrawer(key, clients = proClients()) {
   const c = clients.find(x => x.key === key); if (!c) { closeDrawer(); return }
   pdOpen = key; const [lbl, cls] = STATUS[c.status];
+  const pic = c.face === `assets/img/${c.key}.png` && PORTRAITS.includes(c.key) ? `assets/img/portrait/${c.key}.png` : c.face;
   const mon = weekKey(iso()), ti = (new Date().getDay() + 6) % 7;
   const rpeBars = c.rpe == null ? `<b class="pdx-off">Non partagé</b>` : `<b>${c.rpe}<small>/10</small></b><span class="pdx-bars is-${c.rpe >= 8 ? "hot" : c.rpe >= 7 ? "warm" : "ok"}">${Array.from({ length: 10 }, (_, k) => `<i${k < c.rpe ? ' class="on"' : ""}></i>`).join("")}</span>`;
   $("#pd-drawer").innerHTML = `
     <div class="pdx-hero">
-      ${c.face ? `<img src="${c.face}" alt="">` : `<span class="pdx-ini">${safe(c.name.split(" ").map(w => w[0]).join("").slice(0, 2))}</span>`}
+      <figure class="pdx-pic">${pic ? `<img src="${pic}" alt="">` : `<span class="pdx-ini">${safe(c.name.split(" ").map(w => w[0]).join("").slice(0, 2))}</span>`}</figure>
       <button class="pdx-close" data-pd-close aria-label="Fermer">×</button>
       <div class="pdx-id"><span class="mk-tag ${cls}">${lbl}</span><h2>${safe(c.name)}</h2><p>${safe(c.goal)}</p></div>
     </div>
