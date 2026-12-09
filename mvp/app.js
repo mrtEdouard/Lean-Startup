@@ -283,7 +283,7 @@ function toggleShare(key) {
   item.shared = !item.shared; save(); renderTimeline(); renderProfile();
   notify(item.shared ? "Séance visible sur ton profil." : "Séance retirée de ton profil.");
 }
-/* Journal par semaine : une bulle par séance, taille = durée ; prévu en contour, réalisé plein */
+/* Calendrier mensuel : un petit rond par séance, couleur selon la légende */
 let selDay = null;
 const longDay = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" });
 function logItems() {
@@ -293,40 +293,36 @@ function logItems() {
   ];
 }
 function matches(i) { return filter === "all" || (filter === "plan" ? !!i.p : i.a?.sport === filter) }
-function bubble(i) {
-  const st = i.p ? planStatus(i.p) : "free", size = Math.round(16 + Math.min(i.min, 90) / 90 * 30);
-  const name = i.p ? i.p.title : sports[i.a.sport].label;
-  return `<span class="bub is-${st}${matches(i) ? "" : " is-dim"}" style="--s:${size}px" title="${safe(name)} · ${i.min} min"></span>`;
+function dot(i) {
+  const st = i.p ? planStatus(i.p) : "free", name = i.p ? i.p.title : sports[i.a.sport].label;
+  return `<i class="dot is-${st}${matches(i) ? "" : " is-dim"}" title="${safe(name)} · ${i.min} min"></i>`;
 }
+let selMonth = null;
+const monthFmt = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" });
 function renderTimeline() {
   const items = logItems(), today = iso();
   if (!selDay) selDay = today;
-  const dates = items.map(i => i.date).concat(today).sort();
-  const weeks = []; for (let w = weekKey(dates[0]); w <= weekKey(dates[dates.length - 1]); w = addDays(w, 7)) weeks.push(w);
-  const head = ["L", "M", "M", "J", "V", "S", "D"].map(d => `<span>${d}</span>`).join("");
-  const rows = weeks.map(w => {
-    const days = Array.from({ length: 7 }, (_, k) => addDays(w, k));
-    const inWeek = items.filter(i => i.date >= w && i.date <= days[6]);
-    const doneMin = inWeek.filter(i => !i.p || state.plan[i.p.id]?.done).reduce((n, i) => n + i.min, 0);
-    const plan = inWeek.filter(i => i.p), planDone = plan.filter(i => state.plan[i.p.id]?.done).length;
-    const now = w === weekKey(today), future = w > weekKey(today);
-    const label = `${new Date(w + "T12:00:00").getDate()} – ${dateLabel(days[6])}`;
-    const cells = days.map(d => {
-      const its = items.filter(i => i.date === d);
-      return `<button class="cell${d === today ? " is-today" : ""}${d === selDay ? " is-sel" : ""}${d > today ? " is-future" : ""}" data-day="${d}" aria-label="${longDay.format(new Date(d + "T12:00:00"))}">${its.map(bubble).join("")}</button>`;
-    }).join("");
-    return `<div class="wk${now ? " is-now" : ""}${future ? " is-future" : ""}">
-      <div class="wk-label"><b>${now ? "Cette semaine" : future ? "À venir" : label}</b><small>${now || future ? label : ""}</small></div>
-      <div class="wk-days">${cells}</div>
-      <div class="wk-sum">${future ? `<b>${plan.length}</b><small>séance${plan.length > 1 ? "s" : ""} prévue${plan.length > 1 ? "s" : ""}</small>` : `<b>${doneMin}<i>min</i></b><small>${plan.length ? `programme ${planDone}/${plan.length}` : "hors programme"}</small>`}</div>
-    </div>`;
-  }).join("");
+  if (!selMonth) selMonth = today.slice(0, 7);
+  const first = selMonth + "-01", start = weekKey(first);
+  const next = new Date(first + "T12:00:00"); next.setMonth(next.getMonth() + 1);
+  const end = addDays(next.toISOString().slice(0, 10), -1), stop = addDays(weekKey(end), 6);
+  const cells = [];
+  for (let d = start; d <= stop; d = addDays(d, 1)) {
+    const its = items.filter(i => i.date === d), out = d.slice(0, 7) !== selMonth;
+    cells.push(`<button class="cal-day${out ? " is-out" : ""}${d === today ? " is-today" : ""}${d === selDay ? " is-sel" : ""}" data-day="${d}" aria-label="${longDay.format(new Date(d + "T12:00:00"))}${its.length ? ", " + its.length + " séance" + (its.length > 1 ? "s" : "") : ""}"><span>${Number(d.slice(8))}</span><span class="dots">${its.map(dot).join("")}</span></button>`);
+  }
+  const inMonth = items.filter(i => i.date.slice(0, 7) === selMonth && i.date <= today && (!i.p || state.plan[i.p.id]?.done));
+  const title = monthFmt.format(new Date(first + "T12:00:00"));
   $("#timeline").innerHTML = `
     <div class="log-wrap">
-      <div class="log">
-        <div class="log-legend"><span><i class="bub is-free"></i>Activité libre</span><span><i class="bub is-done"></i>Séance faite</span><span><i class="bub is-upcoming"></i>Prévue par Jean</span><span><i class="bub is-missed"></i>Manquée</span><span class="log-size">Taille = durée</span></div>
-        <div class="wk wk--head"><div class="wk-label"></div><div class="wk-days">${head}</div><div class="wk-sum"></div></div>
-        ${rows}
+      <div class="cal">
+        <div class="cal-top">
+          <h2 class="cal-title">${title}</h2>
+          <p class="cal-sum">${inMonth.length} séance${inMonth.length > 1 ? "s" : ""} · ${inMonth.reduce((n, i) => n + i.min, 0)} min</p>
+          <div class="cal-nav"><button data-month="-1" aria-label="Mois précédent">‹</button><button data-month="0">Aujourd’hui</button><button data-month="1" aria-label="Mois suivant">›</button></div>
+        </div>
+        <div class="cal-grid">${["lun", "mar", "mer", "jeu", "ven", "sam", "dim"].map(d => `<span class="cal-wd">${d}</span>`).join("")}${cells.join("")}</div>
+        <div class="log-legend"><span><i class="dot is-free"></i>Activité libre</span><span><i class="dot is-done"></i>Séance faite</span><span><i class="dot is-upcoming"></i>Prévue par Jean</span><span><i class="dot is-missed"></i>Manquée</span></div>
       </div>
       <aside class="day" id="day"></aside>
     </div>`;
@@ -341,8 +337,17 @@ function renderDay() {
   idleFigs($("#day")); freeze($("#day"));
 }
 document.addEventListener("click", e => {
-  const c = e.target.closest("#timeline .cell"); if (!c) return;
-  selDay = c.dataset.day; $$("#timeline .cell").forEach(x => x.classList.toggle("is-sel", x === c)); renderDay();
+  const m = e.target.closest("#timeline [data-month]");
+  if (m) {
+    const k = Number(m.dataset.month);
+    if (!k) { selMonth = iso().slice(0, 7); selDay = iso() }
+    else { const d = new Date(selMonth + "-01T12:00:00"); d.setMonth(d.getMonth() + k); selMonth = d.toISOString().slice(0, 7) }
+    renderTimeline(); return;
+  }
+  const c = e.target.closest("#timeline .cal-day"); if (!c) return;
+  selDay = c.dataset.day;
+  if (selDay.slice(0, 7) !== selMonth) { selMonth = selDay.slice(0, 7); renderTimeline() }
+  else { $$("#timeline .cal-day").forEach(x => x.classList.toggle("is-sel", x === c)); renderDay() }
   if (matchMedia("(max-width:999px)").matches) $("#day").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
 });
 function renderFilters() {
