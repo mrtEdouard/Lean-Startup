@@ -8,7 +8,18 @@ Le prototype présente le concept, une démonstration interactive de l'applicati
 
 Site public : [lyftu.edouardmouret.fr](https://lyftu.edouardmouret.fr)
 
+## Prototypes
+
+- `landing-page/index.html` : landing page marketing.
+- `mvp/index.html` : première itération fonctionnelle de l'espace sportif, en wireframe noir et blanc.
+
 ## Lancer localement
 
-Le projet est une page statique. Ouvrez `index.html` dans un navigateur ou servez le dossier avec un serveur HTTP local.
+Servez le dossier avec un serveur HTTP local :
+
+```bash
+python3 -m http.server 8080
+```
+
+Le MVP est disponible sur `http://localhost:8080/mvp/`.
 

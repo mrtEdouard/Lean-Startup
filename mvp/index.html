@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Prototype MVP de suivi sportif Lyftu">
+  <title>Lyftu — MVP</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <section class="onboarding" id="onboarding">
+    <form class="onboarding-card" id="onboarding-form">
+      <p class="label">LYFTU / CONFIGURATION</p>
+      <h1>Créons votre suivi sportif.</h1>
+      <p class="intro">Quelques informations suffisent pour personnaliser votre tableau de bord.</p>
+
+      <label class="field"><span>Votre prénom</span><input id="name" placeholder="Ex. Camille" required></label>
+      <fieldset>
+        <legend>Vos sports <small>— un minimum</small></legend>
+        <div class="choices" id="sport-choices">
+          <label><input type="checkbox" value="football"><span>Football</span></label>
+          <label><input type="checkbox" value="rugby"><span>Rugby</span></label>
+          <label><input type="checkbox" value="running"><span>Course</span></label>
+          <label><input type="checkbox" value="strength"><span>Musculation</span></label>
+          <label><input type="checkbox" value="tennis"><span>Tennis</span></label>
+          <label><input type="checkbox" value="other"><span>Autre</span></label>
+        </div>
+        <p class="error" id="sport-error"></p>
+      </fieldset>
+      <label class="field"><span>Objectif principal</span>
+        <select id="goal" required>
+          <option value="">Sélectionner</option>
+          <option>Reprendre progressivement</option><option>Être plus régulier</option>
+          <option>Améliorer mes performances</option><option>Préparer une compétition</option>
+          <option>Suivre le programme de mon coach</option>
+        </select>
+      </label>
+      <label class="field"><span>Rythme visé</span>
+        <select id="frequency"><option value="1">1 séance / semaine</option><option value="2">2 séances / semaine</option><option value="3" selected>3 séances / semaine</option><option value="4">4 séances ou plus</option></select>
+      </label>
+      <button class="button primary wide">Créer mon espace</button>
+    </form>
+  </section>
+
+  <div class="app" id="app" hidden>
+    <aside class="sidebar">
+      <strong class="brand">LYFTU</strong>
+      <nav>
+        <button class="nav active" data-view="dashboard">Vue d'ensemble</button>
+        <button class="nav" data-view="activities">Mes activités</button>
+        <button class="nav" data-view="program">Mon programme</button>
+        <button class="nav" data-view="profile">Mon profil</button>
+      </nav>
+      <small>● Prototype local</small>
+    </aside>
+
+    <header class="mobile-head"><strong>LYFTU</strong><button class="button small add">+ Activité</button></header>
+
+    <main>
+      <section class="view active" id="dashboard">
+        <header class="page-head"><div><p class="label">TABLEAU DE BORD</p><h1>Bonjour <span id="hello-name"></span>.</h1><p class="muted" id="hello-goal"></p></div><button class="button primary add">+ Ajouter une activité</button></header>
+        <div class="stats">
+          <article><span>Séances cette semaine</span><strong id="sessions">0</strong><small id="target"></small></article>
+          <article><span>Temps d'activité</span><strong id="duration">0 min</strong><small>7 derniers jours</small></article>
+          <article><span>Régularité</span><strong id="regularity">0%</strong><small>objectif hebdomadaire</small></article>
+          <article><span>Charge ressentie</span><strong id="load">0</strong><small>durée × intensité</small></article>
+        </div>
+        <div class="dashboard-grid">
+          <article class="panel"><div class="panel-head"><div><p class="label">ACTIVITÉ</p><h2>Les 7 derniers jours</h2></div><span class="muted">Minutes</span></div><div class="chart" id="chart"></div></article>
+          <article class="panel"><p class="label">PROCHAINE SÉANCE</p><h2>Reprise — séance 03</h2><p class="muted">35 min · 5 exercices</p><div class="wire-box">APERÇU DE LA SÉANCE</div><button class="button wide" data-go="program">Voir la séance</button></article>
+          <article class="panel"><div class="panel-head"><div><p class="label">JOURNAL</p><h2>Dernières activités</h2></div><button class="link" data-go="activities">Tout voir →</button></div><div class="activity-list" id="recent"></div></article>
+          <article class="panel"><p class="label">SUIVI PROFESSIONNEL</p><div class="avatar">JD</div><h2>Jean Dupont</h2><p class="muted">Préparateur physique</p><blockquote>“Bonne régularité. Reste à intensité modérée cette semaine.”</blockquote></article>
+        </div>
+      </section>
+
+      <section class="view" id="activities">
+        <header class="page-head"><div><p class="label">JOURNAL</p><h1>Mes activités</h1><p class="muted">Toutes vos séances, au même endroit.</p></div><button class="button primary add">+ Ajouter une activité</button></header>
+        <div class="filters" id="filters"></div>
+        <div class="panel activity-list" id="all-activities"></div>
+      </section>
+
+      <section class="view" id="program">
+        <header class="page-head"><div><p class="label">PROGRAMME</p><h1>Reprise — semaine 3</h1><p class="muted">3 séances prévues par Jean Dupont.</p></div></header>
+        <div class="program-grid">
+          <article class="panel"><p class="label">SÉANCE 03 / À FAIRE</p><h2>Stabilité et reprise d'appuis</h2><p class="muted">Environ 35 minutes · Intensité modérée</p>
+            <div class="exercises">
+              <div><span class="wire-box">APERÇU</span><p><small>01</small><strong>Échauffement dynamique</strong><em>6 minutes</em></p></div>
+              <div><span class="wire-box">APERÇU</span><p><small>02</small><strong>Fentes arrière contrôlées</strong><em>3 × 10 répétitions</em></p></div>
+              <div><span class="wire-box">APERÇU</span><p><small>03</small><strong>Appuis latéraux</strong><em>4 × 30 secondes</em></p></div>
+            </div>
+            <button class="button primary wide" id="start-session">Commencer la séance</button>
+          </article>
+          <aside class="panel"><p class="label">CETTE SEMAINE</p><ol class="week"><li><s>Séance 01</s><small>Lundi · terminée</small></li><li><s>Séance 02</s><small>Mercredi · terminée</small></li><li><strong>Séance 03</strong><small>Samedi · à faire</small></li></ol></aside>
+        </div>
+      </section>
+
+      <section class="view" id="profile">
+        <header class="page-head"><div><p class="label">PARAMÈTRES</p><h1>Mon profil sportif</h1></div></header>
+        <div class="panel profile"><div><span>Prénom</span><strong id="summary-name"></strong></div><div><span>Objectif</span><strong id="summary-goal"></strong></div><div><span>Sports</span><strong id="summary-sports"></strong></div><button class="button" id="reset">Recommencer le prototype</button></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav"><button class="active" data-view="dashboard">Accueil</button><button data-view="activities">Activités</button><button data-view="program">Programme</button><button data-view="profile">Profil</button></nav>
+  </div>
+
+  <dialog id="activity-dialog">
+    <form id="activity-form">
+      <header class="dialog-head"><div><p class="label">NOUVELLE ACTIVITÉ</p><h2>Ajouter une séance</h2></div><button type="button" class="close" aria-label="Fermer">×</button></header>
+      <div class="form-grid">
+        <label class="field"><span>Sport</span><select id="activity-sport"></select></label>
+        <label class="field"><span>Date</span><input id="activity-date" type="date" required></label>
+        <label class="field"><span>Durée (minutes)</span><input id="activity-duration" type="number" min="1" value="45" required></label>
+        <label class="field"><span>Intensité : <output id="intensity-value">5</output>/10</span><input id="intensity" type="range" min="1" max="10" value="5"></label>
+      </div>
+      <div class="form-grid" id="sport-metrics"></div>
+      <label class="field"><span>Note facultative</span><textarea id="note" rows="3" placeholder="Comment s'est passée la séance ?"></textarea></label>
+      <footer class="dialog-actions"><button type="button" class="button close">Annuler</button><button class="button primary">Enregistrer</button></footer>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
