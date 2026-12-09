@@ -411,7 +411,16 @@ function renderProfile() {
   $("#ig-name").textContent = [p.name, p.lastName].filter(Boolean).join(" ");
   $("#ig-handle").textContent = handle();
   countUp($("#ig-sessions"), pr.sessions); countUp($("#ig-xp"), pr.xp); $("#ig-streak").textContent = pr.streak;
-  $("#ig-bio").innerHTML = `${safe(p.goal)} · ${p.sports.map(s => sports[s].label).join(", ")}<br>Suivi par <b>Jean Dupont</b>, préparateur physique`;
+  $("#ig-bio").textContent = `${p.goal} · ${p.sports.map(s => sports[s].label).join(", ")}`;
+  const done = PLAN.filter(x => state.plan[x.id]?.done).length, nxt = PLAN.find(x => ["today", "upcoming"].includes(planStatus(x)));
+  const when = nxt && (planStatus(nxt) === "today" ? "aujourd’hui" : dateLabel(planDate(nxt)));
+  $("#pro-card").innerHTML = `
+    <p class="label">Mon professionnel</p>
+    <div class="pro-id"><span class="pro-pic">JD</span><div><b>Jean Dupont</b><span>Préparateur physique</span></div></div>
+    <blockquote class="pro-quote">« Bonne régularité. Reste à intensité modérée cette semaine. »</blockquote>
+    <div class="pro-prog"><div class="pro-bar"><i style="--w:${Math.round(done / PLAN.length * 100)}%"></i></div><span><b>${done}/${PLAN.length}</b> séances du programme</span></div>
+    ${nxt ? `<p class="pro-next">Prochaine : <b>${nxt.title}</b>, ${when}</p>` : `<p class="pro-next">Programme terminé.</p>`}
+    <div class="pro-actions"><button class="btn btn--ink btn--sm" data-go="activities">Voir le programme</button><button class="btn btn--ghost-ink btn--sm" id="pro-msg">Écrire à Jean</button></div>`;
   $("#hl-all-n").textContent = pr.sessions;
   const top = RANKS[RANKS.length - 1][1], at = v => Math.min(100, v / top * 100).toFixed(1) + "%";
   const gap = pr.next ? pr.next[1] - pr.xp : 0, need = Math.ceil(gap / 120);
@@ -435,6 +444,7 @@ function renderProfile() {
   $("#ig-grid").innerHTML = list.length ? list.map(postCard).join("") : `<p class="empty ig-empty">Aucune activité partagée pour l’instant. Dans <button class="link" data-go="activities">Activités</button>, passe un match ou une sortie en « Public » pour le montrer ici.</p>`;
   idleFigs($("#ig-grid"));
 }
+document.addEventListener("click", e => { if (e.target.closest("#pro-msg")) notify("La messagerie avec ton pro arrive dans une prochaine version.") });
 $("#avatar-input").addEventListener("change", e => {
   const file = e.target.files[0]; if (!file) return;
   const img = new Image(), url = URL.createObjectURL(file);
