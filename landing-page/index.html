@@ -323,6 +323,57 @@ body,.pillar,.figure,.compare-card,.review{transition:background-color .45s ease
 [data-theme=light] .hero-glow::before{background:radial-gradient(circle,rgba(0,240,120,.34) 0%,rgba(0,200,120,.14) 24%,rgba(66,130,193,.06) 46%,rgba(66,130,193,0) 66%)}
 [data-theme=light] .hero-glow::after{background:radial-gradient(circle,rgba(28,236,132,.14) 0%,rgba(222,254,90,.08) 35%,transparent 64%)}
 @media(prefers-reduced-motion:reduce){.hero-glow::before,.hero-glow::after{animation:none}}
+
+/* ---------- Menu burger ---------- */
+.burger{position:fixed;z-index:160;top:17px;right:calc(max(0px,(100vw - 1320px)/2) + var(--pad));width:50px;height:50px;border-radius:50%;
+  border:1px solid var(--line-2);background:var(--veil);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--text);
+  display:grid;place-items:center;opacity:0;visibility:hidden;transform:translateY(-8px) scale(.9);
+  transition:opacity .35s ease,transform .45s cubic-bezier(.22,1,.36,1),visibility 0s .35s,background .3s}
+.burger span{position:absolute;left:15px;right:15px;height:2px;border-radius:2px;background:currentColor;transition:transform .45s cubic-bezier(.22,1,.36,1),top .45s cubic-bezier(.22,1,.36,1)}
+.burger span:first-child{top:20px}.burger span:last-child{top:28px}
+.scrolled .burger,.menu-open .burger{opacity:1;visibility:visible;transform:none;transition:opacity .35s ease,transform .45s cubic-bezier(.22,1,.36,1),visibility 0s,background .3s}
+.menu-open .burger{background:var(--green);color:var(--ink);border-color:var(--green)}
+.menu-open .burger span:first-child{top:24px;transform:rotate(45deg)}
+.menu-open .burger span:last-child{top:24px;transform:rotate(-45deg)}
+
+.menu{position:fixed;inset:0;z-index:150;visibility:hidden;pointer-events:none;
+  background:color-mix(in srgb,var(--bg) 94%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  clip-path:circle(0 at calc(100% - 60px) 42px);transition:clip-path .7s cubic-bezier(.76,0,.24,1),visibility 0s .7s}
+.menu.open{visibility:visible;pointer-events:auto;clip-path:circle(150vmax at calc(100% - 60px) 42px);transition:clip-path .8s cubic-bezier(.76,0,.24,1),visibility 0s}
+.menu::before{content:"";position:absolute;width:120vmax;height:120vmax;left:-55vmax;bottom:-70vmax;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(0,240,120,.3) 0%,rgba(0,190,115,.12) 24%,rgba(66,130,193,0) 62%)}
+.menu-panel{position:relative;height:100%;display:grid;grid-template-columns:1.4fr .6fr;align-items:center;gap:6vw;padding-block:110px 60px}
+.menu-links{display:grid;gap:clamp(2px,1vh,10px)}
+.menu-links a{display:flex;align-items:baseline;gap:18px;font-weight:700;font-size:clamp(30px,4.4vw,64px);line-height:1.08;letter-spacing:-.035em;color:var(--text);
+  opacity:0;transform:translateY(28px);transition:opacity .5s ease,transform .7s cubic-bezier(.22,1,.36,1),color .25s}
+.menu-links a small{font-size:13px;font-weight:600;letter-spacing:.1em;color:var(--green-text);min-width:24px}
+.menu-links a:hover{color:var(--green-text)}
+.menu.open .menu-links a{opacity:1;transform:none}
+.menu.open .menu-links a:nth-child(1){transition-delay:.18s}.menu.open .menu-links a:nth-child(2){transition-delay:.22s}
+.menu.open .menu-links a:nth-child(3){transition-delay:.26s}.menu.open .menu-links a:nth-child(4){transition-delay:.3s}
+.menu.open .menu-links a:nth-child(5){transition-delay:.34s}.menu.open .menu-links a:nth-child(6){transition-delay:.38s}
+.menu.open .menu-links a:nth-child(7){transition-delay:.42s}.menu.open .menu-links a:nth-child(8){transition-delay:.46s}
+.menu-side{display:grid;gap:26px;align-content:center;justify-items:start;opacity:0;transform:translateY(20px);transition:opacity .5s ease .1s,transform .7s cubic-bezier(.22,1,.36,1) .1s}
+.menu.open .menu-side{opacity:1;transform:none;transition-delay:.4s}
+.menu-theme{display:flex;align-items:center;gap:16px;color:var(--muted);font-size:15px}
+.menu-side p{margin:0;color:var(--dim);font-size:14px}
+.menu-open body{overflow:hidden}
+
+@media(max-width:980px){
+  .burger{opacity:1;visibility:visible;transform:none;top:12px;width:46px;height:46px}
+  .burger span{left:14px;right:14px}.burger span:first-child{top:18px}.burger span:last-child{top:26px}
+  .menu-open .burger span:first-child,.menu-open .burger span:last-child{top:22px}
+  .nav .btn.small{display:none}
+  .nav-right{padding-right:56px}
+  .menu-panel{grid-template-columns:1fr;align-content:center;gap:40px;padding-block:96px 40px}
+  .menu{clip-path:circle(0 at calc(100% - 46px) 35px)}
+  .menu.open{clip-path:circle(150vmax at calc(100% - 46px) 35px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .menu,.menu.open{transition:visibility 0s;clip-path:none}
+  .menu:not(.open){opacity:0}
+  .menu-links a,.menu-side{transition:none}
+}
 </style>
 </head>
 <body>
@@ -341,6 +392,27 @@ body,.pillar,.figure,.compare-card,.review{transition:background-color .45s ease
     <a class="btn small" href="#beta">Rejoindre la bêta</a>
   </div>
 </nav>
+
+<button class="burger" id="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
+<div class="menu" id="menu" aria-hidden="true" inert>
+  <div class="menu-panel wrap">
+    <nav class="menu-links" aria-label="Menu">
+      <a href="#probleme"><small>01</small>Le problème</a>
+      <a href="#promesse"><small>02</small>La promesse</a>
+      <a href="#solution"><small>03</small>La solution</a>
+      <a href="#preuves"><small>04</small>Le marché</a>
+      <a href="#concurrents"><small>05</small>La concurrence</a>
+      <a href="#avis"><small>06</small>Les avis</a>
+      <a href="#video"><small>07</small>En vidéo</a>
+      <a href="#pro"><small>08</small>Professionnels</a>
+    </nav>
+    <div class="menu-side">
+      <a class="btn" href="#beta">Rejoindre la bêta <span class="arrow">↗</span></a>
+      <div class="menu-theme"><span>Apparence</span><button class="theme-toggle" type="button" aria-label="Passer en mode clair"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg></button></div>
+      <p>Lyftu — le sport, après la pause.</p>
+    </div>
+  </div>
+</div>
 
 <header class="hero" id="top">
   <div class="aura" id="aura" aria-hidden="true"></div>
@@ -489,10 +561,32 @@ document.documentElement.classList.add('js');
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- Mode clair / sombre ---------- */
-const themeBtn=document.getElementById('theme-toggle'),themeMeta=document.querySelector('meta[name=theme-color]');
-function applyTheme(th){document.documentElement.dataset.theme=th;themeBtn.setAttribute('aria-label',th==='light'?'Passer en mode sombre':'Passer en mode clair');themeMeta.content=th==='light'?'#f5f6f2':'#0b0c0b'}
+const themeBtns=[...document.querySelectorAll('.theme-toggle')],themeMeta=document.querySelector('meta[name=theme-color]');
+function applyTheme(th){document.documentElement.dataset.theme=th;themeBtns.forEach(b=>b.setAttribute('aria-label',th==='light'?'Passer en mode sombre':'Passer en mode clair'));themeMeta.content=th==='light'?'#f5f6f2':'#0b0c0b'}
 applyTheme(document.documentElement.dataset.theme||'dark');
-themeBtn.addEventListener('click',()=>{const th=document.documentElement.dataset.theme==='light'?'dark':'light';applyTheme(th);try{localStorage.setItem('lyftu-theme',th)}catch(e){}});
+themeBtns.forEach(b=>b.addEventListener('click',()=>{const th=document.documentElement.dataset.theme==='light'?'dark':'light';applyTheme(th);try{localStorage.setItem('lyftu-theme',th)}catch(e){}}));
+
+/* ---------- Menu burger ---------- */
+const burger=document.getElementById('burger'),menu=document.getElementById('menu');
+let menuOpen=false;
+function setMenu(open){
+  menuOpen=open;
+  menu.classList.toggle('open',open);menu.inert=!open;menu.setAttribute('aria-hidden',String(!open));
+  burger.setAttribute('aria-expanded',String(open));burger.setAttribute('aria-label',open?'Fermer le menu':'Ouvrir le menu');
+  document.documentElement.classList.toggle('menu-open',open);
+  if(open)setTimeout(()=>menu.querySelector('a').focus({preventScroll:true}),60);
+}
+burger.addEventListener('click',()=>{setMenu(!menuOpen);if(!menuOpen)burger.focus({preventScroll:true})});
+menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setMenu(false)));
+addEventListener('keydown',e=>{
+  if(!menuOpen)return;
+  if(e.key==='Escape'){setMenu(false);burger.focus({preventScroll:true});return}
+  if(e.key==='Tab'){ // focus maintenu dans le menu
+    const f=[burger,...menu.querySelectorAll('a,button')],i=f.indexOf(document.activeElement);
+    if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}
+  }
+});
+addEventListener('touchmove',e=>{if(menuOpen&&!e.target.closest('.menu-panel'))e.preventDefault()},{passive:false});
 
 /* ---------- Apparition au scroll ---------- */
 const reveals=document.querySelectorAll('.reveal');
@@ -673,16 +767,9 @@ if(finePointer){
 
 /* ---------- Défilement doux avec arrêt sur le haut des sections ---------- */
 const smooth=!reduceMotion&&finePointer;
-let sTarget=scrollY,sCur=scrollY,sActive=false,snapTimer=null;
+let sTarget=scrollY,sCur=scrollY,sActive=false;
 const maxScroll=()=>document.documentElement.scrollHeight-innerHeight;
 const clampS=v=>Math.max(0,Math.min(maxScroll(),v));
-function stops(){return[0,...[...document.querySelectorAll('main>section,.footer')].map(s=>s.getBoundingClientRect().top+scrollY)]}
-function snap(){
-  const vh=innerHeight;let best=null,bd=1e9;
-  stops().forEach(y=>{const d=Math.abs(y-sTarget);if(d<bd){bd=d;best=y}});
-  if(best!==null&&bd<vh*.2)sTarget=clampS(best);
-  sActive=true;
-}
 function canScrollInside(el,dy){
   for(let n=el;n&&n!==document.body&&n.nodeType===1;n=n.parentElement){
     const st=getComputedStyle(n);if(!/(auto|scroll)/.test(st.overflowY))continue;
@@ -693,14 +780,15 @@ function canScrollInside(el,dy){
 if(smooth){
   document.documentElement.style.scrollBehavior='auto';
   addEventListener('wheel',e=>{
+    if(menuOpen){e.preventDefault();return}
     if(e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||canScrollInside(e.target,e.deltaY))return;
     e.preventDefault();
     const d=e.deltaY*(e.deltaMode===1?36:e.deltaMode===2?innerHeight:1);
     if(!sActive)sTarget=sCur=scrollY;
     sTarget=clampS(sTarget+d);sActive=true;
-    clearTimeout(snapTimer);snapTimer=setTimeout(snap,260);
   },{passive:false});
   addEventListener('keydown',e=>{
+    if(menuOpen)return;
     if(e.target.closest&&e.target.closest('input,select,textarea'))return;
     if(e.key===' '&&e.target.closest&&e.target.closest('button,a'))return;
     const vh=innerHeight;let to=null;
@@ -710,10 +798,11 @@ if(smooth){
     else if(e.key==='Home')to=0;else if(e.key==='End')to=maxScroll();
     if(to===null)return;
     e.preventDefault();if(!sActive)sTarget=sCur=scrollY;sTarget=clampS(to);sActive=true;
-    clearTimeout(snapTimer);snapTimer=setTimeout(snap,220);
   });
   addEventListener('scroll',()=>{if(!sActive){sTarget=sCur=scrollY}},{passive:true});
 }
+const onScrollUI=()=>document.documentElement.classList.toggle('scrolled',scrollY>110);
+addEventListener('scroll',onScrollUI,{passive:true});onScrollUI();
 document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
   const el=document.querySelector(a.getAttribute('href'));if(!el)return;
   e.preventDefault();
