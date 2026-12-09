@@ -805,7 +805,8 @@ const FAKE_CLIENTS = [
     hist: [{ d: -5, title: "Vitesse et déplacements", min: 40, rpe: 6, note: "" }], share: { feel: false, free: false } },
 ];
 const DAYS1 = ["L", "M", "M", "J", "V", "S", "D"];
-let pdTab = "all", pdQuery = "", pdOpen = null;
+let pdStatus = "all", pdSport = "all", pdQuery = "", pdPage = 0, pdOpen = null;
+const PD_PAGE = 15;
 function proClients() {
   const today = iso(), mon = weekKey(today), wk = Array.from({ length: 7 }, (_, k) => addDays(mon, k));
   const list = [], link = state.pros?.[ME_PRO], me = state.profile;
@@ -839,20 +840,26 @@ function renderProView() {
   const today = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
   $("#pv-date").textContent = today.charAt(0).toUpperCase() + today.slice(1);
   const todo = clients.filter(isTodo), due = clients.reduce((n, c) => n + c.wDue, 0), dn = clients.reduce((n, c) => n + c.wDone, 0), rp = clients.filter(c => c.rpe != null);
-  $("#pd-n-todo").textContent = todo.length || ""; $("#pd-n-inv").textContent = invites.length || "";
   $("#pv-kpis").innerHTML = [
     ["Clients suivis", clients.length, `${invites.length} invitation${invites.length > 1 ? "s" : ""} en attente`],
     ["Séances faites cette semaine", due ? Math.round(dn / due * 100) + " %" : "–", `${dn} sur ${due} prévues à ce jour`],
     ["À traiter", todo.length, `${clients.filter(c => c.fresh).length} bilan${clients.filter(c => c.fresh).length > 1 ? "s" : ""} reçu${clients.filter(c => c.fresh).length > 1 ? "s" : ""} aujourd’hui`],
     ["Ressenti moyen", rp.length ? (rp.reduce((n, c) => n + c.rpe, 0) / rp.length).toFixed(1).replace(".", ",") + "/10" : "–", "dernière séance de chaque client"],
   ].map(([l, v, sub]) => `<div class="pd-kpi"><span>${l}</span><b>${v}</b><small>${sub}</small></div>`).join("");
-  const tabs = [["all", "Tous", clients.length], ["todo", "À traiter", todo.length], ["ok", "À jour", clients.length - todo.length], ["invite", "Invitations", invites.length]];
-  $("#pv-tabs").innerHTML = tabs.map(([k, l, n]) => `<button role="tab" aria-selected="${k === pdTab}" class="${k === pdTab ? "is-on" : ""}" data-pd-tab="${k}">${l}<span>${n}</span></button>`).join("");
-  $$(".pd-nav [data-pd]").forEach(b => b.classList.toggle("is-on", b.dataset.pd === (pdTab === "ok" ? "all" : pdTab)));
+
+  // Filtres (à côté de la recherche) : statut et sport.
+  const stOpts = [["all", "Tous"], ["todo", "À traiter"], ...Object.entries(STATUS).map(([k, [l]]) => [k, l]), ["invite", "Invitation envoyée"]];
+  $("#pv-status").innerHTML = stOpts.map(([v, l]) => `<option value="${v}"${v === pdStatus ? " selected" : ""}>${l}</option>`).join("");
+  const sp = [...new Set(clients.map(c => c.sport).filter(Boolean))];
+  $("#pv-sport").innerHTML = [["all", "Tous"], ...sp.map(k => [k, sports[k].label])].map(([v, l]) => `<option value="${v}"${v === pdSport ? " selected" : ""}>${l}</option>`).join("");
   const q = pdQuery.toLowerCase(), match = n => !q || n.toLowerCase().includes(q);
-  let rows = "";
-  if (pdTab !== "invite") rows += clients.filter(c => (pdTab === "all" || (pdTab === "todo" ? isTodo(c) : !isTodo(c))) && match(c.name)).map(c => {
-    const [lbl, cls] = STATUS[c.status], h = c.hist[0];
+  const items = [
+    ...clients.filter(c => (pdStatus === "all" || (pdStatus === "todo" ? isTodo(c) : c.status === pdStatus)) && (pdSport === "all" || c.sport === pdSport) && match(c.name)).map(c => ({ c })),
+    ...((pdStatus === "all" || pdStatus === "invite") && pdSport === "all" ? invites.filter(i => match(i.name)).map(i => ({ i })) : []),
+  ];
+  const pages = Math.max(1, Math.ceil(items.length / PD_PAGE)); pdPage = Math.min(pdPage, pages - 1);
+  const slice = items.slice(pdPage * PD_PAGE, pdPage * PD_PAGE + PD_PAGE);
+  const rows = slice.map(({ c, i }) => c ? (() => { const [lbl, cls] = STATUS[c.status], h = c.hist[0];
     return `<tr data-client="${c.key}" tabindex="0">
       <td><div class="pd-cl">${avatar(c)}<div><b>${safe(c.name)}</b><span>${safe(c.goal)}</span></div></div></td>
       <td><span class="mk-tag ${cls}">${lbl}</span></td>
@@ -860,14 +867,20 @@ function renderProView() {
       <td>${weekCell(c.week)}</td>
       <td>${h ? `<b class="pd-last">${h.title}</b><span class="pd-muted">${h.date === iso() ? "aujourd’hui" : dateLabel(h.date)} · ${h.min} min</span>` : `<span class="pd-muted">–</span>`}</td>
       <td>${rpeCell(c.rpe)}</td>
-      <td><span class="pd-chev" aria-hidden="true"></span></td></tr>`;
-  }).join("");
-  if (pdTab === "all" || pdTab === "invite") rows += invites.filter(i => match(i.name)).map(i => `<tr class="is-invite">
+      <td><span class="pd-chev" aria-hidden="true"></span></td></tr>` })()
+    : `<tr class="is-invite">
       <td><div class="pd-cl">${avatar({ name: i.name })}<div><b>${safe(i.name)}</b><span>Code ${i.code}</span></div></div></td>
       <td><span class="mk-tag">Invitation envoyée</span></td><td colspan="3"><span class="pd-muted">Expire dans ${inviteLeft(i)} jour${inviteLeft(i) > 1 ? "s" : ""} · rien n’est partagé avant son accord</span></td>
-      <td colspan="2"><button class="pv-act" data-toast="Lien renvoyé à ${safe(i.name)} (démo).">Renvoyer</button></td></tr>`).join("");
-  $("#pv-rows").innerHTML = rows || `<tr><td colspan="7" class="pd-empty">${pdTab === "invite" ? "Aucune invitation en attente. Invite un client avec le bouton en haut." : "Aucun client ne correspond."}</td></tr>`;
-  if (state.pros?.[ME_PRO]?.status !== "linked" && pdTab !== "invite") $("#pv-rows").insertAdjacentHTML("beforeend", `<tr><td colspan="7" class="pd-empty">${safe(state.profile.name)} a arrêté le partage : tu ne vois plus ses nouvelles séances.</td></tr>`);
+      <td colspan="2"><button class="pv-act" data-toast="Lien renvoyé à ${safe(i.name)} (démo).">Renvoyer</button></td></tr>`);
+  // Toujours 15 lignes : le tableau garde la même hauteur, quel que soit le filtre.
+  if (!items.length) rows.push(`<tr class="pd-blank"><td colspan="7" class="pd-empty">Aucun client ne correspond à ces filtres.</td></tr>`);
+  while (rows.length < PD_PAGE) rows.push(`<tr class="pd-blank" aria-hidden="true"><td colspan="7"></td></tr>`);
+  $("#pv-rows").innerHTML = rows.join("");
+  $("#pv-count").textContent = items.length;
+  const from = items.length ? pdPage * PD_PAGE + 1 : 0, to = pdPage * PD_PAGE + slice.length;
+  $("#pv-foot").innerHTML = `<span>${from}–${to} sur ${items.length}</span>
+    <div class="pd-pager"><button data-pd-page="${pdPage - 1}" ${pdPage ? "" : "disabled"} aria-label="Page précédente">‹</button>${Array.from({ length: pages }, (_, k) => `<button data-pd-page="${k}" class="${k === pdPage ? "is-on" : ""}" aria-label="Page ${k + 1}"${k === pdPage ? ' aria-current="page"' : ""}>${k + 1}</button>`).join("")}<button data-pd-page="${pdPage + 1}" ${pdPage < pages - 1 ? "" : "disabled"} aria-label="Page suivante">›</button></div>`;
+  if (state.pros?.[ME_PRO]?.status !== "linked") $("#pv-foot").insertAdjacentHTML("afterbegin", `<span class="pd-muted">${safe(state.profile.name)} a arrêté le partage.</span>`);
 
   const last = state.proInvites?.[0];
   $("#pv-invite").innerHTML = `<header class="dialog-head"><div><p class="label">Inviter un client</p><h2>Ajoute un client que tu suis déjà.</h2></div><button type="button" class="icon-btn" data-pv-invite-close aria-label="Fermer">×</button></header>
@@ -894,8 +907,8 @@ function openDrawer(key, clients = proClients()) {
 function closeDrawer() { pdOpen = null; $("#pd-drawer").hidden = true; $("#pd-scrim").hidden = true; $$("#pv-rows tr.is-sel").forEach(r => r.classList.remove("is-sel")) }
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-toast]"); if (t) { e.preventDefault(); notify(t.dataset.toast); return }
-  const tab = e.target.closest("[data-pd-tab]"); if (tab) { pdTab = tab.dataset.pdTab; renderProView(); return }
-  const nav = e.target.closest(".pd-nav [data-pd]"); if (nav) { pdTab = nav.dataset.pd; renderProView(); return }
+  const pg = e.target.closest("[data-pd-page]"); if (pg && !pg.disabled) { pdPage = Number(pg.dataset.pdPage); renderProView(); return }
+  if (e.target.closest("[data-pd-home]")) { pdStatus = "all"; pdSport = "all"; pdQuery = ""; pdPage = 0; $("#pv-search").value = ""; renderProView(); scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" }); return }
   const row = e.target.closest("tr[data-client]"); if (row) { openDrawer(row.dataset.client); return }
   if (e.target.closest("[data-pd-close],#pd-scrim")) { closeDrawer(); return }
   if (e.target.closest("[data-pv-invite]")) { $("#pv-invite-dlg").showModal(); $("#pv-client")?.focus(); return }
@@ -905,7 +918,9 @@ document.addEventListener("keydown", e => {
   if (e.key === "Enter" && e.target.matches?.("tr[data-client]")) openDrawer(e.target.dataset.client);
   if (e.key === "Escape" && !$("#pd-drawer").hidden) closeDrawer();
 });
-$("#pv-search").addEventListener("input", e => { pdQuery = e.target.value; renderProView() });
+$("#pv-search").addEventListener("input", e => { pdQuery = e.target.value; pdPage = 0; renderProView() });
+$("#pv-status").addEventListener("change", e => { pdStatus = e.target.value; pdPage = 0; renderProView() });
+$("#pv-sport").addEventListener("change", e => { pdSport = e.target.value; pdPage = 0; renderProView() });
 document.addEventListener("submit", e => {
   if (e.target.id !== "pv-form") return; e.preventDefault();
   const name = $("#pv-client").value.trim(); if (!name) return;

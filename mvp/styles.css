@@ -1278,3 +1278,22 @@ body.is-pro main{max-width:none;padding-top:0}
 @media (max-width:760px){.pd-head{flex-direction:column;align-items:start}.pd-search input{width:140px}.pd-tabs{overflow-x:auto;max-width:100%}.pd-dstats{grid-template-columns:1fr 1fr}}
 #pv-invite-dlg form{padding:0}
 .pd-tabs button{white-space:nowrap}
+
+/* Tableau : filtres, hauteur fixe, pagination */
+.pd-count{margin:0;font-size:.95rem}
+.pd-count span{margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--paper-2);font-size:.75rem}
+.pd-filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pd-select{display:flex;align-items:center;gap:8px;height:36px;padding:0 4px 0 12px;border-radius:8px;background:var(--paper);box-shadow:inset 0 0 0 1px rgba(23,23,23,.08);font-size:.8rem;color:var(--muted)}
+.pd-select select{height:100%;border:0;background:none;font:inherit;font-size:.86rem;color:var(--ink);cursor:pointer}
+.pd-select select:focus{outline:none}
+.pd-select:focus-within{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.pd-table tbody tr{height:62px}
+.pd-table tr.pd-blank td{border-top:1px solid var(--line,rgba(23,23,23,.04))}
+.pd-table tr.pd-blank .pd-empty{padding:0 14px!important}
+.pd-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line,rgba(23,23,23,.08));font-size:.82rem;color:var(--muted)}
+.pd-pager{display:flex;gap:4px;margin-left:auto}
+.pd-pager button{min-width:32px;height:32px;padding:0 8px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;font-size:.85rem;cursor:pointer}
+.pd-pager button:hover:not(:disabled){background:var(--paper-2)}
+.pd-pager button.is-on{background:var(--ink);color:var(--white)}
+.pd-pager button:disabled{color:var(--muted);opacity:.4;cursor:default}
+@media (max-width:760px){.pd-filters{width:100%}.pd-search{flex:1 1 100%}.pd-search input{width:100%}}
