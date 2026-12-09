@@ -210,10 +210,19 @@
       </section>
 
       <section class="view" id="pro">
-        <header class="hello"><div><p class="label">Espace pro · <span id="pv-role"></span></p><h1>Bonjour <span id="pv-name"></span>.</h1><p class="muted" id="pv-sum"></p></div></header>
+        <header class="pv-hero">
+          <div><p class="label">Espace pro · <span id="pv-role"></span></p><h1>Bonjour <span id="pv-name"></span>.</h1><p class="muted" id="pv-date"></p></div>
+        </header>
+        <dl class="pv-kpis" id="pv-kpis"></dl>
         <div class="pv-grid">
-          <section class="block pv-clients"><div class="block-head"><div><p class="label">Mes clients</p><h2>Ce qu’ils ont fait</h2></div></div><ul class="pv-list" id="pv-list"></ul></section>
-          <aside class="block pv-invite" id="pv-invite"></aside>
+          <div class="pv-col">
+            <section class="pv-todo" id="pv-todo"></section>
+            <section class="pv-clients">
+              <div class="pv-sec-head"><p class="label">Mes clients</p><h2>Leur semaine, en un coup d’œil.</h2></div>
+              <div class="pv-cards" id="pv-list"></div>
+            </section>
+          </div>
+          <aside class="pv-side"><section class="pv-invite" id="pv-invite"></section><section class="pv-shop" id="pv-shop"></section></aside>
         </div>
       </section>
     </main>

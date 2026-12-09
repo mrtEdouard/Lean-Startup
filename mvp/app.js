@@ -757,7 +757,8 @@ $("#mk-kinds").addEventListener("change", e => { mkKind = e.target.value; render
 $("#mk-sport").addEventListener("change", e => { mkSport = e.target.value; renderMarket() });
 function openProDialog(k) {
   const x = PROS[k], r = state.pros?.[k];
-  const cta = r?.status === "linked" ? `<button class="btn btn--ghost-ink" data-manage="${k}">${x.first} te suit déjà · Partage</button>`
+  const cta = state.mode === "pro" && k === ME_PRO ? `<p class="pd-wait">C’est ta fiche publique, telle que les sportifs la voient.</p>`
+    : r?.status === "linked" ? `<button class="btn btn--ghost-ink" data-manage="${k}">${x.first} te suit déjà · Partage</button>`
     : r?.status === "pending" ? `<p class="pd-wait">Demande envoyée. ${x.first} doit l’accepter.</p>`
     : r?.status === "invited" ? `<button class="btn btn--ink" data-invite="${k}">Voir l’invitation de ${x.first}</button>`
     : `<button class="btn btn--green" data-ask="${k}">Demander un suivi</button>`;
@@ -785,36 +786,100 @@ $("#pro-dialog").addEventListener("click", e => { if (e.target === $("#pro-dialo
 
 /* ---------- Espace pro (démo : Jean Dupont) ---------- */
 const ME_PRO = "jean";
+// Clients fictifs : événements datés par rapport à aujourd'hui (d = décalage en jours).
 const FAKE_CLIENTS = [
-  { name: "Hugo Lefèvre", goal: "Reprise après entorse", done: 4, total: 8, last: "il y a 2 jours", rpe: 6, note: "Plus aucune douleur en descente.", flag: "" },
-  { name: "Sarah Benoît", goal: "Préparation trail", done: 9, total: 12, last: "il y a 6 jours", rpe: null, note: "", flag: "Séance manquée" },
+  { key: "hugo", name: "Hugo Lefèvre", face: "assets/img/hugo.png", goal: "Reprise après entorse de cheville", done: 4, total: 8,
+    ev: [{ d: -5, s: "done" }, { d: -3, s: "free" }, { d: -2, s: "done" }, { d: 1, s: "plan" }],
+    hist: [{ d: -2, title: "Proprioception et sauts", min: 28, rpe: 6, note: "Plus aucune douleur en descente." }, { d: -5, title: "Renforcement cheville", min: 24, rpe: 5, note: "" }],
+    share: { feel: true, free: true } },
+  { key: "sarah", name: "Sarah Benoît", face: "assets/img/sarah.png", goal: "Préparation trail 30 km", done: 9, total: 12,
+    ev: [{ d: -6, s: "done" }, { d: -4, s: "done" }, { d: -1, s: "missed" }, { d: 2, s: "plan" }],
+    hist: [{ d: -4, title: "Sortie longue en côte", min: 95, rpe: 8, note: "Grosse fatigue sur la fin, mollets durs." }, { d: -6, title: "Fractionné court", min: 45, rpe: 7, note: "" }],
+    share: { feel: true, free: false } },
 ];
-function renderProView() {
-  const x = PROS[ME_PRO], link = state.pros?.[ME_PRO], me = state.profile, sh = link?.share || {};
-  $("#pv-role").textContent = x.role.toLowerCase(); $("#pv-name").textContent = x.first;
-  const lastDone = PLAN.filter(p => state.plan[p.id]?.done).sort((a, b) => state.plan[b.id].date.localeCompare(state.plan[a.id].date))[0], r = lastDone && state.plan[lastDone.id];
-  const done = PLAN.filter(p => state.plan[p.id]?.done).length, mon = weekKey(iso());
-  const free = state.activities.filter(a => a.date >= mon).length;
-  const fresh = r && r.date === iso();
-  const camille = link?.status === "linked" ? `<li class="pv-c${fresh ? " is-new" : ""}">
-      <span class="pro-pic">${me.avatar ? `<img class="face" src="${me.avatar}" alt="">` : initials()}</span>
-      <div class="pv-main"><p class="pv-name"><b>${safe([me.name, me.lastName].filter(Boolean).join(" "))}</b>${fresh ? `<span class="mk-tag is-on">Nouveau bilan</span>` : ""}</p><p class="pv-goal">${safe(me.goal)} · programme ${done}/${PLAN.length}</p>
-        ${r ? `<p class="pv-rep">Dernière séance : <b>${lastDone.title}</b>, ${dateLabel(r.date)} · ${r.minutes} min${sh.feel ? ` · ressenti <b>${r.rpe}/10</b>` : ""}</p>${sh.feel && r.note ? `<p class="pv-note">« ${safe(r.note)} »</p>` : ""}` : ""}
-        <p class="pv-share">${sh.feel ? "" : "Ressenti non partagé · "}${sh.free ? `${free} activité${free > 1 ? "s" : ""} libre${free > 1 ? "s" : ""} cette semaine` : "Activités libres non partagées"}</p></div></li>`
-    : `<li class="pv-c is-off"><span class="pro-pic">${initials()}</span><div class="pv-main"><p class="pv-name"><b>${safe(me.name)}</b></p><p class="pv-goal">${link ? "Invitation en attente" : "A arrêté le partage. Tu ne vois plus ses nouvelles séances."}</p></div></li>`;
-  const fakes = FAKE_CLIENTS.map(c => `<li class="pv-c"><span class="pro-pic">${c.name.split(" ").map(w => w[0]).join("")}</span><div class="pv-main"><p class="pv-name"><b>${c.name}</b>${c.flag ? `<span class="mk-tag is-warn">${c.flag}</span>` : ""}</p><p class="pv-goal">${c.goal} · programme ${c.done}/${c.total}</p><p class="pv-rep">Dernière séance ${c.last}${c.rpe ? ` · ressenti <b>${c.rpe}/10</b>` : ""}</p>${c.note ? `<p class="pv-note">« ${c.note} »</p>` : ""}</div></li>`).join("");
-  const inv = (state.proInvites || []).map(i => `<li class="pv-c is-off"><span class="pro-pic">${safe(i.name.slice(0, 2).toUpperCase())}</span><div class="pv-main"><p class="pv-name"><b>${safe(i.name)}</b><span class="mk-tag">Invitation envoyée</span></p><p class="pv-goal">Code ${i.code} · valable encore ${inviteLeft(i)} jours</p></div></li>`).join("");
-  $("#pv-list").innerHTML = camille + fakes + inv;
-  const n = (link?.status === "linked" ? 1 : 0) + FAKE_CLIENTS.length;
-  $("#pv-sum").textContent = `${n} clients suivis · ${fresh ? 1 : 0} nouveau bilan aujourd’hui`;
-  const last = (state.proInvites || [])[0];
-  $("#pv-invite").innerHTML = `<p class="label">Inviter un client</p><h2>Ajoute un client que tu suis déjà.</h2>
-    <form id="pv-form" class="pro-code"><input id="pv-client" placeholder="Prénom du client" required maxlength="40" autocomplete="off"><button class="btn btn--ink btn--sm">Créer le lien</button></form>
-    ${last ? `<div class="pv-link"><p>Lien pour <b>${safe(last.name)}</b></p><code id="pv-url">${location.origin}${location.pathname}?invite=${last.code}</code>
-      <div class="pro-actions"><button class="btn btn--green btn--sm" id="pv-copy">Copier le lien</button>${navigator.share ? `<button class="btn btn--ghost-ink btn--sm" id="pv-share">Envoyer…</button>` : ""}</div>
-      <p class="pro-meta">Ou donne-lui le code <b>${last.code}</b>. Valable ${INVITE_DAYS} jours, une seule fois.</p></div>` : ""}
-    <p class="pro-meta">Ton client crée son compte, puis choisit ce que tu verras : séances, ressenti, activités libres. Tu ne vois rien avant son accord.</p>`;
+const DAYS1 = ["L", "M", "M", "J", "V", "S", "D"];
+function proClients() {
+  const today = iso(), mon = weekKey(today), wk = Array.from({ length: 7 }, (_, k) => addDays(mon, k));
+  const list = [], link = state.pros?.[ME_PRO], me = state.profile;
+  if (link?.status === "linked") {
+    const sh = link.share || {}, week = wk.map(d => {
+      const p = PLAN.find(x => planDate(x) === d), r = p && state.plan[p.id];
+      if (p) return r?.done ? "done" : d < today ? "missed" : "plan";
+      return sh.free && state.activities.some(a => a.date === d) ? "free" : "";
+    });
+    const done = PLAN.filter(p => state.plan[p.id]?.done).sort((a, b) => state.plan[b.id].date.localeCompare(state.plan[a.id].date));
+    const hist = done.slice(0, 3).map(p => { const r = state.plan[p.id]; return { date: r.date, title: p.title, min: r.minutes, rpe: sh.feel ? r.rpe : null, note: sh.feel ? r.note : "" } });
+    list.push({ key: "camille", name: [me.name, me.lastName].filter(Boolean).join(" "), first: me.name, face: me.avatar, goal: me.goal, done: done.length, total: PLAN.length, week, hist, share: sh, fresh: hist[0]?.date === today });
+  }
+  FAKE_CLIENTS.forEach(c => list.push({ ...c, first: c.name.split(" ")[0], week: wk.map(d => c.ev.find(e => addDays(today, e.d) === d)?.s || ""), hist: c.hist.map(h => ({ ...h, date: addDays(today, h.d) })), fresh: false }));
+  list.forEach(c => { c.missed = c.week.includes("missed"); c.rpe = c.hist[0]?.rpe ?? null; c.wDone = c.week.filter(x => x === "done").length; c.wDue = c.week.filter(x => x === "done" || x === "missed").length });
+  return list;
 }
+function gauge(rpe) {
+  if (rpe == null) return `<div class="pv-gauge is-off"><span>Ressenti</span><b>non partagé</b></div>`;
+  const tone = rpe >= 8 ? "hot" : rpe >= 7 ? "warm" : "ok";
+  return `<div class="pv-gauge is-${tone}" aria-label="Ressenti ${rpe} sur 10"><span>Ressenti</span><b>${rpe}<small>/10</small></b><i>${Array.from({ length: 10 }, (_, k) => `<u${k < rpe ? ' class="on"' : ""}></u>`).join("")}</i></div>`;
+}
+function renderProView() {
+  const x = PROS[ME_PRO], clients = proClients(), invites = state.proInvites || [];
+  $("#pv-role").textContent = x.role.toLowerCase(); $("#pv-name").textContent = x.first;
+  const today = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
+  $("#pv-date").textContent = today.charAt(0).toUpperCase() + today.slice(1);
+  const due = clients.reduce((n, c) => n + c.wDue, 0), dn = clients.reduce((n, c) => n + c.wDone, 0), rp = clients.filter(c => c.rpe != null);
+  const fresh = clients.filter(c => c.fresh).length;
+  $("#pv-kpis").innerHTML = [
+    [clients.length, "clients suivis"],
+    [due ? Math.round(dn / due * 100) + "<small>%</small>" : "–", "des séances prévues faites cette semaine"],
+    [fresh, `bilan${fresh > 1 ? "s" : ""} à lire aujourd’hui`],
+    [rp.length ? (rp.reduce((n, c) => n + c.rpe, 0) / rp.length).toFixed(1).replace(".", ",") + "<small>/10</small>" : "–", "ressenti moyen"],
+  ].map(([v, l]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join("");
+
+  // À traiter : ce qui demande une action du pro aujourd'hui.
+  const todo = [];
+  clients.filter(c => c.fresh).forEach(c => todo.push(`<li><span class="pv-dot is-new"></span><p><b>${safe(c.first)}</b> a terminé « ${c.hist[0].title} »${c.rpe != null ? `, ressenti ${c.rpe}/10` : ""}.</p><button class="btn btn--green btn--sm" data-open-client="${c.key}">Lire le bilan</button></li>`));
+  clients.filter(c => c.missed).forEach(c => todo.push(`<li><span class="pv-dot is-miss"></span><p><b>${safe(c.first)}</b> n’a pas fait sa dernière séance prévue.</p><button class="btn btn--ghost-light btn--sm" data-toast="Relance envoyée à ${safe(c.first)} (démo).">Relancer</button></li>`));
+  clients.filter(c => c.rpe >= 8).forEach(c => todo.push(`<li><span class="pv-dot is-hot"></span><p><b>${safe(c.first)}</b> a trouvé sa séance très dure (${c.rpe}/10). Pense à alléger la suivante.</p><button class="btn btn--ghost-light btn--sm" data-toast="L’éditeur de programme arrive dans une prochaine version.">Ajuster</button></li>`));
+  invites.filter(i => inviteLeft(i) > 0).forEach(i => todo.push(`<li><span class="pv-dot"></span><p>Invitation pour <b>${safe(i.name)}</b> en attente · expire dans ${inviteLeft(i)} j.</p><button class="btn btn--ghost-light btn--sm" data-toast="Lien renvoyé à ${safe(i.name)} (démo).">Renvoyer</button></li>`));
+  $("#pv-todo").innerHTML = `<svg class="pv-sq" aria-hidden="true"><use href="#squiggle-static"/></svg>
+    <div class="pv-todo-head"><p class="label">À traiter aujourd’hui</p><p class="pv-todo-n">${todo.length}</p></div>
+    ${todo.length ? `<ul>${todo.join("")}</ul>` : `<p class="pv-calm">Rien d’urgent. Tes clients sont à jour.</p>`}`;
+
+  const dayLbl = d => dateLabel(d);
+  const todayIdx = (new Date().getDay() + 6) % 7;
+  $("#pv-list").innerHTML = clients.map(c => {
+    const st = c.fresh ? "new" : c.missed ? "miss" : "ok";
+    const chip = c.fresh ? `<span class="mk-tag is-on">Nouveau bilan</span>` : c.missed ? `<span class="mk-tag is-warn">Séance manquée</span>` : `<span class="mk-tag">À jour</span>`;
+    const pic = c.face ? `<img class="face" src="${c.face}" alt="">` : safe(c.name.split(" ").map(w => w[0]).join(""));
+    return `<details class="pv-card is-${st}" id="client-${c.key}"><summary>
+      <div class="pv-who"><span class="pv-pic">${pic}</span><div><p class="pv-name"><b>${safe(c.name)}</b>${chip}</p><p class="pv-goal">${safe(c.goal)}</p></div></div>
+      ${gauge(c.rpe)}
+      <div class="pv-week">${c.week.map((w, k) => `<span class="pv-d${w ? " is-" + w : ""}${k === todayIdx ? " is-today" : ""}"><i></i>${DAYS1[k]}</span>`).join("")}</div>
+      <div class="pv-prog"><div class="pro-bar"><i style="--w:${Math.round(c.done / c.total * 100)}%"></i></div><span>Programme <b>${c.done}/${c.total}</b></span></div>
+      <span class="pv-more" aria-hidden="true"></span></summary>
+      <div class="pv-detail">
+        <p class="label">Dernières séances</p>
+        <ul class="pv-hist">${c.hist.map(h => `<li><time>${dayLbl(h.date)}</time><div><b>${h.title}</b><span>${h.min} min${h.rpe != null ? ` · ressenti ${h.rpe}/10` : ""}</span>${h.note ? `<q>${safe(h.note)}</q>` : ""}</div></li>`).join("") || `<li class="pv-empty">Pas encore de séance.</li>`}</ul>
+        <p class="pv-share">Partagé avec toi : séances${c.share.feel ? " · ressenti et notes" : ""}${c.share.free ? " · activités libres" : ""}${!c.share.feel ? ". Ressenti non partagé par " + safe(c.first) + "." : ""}</p>
+        <div class="pro-actions"><button class="btn btn--ink btn--sm" data-toast="L’éditeur de programme arrive dans une prochaine version.">Ajuster le programme</button><button class="btn btn--ghost-ink btn--sm" data-toast="La messagerie arrive dans une prochaine version.">Écrire à ${safe(c.first)}</button></div>
+      </div></details>`;
+  }).join("") + (state.pros?.[ME_PRO]?.status !== "linked" ? `<p class="pv-left">${safe(state.profile.name)} a arrêté le partage : tu ne vois plus ses nouvelles séances.</p>` : "");
+
+  const last = invites[0];
+  $("#pv-invite").innerHTML = `<svg class="pv-sq" aria-hidden="true"><use href="#squiggle-static"/></svg>
+    <p class="label">Inviter un client</p><h2>Ajoute un client que tu suis déjà.</h2>
+    <form id="pv-form" class="pv-form"><input id="pv-client" placeholder="Prénom du client" required maxlength="40" autocomplete="off"><button class="btn btn--green btn--sm">Créer le lien</button></form>
+    ${last ? `<div class="pv-link"><p>Lien pour <b>${safe(last.name)}</b> · code <b>${last.code}</b></p><code id="pv-url">${location.origin}${location.pathname}?invite=${last.code}</code>
+      <div class="pro-actions"><button class="btn btn--green btn--sm" id="pv-copy">Copier le lien</button>${navigator.share ? `<button class="btn btn--ghost-light btn--sm" id="pv-share">Envoyer…</button>` : ""}</div></div>` : ""}
+    <p class="pv-fine">Valable ${INVITE_DAYS} jours, une seule fois. Ton client choisit ce que tu verras : tu ne vois rien avant son accord.</p>`;
+  $("#pv-shop").innerHTML = `<p class="label">Ma fiche marketplace</p>
+    <div class="pv-shop-id"><img src="assets/img/${x.img}" alt=""><div><b>${x.spec}</b><span>${x.city} · ${x.where}</span></div></div>
+    <div class="pv-shop-num"><div><b>${x.price} €</b><span>par mois</span></div><div><b>${x.spots}</b><span>places libres</span></div></div>
+    <button class="btn btn--ghost-ink btn--sm" data-pro-open="${ME_PRO}">Voir ma fiche publique</button>`;
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-toast]"); if (t) { e.preventDefault(); notify(t.dataset.toast); return }
+  const o = e.target.closest("[data-open-client]"); if (o) { const d = $("#client-" + o.dataset.openClient); d.open = true; d.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" }) }
+});
 document.addEventListener("submit", e => {
   if (e.target.id !== "pv-form") return; e.preventDefault();
   const name = $("#pv-client").value.trim(); if (!name) return;
