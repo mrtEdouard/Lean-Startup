@@ -1,339 +1,888 @@
 <!doctype html>
-<html lang="fr" data-theme="blue">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lyftu — Le sport, après la pause.</title>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lyftu — Le sport, après la pause.</title>
+<meta name="description" content="Lyftu relie les séances prescrites par votre coach ou votre kiné à ce que vous faites vraiment chez vous.">
+<meta name="theme-color" content="#0b0c0b">
+<script>try{const s=localStorage.getItem('lyftu-theme');document.documentElement.dataset.theme=s||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='40 374 245 222'%3E%3Cg fill='%231cec84'%3E%3Cg%3E%3Ccircle%20cx=%2273.08%22%20cy=%22543.89%22%20r=%2225.89%22/%3E%3Cpath%20d=%22M116.86,527.69c-8.61,10.09-16.71,22.59-11.91,36.69,3.14,9.66,11.62,15.69,21.02,17.98,7.36,1.85,14.47,2.36,21.73,2.94,10.25.77,34.47,1.92,45.02,2.5,15.23.73,30.15,1.76,45.65,1.87,7.81-.16,15.16-.06,23.09-3.96,8.28-4.19,13.88-12.58,15.79-21.51,1.45-6.36.51-14.58-1.01-20.1-2.1-8.28-5.45-15.77-8.49-23.48-5.4-13.15-10.4-26.36-13.97-39.89-7.12-26.67-9.47-54.42-7.29-81.99,0,0,1.03-13.22,1.42-18.16h-40.42c-.35,5.49-.99,15.32-.99,15.32-3.42,47.92,6.28,95.72,25.92,139.37,2.02,5.09,4.98,11.25,6.65,16.86-14.68.41-29.88-.75-44.69-1.13-10.15-.46-34.52-1.21-44.28-1.84-1.52-.1-3.12-.2-4.73-.32,1.16-1.39,2.34-2.78,3.47-4.17,3.22-3.86,6.62-7.97,9.91-12.39,13.52-17.82,22.5-39.46,26.65-61.25,5.14-25.05,3.9-50.79,1.6-75.99h-33.49s1.01,14.64,1.01,14.64c2.25,31.02-.43,63.74-16.6,90.77-5.85,9.97-13.51,18.22-21.09,27.23ZM245.42,551.75c.17-.05.21-.04.12-.02-.03,0-.08.02-.12.02ZM240.17,556.87s0,0,0,0c0,0,0,.01,0,.02-.01,0-.01-.01,0-.02ZM138.97,557.77s.02-.04.03-.06c0,.01,0,.03-.01.04,0,0,0,.01-.02.01Z%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" href="fonts/outfit-regular.woff" as="font" type="font/woff" crossorigin>
 <style>
-:root{--accent:#327cfb;--mid:#507bc7;--muted:#596e94;--dark:#292d33;--paper:#f7f7f4;--on:#101114}
-[data-theme=amber]{--accent:#f3aa34;--mid:#bf924e;--muted:#8c7656;--dark:#332f28}
-[data-theme=coral]{--accent:#fe4e4b;--mid:#cc6866;--muted:#996c6b;--dark:#332424}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--paper);color:#171717}a{color:inherit;text-decoration:none}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}button{color:inherit}.wrap{max-width:1450px;margin:auto;padding-inline:5vw}.nav{height:76px;display:flex;justify-content:space-between;align-items:center;gap:25px}.logo{font-size:38px;font-weight:900;letter-spacing:-4px;line-height:1;font-style:italic}.logo i{font-size:22px;color:var(--accent);font-style:normal;margin-left:3px}.links{display:flex;gap:35px;font-size:14px;font-weight:600}.links a:hover{text-decoration:underline;text-underline-offset:5px}.nav-cta{font-size:14px;font-weight:700;border-bottom:1px solid;padding:7px 0}.hero{min-height:690px;height:calc(100svh - 76px);position:relative;overflow:hidden;background:#171717;color:white;display:flex;align-items:end}.hero img{position:absolute;width:100%;height:100%;object-fit:cover;object-position:center 56%;inset:0}.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0009 0%,#0003 48%,transparent 75%),linear-gradient(0deg,#0008,transparent 52%)}.hero-copy{position:relative;z-index:1;padding-bottom:7vh;width:100%}.hero h1{font-size:clamp(52px,7.4vw,112px);letter-spacing:-.065em;line-height:.88;margin:0 0 22px;font-weight:900;max-width:720px}.hero p{max-width:360px;font-size:16px;line-height:1.5;margin:0 0 23px}.action{display:inline-flex;align-items:center;gap:28px;background:var(--accent);color:#101010;padding:17px 24px;font-weight:700;border:0;transition:transform .2s,background .25s}.action:hover{transform:translateY(-3px)}.hero-index{position:absolute;z-index:2;right:5vw;bottom:35px;font-size:11px;color:#fff;letter-spacing:.07em}.intro{padding-block:110px;display:grid;grid-template-columns:1.1fr 1fr;gap:10vw;align-items:start}.intro h2,.demo h2,.pro h2,.end h2{font-size:clamp(44px,6vw,88px);letter-spacing:-.065em;line-height:.98;margin:0;font-weight:800}.intro p{font-size:21px;line-height:1.5;margin:0 0 16px;max-width:600px}.intro p+p{font-size:16px;color:#555}.demo{background:#eaeae5;padding-block:80px}.demo-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,1fr);gap:8vw;align-items:center}.demo h2{max-width:560px}.demo-copy>p{font-size:18px;line-height:1.5;max-width:480px;color:#4c4c4c}.steps{margin-top:36px;border-top:1px solid #b9b9b4}.step{width:100%;text-align:left;border:0;background:none;border-bottom:1px solid #b9b9b4;display:grid;grid-template-columns:32px 1fr 20px;gap:12px;padding:20px 0;align-items:center}.step span:first-child{font-size:12px;color:#555}.step span:nth-child(2){font-weight:700;font-size:19px}.step.active span:nth-child(2){color:#161616}.step.active{border-bottom:2px solid var(--accent)}.step.active span:first-child{color:#161616;font-weight:bold}.step:hover span:nth-child(2){text-decoration:underline}.step-help{font-size:13px!important;color:#666!important}.device-stage{min-height:680px;display:flex;justify-content:center;align-items:center;position:relative;background:radial-gradient(ellipse,#d1d1c9,transparent 65%)}.device{width:310px;height:640px;padding:7px;background:#1a1a1a;border:2px solid #737373;border-radius:48px;position:relative;box-shadow:0 35px 50px #0003,0 10px 12px #0002,inset 0 0 0 2px #444;flex-shrink:0}.device:before{content:"";position:absolute;left:-5px;top:127px;height:55px;width:3px;background:#555;border-radius:3px}.device:after{content:"";position:absolute;right:-5px;top:147px;height:72px;width:3px;background:#555;border-radius:3px}.screen{height:100%;background:#f6f6f2;border-radius:39px;overflow:hidden;position:relative;color:#151515;display:flex;flex-direction:column}.statusbar{height:43px;padding:15px 22px 0;display:flex;justify-content:space-between;font-size:11px;font-weight:700;flex:none}.island{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:92px;height:25px;background:#101010;border-radius:25px}.apphead{display:flex;justify-content:space-between;align-items:center;padding:10px 18px;border-bottom:1px solid #e1e1dc;flex:none}.apphead .logo{font-size:25px;letter-spacing:-2.5px}.avatar{height:28px;width:28px;border-radius:50%;background:var(--dark);color:white;display:grid;place-items:center;font-size:10px;font-weight:bold}.appbody{padding:17px 16px;flex:1;overflow-y:auto;scrollbar-width:none}.appbody h3{margin:4px 0;font-size:24px;letter-spacing:-1px}.appbody .sub{font-size:11px;color:#666;line-height:1.45;margin:3px 0 14px}.appbody button{border:0}.appbutton{width:100%;background:var(--accent);color:#101010;padding:13px 10px;font-size:12px;font-weight:800;border-radius:7px;margin-top:10px}.appbutton.secondary{background:#e6e6e0}.coach{display:flex;gap:10px;align-items:center;background:white;border:1px solid #e3e3dd;padding:10px;border-radius:9px;margin:12px 0}.coach .avatar{width:39px;height:39px;background:#d4d4cb;color:#222}.coach b{font-size:12px;display:block}.coach small{font-size:10px;color:#666}.session{background:#1d1d1d;color:white;border-radius:11px;padding:14px;margin-top:12px}.session small{font-size:10px;color:#ccc}.session h4{font-size:17px;margin:7px 0}.session .meta{display:flex;justify-content:space-between;font-size:11px;color:#ddd}.exercise-art{height:140px;background:#e6e6df;border-radius:10px;display:grid;place-items:center;margin:12px 0;overflow:hidden;position:relative}.exercise-art svg{width:100%;height:100%}.exercise-art .motion{transform-origin:100px 63px;animation:extension 2.4s ease-in-out infinite alternate}@keyframes extension{from{transform:rotate(0deg)}to{transform:rotate(-45deg)}}.exercise-art.paused .motion{animation-play-state:paused}.timer{font-size:37px;font-weight:800;text-align:center;letter-spacing:-2px;font-variant-numeric:tabular-nums;margin:6px 0}.rep-row{display:flex;justify-content:space-between;align-items:center;font-size:12px}.rep-row b{font-size:20px}.rep-row button{background:#e1e1db;border-radius:6px;width:34px;height:32px;font-size:19px}.bar{height:5px;background:#d6d6d0;border-radius:9px;margin:10px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}.appnav{border-top:1px solid #ddd;display:flex;justify-content:space-around;padding:12px 0 19px;flex:none;background:#f6f6f2}.appnav button{font-size:10px;border:0;background:transparent;color:#666;display:grid;gap:4px;justify-items:center}.appnav button b{font-size:16px;color:#222}.appnav .current{font-weight:bold;color:#111}.homebar{height:4px;width:92px;border-radius:4px;background:#111;position:absolute;bottom:7px;left:50%;transform:translateX(-50%)}.tag{font-size:10px;font-weight:bold;letter-spacing:.03em}.done{width:66px;height:66px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font-size:35px;margin:19px auto}.chart{display:flex;gap:10px;height:85px;align-items:end;margin:18px 0 10px}.chart div{flex:1;background:var(--mid);border-radius:3px 3px 0 0}.chart div:last-child{background:var(--accent)}.pro{padding-block:105px;display:grid;grid-template-columns:1fr 1fr;gap:8vw;align-items:center}.pro p{font-size:19px;line-height:1.5;max-width:490px}.pro strong{display:block;font-size:19px;margin:15px 0;border-bottom:1px solid #c8c8c3;padding-bottom:15px}.end{background:#161616;color:white;padding-block:90px}.end-grid{display:grid;grid-template-columns:1fr 1fr;gap:8vw;align-items:end}.end p{font-size:17px;line-height:1.5}.end form{display:grid;gap:12px}.end input,.end select{font:inherit;background:#252525;color:white;border:1px solid #555;padding:14px;width:100%}.end small{font-size:11px;color:#bbb}.footer{display:flex;justify-content:space-between;align-items:center;padding-block:30px;font-size:12px}.palette{position:fixed;bottom:19px;right:19px;z-index:20;border:1px solid #ccc;background:#fff;box-shadow:0 3px 12px #0002;padding:10px 13px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600}.palette i{height:13px;width:13px;background:var(--accent);border-radius:50%}
-@media(max-width:800px){.links{display:none}.nav{height:64px}.hero{height:calc(90svh - 64px);min-height:500px}.hero img{object-position:62% center}.hero h1{font-size:clamp(59px,13vw,100px)}.hero-copy{padding-bottom:60px}.hero-index{display:none}.intro,.demo-grid,.pro,.end-grid{grid-template-columns:1fr;gap:35px}.intro,.pro{padding-block:65px}.demo{padding-block:65px}.device-stage{min-height:660px}.footer{padding-bottom:70px}.nav-cta{font-size:12px}.end{padding-block:65px}}@media(max-width:350px){.device{transform:scale(.92);transform-origin:center}.device-stage{min-height:610px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@font-face{font-family:Outfit;src:url(fonts/outfit-regular.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:Outfit;src:url(fonts/outfit-medium.woff) format("woff");font-weight:500;font-display:swap}
+@font-face{font-family:Outfit;src:url(fonts/outfit-semibold.woff) format("woff");font-weight:600;font-display:swap}
+@font-face{font-family:Outfit;src:url(fonts/outfit-bold.woff) format("woff");font-weight:700;font-display:swap}
 
-/* Dark editorial treatment */
-:root{--paper:#141414}
-body{background:var(--paper);color:#f5f5f2}
-.nav{position:absolute;z-index:10;top:0;left:0;right:0;max-width:none;color:white;background:transparent}
-.nav .links a:hover{color:var(--accent)}
-.hero{height:100svh;min-height:650px}
-.hero:after{background:linear-gradient(180deg,#0008,transparent 23%),linear-gradient(90deg,#0009 0%,#0003 48%,transparent 75%),linear-gradient(0deg,#0008,transparent 52%)}
-.intro p+p,.demo-copy>p,.step-help{color:#b6b6b6!important}
-.intro{padding-block:90px}
-.demo{background:var(--dark);padding-block:85px;transition:background .3s}
-.demo-grid{gap:6vw;grid-template-columns:minmax(0,1fr) minmax(330px,.85fr)}
-.demo h2{font-size:clamp(42px,5.5vw,79px)}
-.demo-start{margin-top:18px}
-.device-stage{background:radial-gradient(ellipse,#ffffff0b,transparent 65%)}
-.device{box-shadow:0 35px 50px #0008,0 10px 12px #0005,inset 0 0 0 2px #444}
-.screen,.appnav{background:#151515;color:#f5f5f2}
-.apphead,.appnav{border-color:#333}
-.appbody .sub,.coach small{color:#aaa}
-.coach{background:#242424;border-color:#383838}
-.coach .avatar{background:#393939;color:#eee}
-.session{background:#292929;border:1px solid #393939}
-.appnav button{color:#aaa}
-.appnav button b,.appnav .current{color:#f5f5f2}
-.homebar{background:#eee}
-.appbutton.secondary,.rep-row button{background:#333;color:#eee}
-.exercise-art{background:#deded7}
-.bar{background:#444}
-#feeling{background:#252525!important;color:#eee;border-color:#555!important}
-.film{padding-block:85px}
-.film-heading{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:24px}
-.film h2{font-size:clamp(32px,5vw,76px);line-height:.95;letter-spacing:-.06em;margin:0}
-.film-heading span,.film p{font-size:12px;color:#aaa}
-.film video,.film iframe{width:100%;display:block;aspect-ratio:16/9;background:#000;border:1px solid #393939;object-fit:contain}
-.pro{border-top:1px solid #343434}
-.pro strong{border-color:#383838}
-.end{background:var(--dark)}
-.palette{background:#202020;color:#eee;border-color:#555}
-@media(max-width:800px){.hero{height:100svh;min-height:500px}.demo-grid{grid-template-columns:1fr}.film{padding-block:60px}.film-heading{align-items:start;flex-direction:column}.intro{padding-block:65px}}
-
-/* Light, human editorial direction */
-:root{--paper:#faf9f6}
-body{background:var(--paper);color:#242522}
-.intro p+p,.demo-copy>p,.step-help{color:#646760!important}
-.demo{background:color-mix(in srgb,var(--accent) 7%,#f2f1ec)}
-.device-stage{background:radial-gradient(ellipse,color-mix(in srgb,var(--accent) 15%,#e3e1da),transparent 66%)}
-.device{box-shadow:0 30px 55px #25252527,0 8px 15px #0002,inset 0 0 0 2px #444}
-.screen,.appnav{background:#faf9f6;color:#252525}
-.apphead,.appnav{border-color:#dfdfd7}
-.appbody .sub,.coach small{color:#62645e}
-.coach{background:#fff;border-color:#dfdfd7}
-.coach .avatar{background:#e8e8df;color:#252525}
-.session{background:var(--dark);border:0;color:#fff}
-.appnav button{color:#64645f}
-.appnav button b,.appnav .current{color:#252525}
-.homebar{background:#252525}
-.appbutton.secondary,.rep-row button{background:#e7e7e1;color:#242522}
-.bar{background:#dadbd3}
-#feeling{background:#fff!important;color:#242522!important;border-color:#ccc!important}
-.film-heading span,.film p{color:#666}
-.film video,.film iframe{border-color:#d9d9d0}
-.pro{border-color:#dfdfd7}
-.pro strong{border-color:#dfdfd7}
-.end{background:color-mix(in srgb,var(--accent) 12%,#f6f5f0);color:#252525}
-.end input,.end select{background:#fff;color:#252525;border-color:#c9c9bf}
-.end small{color:#666}
-.palette{background:#fff;color:#242522;border-color:#ccc}
-
-/* Full-screen responsive chapters */
-html{scroll-snap-type:y mandatory;scroll-padding:0}
-body{overscroll-behavior-y:none}
-.hero,main>section{height:100svh;min-height:100svh;max-height:100svh;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden}
-.intro{place-content:center;padding-block:clamp(48px,10vh,110px)}
-.demo{padding-block:clamp(22px,5vh,58px)}
-.demo-grid{height:100%;min-height:0}
-.device-stage{height:100%;min-height:0}
-.film{display:flex;flex-direction:column;justify-content:center;padding-block:clamp(32px,6vh,72px)}
-.film video,.film iframe{width:min(100%,1100px);max-width:100%;height:auto;max-height:68svh;align-self:center}
-.pro{align-content:center;padding-block:clamp(48px,9vh,105px)}
-.end{display:grid;grid-template-rows:1fr auto;padding:0}
-.end-grid{width:100%;align-self:center}
-.end>.footer{width:100%;flex:none;padding-block:20px}
-
-@media(max-height:820px) and (min-width:801px){
-  .device{transform:scale(.84)}
-  .demo h2{font-size:clamp(38px,5vw,68px)}
+:root{
+  --ink:#0b0c0b;--paper:#f2f4f1;--green:#1cec84;--lime:#defe5a;
+  --bg:#0b0c0b;--ink-2:#121412;--line:#272b28;--line-2:#3a3f3b;
+  --text:#f2f4f1;--soft:#c3c9c4;--muted:#a3aaa5;--dim:#6f7671;
+  --logo:#ffffff;--veil:#0b0c0bcc;--green-text:#1cec84;--dot:#defe5a;
+  --review-bg:#f2f4f1;--review-text:#0b0c0b;--review-muted:#545b56;
+  --radius:22px;--pad:max(24px,5vw);
+  --title:Outfit,system-ui,sans-serif;
+  --body:Outfit,system-ui,-apple-system,"Segoe UI",sans-serif;
 }
-@media(max-height:690px) and (min-width:801px){
-  .device{transform:scale(.70)}
-  .demo{padding-block:18px}
-  .demo-copy>p{margin-block:12px}
-  .step-help{margin-block:8px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden;position:relative}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--lime);outline-offset:4px;border-radius:6px}
+img,svg{display:block}
+.wrap{width:100%;max-width:1320px;margin-inline:auto;padding-inline:var(--pad)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Trait animé (plan de travail 13) ---------- */
+#trail{position:absolute;inset:0 auto auto 0;z-index:0;pointer-events:none;overflow:visible}
+#trail path{fill:none;stroke:var(--green);stroke-linecap:round;stroke-linejoin:round}
+#trail circle{fill:var(--dot)}
+main,header,footer,nav{position:relative;z-index:1}
+
+/* ---------- Nav ---------- */
+.nav{position:absolute;inset:0 0 auto;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:24px;height:84px}
+.nav .brand svg{height:30px;width:auto;color:var(--logo)}
+.links{display:flex;gap:34px;font-size:15px;font-weight:500;color:var(--soft)}
+.links a{position:relative}
+.links a::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:2px;background:var(--green);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.links a:hover::after{transform:scaleX(1)}
+
+/* ---------- Boutons ---------- */
+.btn{display:inline-flex;align-items:center;gap:14px;border:0;border-radius:999px;background:var(--green);color:var(--ink);font-weight:600;font-size:16px;padding:15px 26px;transition:transform .25s cubic-bezier(.22,1,.36,1),background .25s}
+.btn:hover{transform:translateY(-2px);background:var(--lime)}
+.btn .arrow{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--green);font-size:14px}
+.btn.small{padding:10px 18px;font-size:14px}
+.btn.ghost{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1px var(--line-2)}
+.btn.ghost:hover{background:#ffffff10}
+
+/* ---------- Hero ---------- */
+.hero{height:100svh;min-height:600px;display:grid;place-items:center;text-align:center;overflow:hidden}
+.hero-inner{display:grid;justify-items:center;gap:clamp(22px,4vh,38px);padding-inline:var(--pad)}
+.hero h1{margin:0}
+.hero h1 svg{width:min(76vw,760px);height:auto;color:var(--logo)}
+.slogan{margin:0;font-size:clamp(18px,2vw,26px);font-weight:500;color:var(--text);letter-spacing:.01em;background:var(--veil);padding:6px 16px;border-radius:999px}
+.slogan b{color:var(--green-text);font-weight:600}
+.scroll-hint{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);display:grid;justify-items:center;gap:10px}
+.scroll-hint i{width:1px;height:38px;background:linear-gradient(var(--muted),transparent);animation:hint 2.2s cubic-bezier(.65,0,.35,1) infinite;transform-origin:top}
+@keyframes hint{0%{transform:scaleY(0)}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* ---------- Sections ---------- */
+section{padding-block:clamp(120px,18vh,190px)}
+.kicker{display:inline-flex;align-items:center;gap:12px;margin:0 0 26px;font-size:13px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--green-text)}
+.kicker::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--lime)}
+h2{margin:0;font-family:var(--title);font-weight:700;font-size:clamp(40px,5.2vw,80px);line-height:1.02;letter-spacing:-.035em}
+h2 em{font-style:normal;color:var(--green-text)}
+h3{font-family:var(--body);font-weight:600}
+.lead{font-size:clamp(17px,1.4vw,20px);color:var(--soft);max-width:560px;margin:28px 0 0}
+.source{display:block;font-size:12px;line-height:1.45;color:var(--dim);margin-top:12px}
+
+.split{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(40px,7vw,110px);align-items:center}
+
+/* Problème */
+.stat{border-bottom:1px solid var(--line);padding-bottom:28px;margin-bottom:10px}
+.stat span{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.stat strong{display:block;font-family:var(--title);font-weight:700;font-size:clamp(96px,11vw,176px);line-height:.9;letter-spacing:-.04em;color:var(--green-text);margin:8px 0 14px}
+.stat p{margin:0;font-size:19px;font-weight:500;max-width:420px}
+.pains{list-style:none;margin:0;padding:0}
+.pains li{display:grid;grid-template-columns:36px 1fr;padding:17px 0;border-bottom:1px solid var(--line);color:var(--muted);font-size:15px}
+.pains li::before{content:"×";color:var(--green-text);font-size:22px;line-height:1;font-weight:600}
+.pains b{display:block;color:var(--text);font-size:17px;font-weight:600;margin-bottom:2px}
+
+/* Promesse */
+.promise h2{max-width:1100px}
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,2vw,26px);margin-top:clamp(48px,9vh,96px)}
+.pillar{background:var(--ink-2);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(24px,2.4vw,34px)}
+.pillar span{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#1cec841f;color:var(--green-text);font-weight:600;font-size:14px}
+.pillar h3{font-size:clamp(20px,1.7vw,24px);margin:22px 0 8px;line-height:1.2}
+.pillar p{margin:0;color:var(--muted);font-size:15.5px}
+
+/* Solution */
+.steps{list-style:none;margin:34px 0 36px;padding:0;max-width:470px}
+.steps li{display:grid;grid-template-columns:48px 1fr;padding:15px 0;border-top:1px solid var(--line);color:var(--muted);font-size:15.5px}
+.steps li:last-child{border-bottom:1px solid var(--line)}
+.steps li span{font-family:var(--title);font-weight:700;color:var(--green-text);font-size:18px;line-height:1.3}
+.steps b{display:block;color:var(--text);font-size:18px;font-weight:600}
+.demo-note{display:block;margin-top:16px;font-size:12px;color:var(--dim)}
+.device-stage{display:grid;place-items:center;min-height:660px;position:relative}
+.device-stage::before{content:"";position:absolute;width:min(520px,90%);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#1cec8433,transparent 66%);filter:blur(10px)}
+
+/* Téléphone de démonstration */
+.device{width:310px;height:640px;padding:8px;background:#050605;border:1px solid #3a3f3b;border-radius:50px;position:relative;box-shadow:0 40px 80px #000a,inset 0 0 0 2px #1d201e}
+.screen{height:100%;background:#0f110f;border-radius:42px;overflow:hidden;position:relative;color:var(--text);display:flex;flex-direction:column}
+.statusbar{height:44px;padding:15px 24px 0;display:flex;justify-content:space-between;font-size:11px;font-weight:600;flex:none}
+.island{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:94px;height:26px;background:#000;border-radius:26px}
+.apphead{display:flex;justify-content:space-between;align-items:center;padding:8px 18px 12px;border-bottom:1px solid #232624;flex:none}
+.apphead svg{height:20px;width:auto;color:#fff}
+.avatar{height:30px;width:30px;border-radius:50%;background:var(--green);color:var(--ink);display:grid;place-items:center;font-size:10px;font-weight:700}
+.appbody{padding:16px;flex:1;overflow-y:auto;scrollbar-width:none}
+.appbody h3{margin:4px 0;font-size:24px;font-family:var(--title);font-weight:500}
+.appbody .sub{font-size:11.5px;color:#9aa19c;line-height:1.45;margin:3px 0 14px}
+.appbody button{border:0}
+.tag{font-size:10px;font-weight:600;letter-spacing:.1em;color:var(--green)}
+.appbutton{width:100%;background:var(--green);color:var(--ink);padding:13px 10px;font-size:12.5px;font-weight:700;border-radius:12px;margin-top:10px}
+.appbutton.secondary{background:#232624;color:var(--text)}
+.coach{display:flex;gap:10px;align-items:center;background:#171a18;border:1px solid #262a27;padding:10px;border-radius:14px;margin:12px 0}
+.coach .avatar{width:38px;height:38px;background:#2a2e2b;color:#e6ebe7}
+.coach b{font-size:12.5px;display:block}
+.coach small{font-size:10.5px;color:#9aa19c}
+.session{background:linear-gradient(150deg,#1cec84,#0fbf6a);color:var(--ink);border-radius:18px;padding:15px;margin-top:12px}
+.session small{font-size:10px;font-weight:600;letter-spacing:.08em;opacity:.75}
+.session h4{font-size:19px;margin:6px 0;font-family:var(--title);font-weight:500}
+.session .meta{display:flex;justify-content:space-between;font-size:11px;opacity:.8}
+.session .appbutton{background:var(--ink);color:var(--green)}
+.exercise-art{height:140px;background:var(--paper);border-radius:16px;display:grid;place-items:center;margin:12px 0;overflow:hidden}
+.exercise-art svg{width:100%;height:100%}
+.exercise-art .motion{transform-origin:100px 63px;animation:extension 2.4s ease-in-out infinite alternate}
+@keyframes extension{from{transform:rotate(0)}to{transform:rotate(-45deg)}}
+.exercise-art.paused .motion{animation-play-state:paused}
+.timer{font-family:var(--title);font-weight:700;font-size:40px;text-align:center;font-variant-numeric:tabular-nums;margin:6px 0}
+.rep-row{display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.rep-row b{font-size:20px}
+.rep-row button{background:#232624;border-radius:10px;width:34px;height:32px;font-size:19px}
+.bar{height:6px;background:#232624;border-radius:9px;margin:10px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);transition:width .3s}
+.appnav{border-top:1px solid #232624;display:flex;justify-content:space-around;padding:12px 0 20px;flex:none;background:#0f110f}
+.appnav button{font-size:10px;border:0;background:transparent;color:#8a918c;display:grid;gap:4px;justify-items:center}
+.appnav button b{font-size:16px;color:#c9cec9}
+.appnav .current,.appnav .current b{color:var(--green)}
+.homebar{height:4px;width:94px;border-radius:4px;background:#e6ebe7;position:absolute;bottom:7px;left:50%;transform:translateX(-50%)}
+.done{width:66px;height:66px;border-radius:50%;background:var(--green);color:var(--ink);display:grid;place-items:center;font-size:32px;font-weight:700;margin:18px auto}
+.chart{display:flex;gap:10px;height:85px;align-items:end;margin:18px 0 10px}
+.chart div{flex:1;background:#2a3a30;border-radius:6px 6px 2px 2px}
+.chart div:last-child{background:var(--green)}
+#feeling{background:#171a18!important;color:var(--text)!important;border:1px solid #2c302d!important;border-radius:10px}
+
+/* Marché */
+.head-row{display:flex;justify-content:space-between;align-items:end;gap:6vw;margin-bottom:clamp(40px,7vh,72px)}
+.head-row .lead{margin:0;max-width:430px}
+.figures{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,2vw,26px)}
+.figure{background:var(--ink-2);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(24px,2.6vw,38px)}
+.figure strong{display:block;font-family:var(--title);font-weight:700;font-size:clamp(56px,6vw,96px);line-height:.95;letter-spacing:-.04em}
+.figure:nth-child(2) strong{color:var(--green-text)}
+.figure:nth-child(3) strong{color:var(--lime)}
+[data-theme=light] .figure:nth-child(3) strong{color:var(--text)}
+.figure p{margin:18px 0 0;font-size:16px;color:var(--soft);max-width:300px}
+
+/* Concurrence */
+.compare-card{background:var(--ink-2);border:1px solid var(--line);border-radius:var(--radius);padding:8px;overflow-x:auto}
+.compare{width:100%;border-collapse:separate;border-spacing:0;font-size:15px;min-width:660px}
+.compare th,.compare td{padding:17px 16px;text-align:center;border-bottom:1px solid var(--line)}
+.compare tr:last-child td{border-bottom:0}
+.compare th{font-size:14px;font-weight:600;vertical-align:bottom}
+.compare th small{display:block;font-weight:400;color:var(--dim);font-size:12px;margin-top:3px}
+.compare th:first-child,.compare td:first-child{text-align:left;font-weight:500;color:var(--soft);width:30%}
+.compare .is-lyftu{background:#1cec8414}
+.compare th.is-lyftu{border-radius:16px 16px 0 0}
+.compare tr:last-child .is-lyftu{border-radius:0 0 16px 16px}
+.compare th.is-lyftu svg{height:22px;width:auto;margin:auto;color:var(--logo)}
+.compare .yes{color:var(--green-text);font-weight:700;font-size:18px}
+.compare .no{color:var(--dim)}
+.compare .txt{font-size:13px;color:var(--muted)}
+.compare-note{font-size:12px;color:var(--dim);margin:14px 4px 0}
+
+/* Avis */
+.reviews{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,2vw,26px)}
+.review{margin:0;background:var(--review-bg);color:var(--review-text);border-radius:var(--radius);padding:clamp(26px,2.6vw,36px);display:flex;flex-direction:column;justify-content:space-between;gap:34px;position:relative;min-height:300px}
+.review blockquote{margin:0;font-size:clamp(19px,1.6vw,23px);line-height:1.35;font-weight:500}
+.review blockquote::before{content:"“";display:block;font-family:var(--title);font-weight:700;font-size:72px;line-height:.55;color:#0fbf6a;margin-bottom:14px}
+.review figcaption{font-size:13.5px;color:var(--review-muted)}
+.review figcaption b{display:block;color:var(--review-text);font-size:15px}
+.sample{position:absolute;top:18px;right:18px;font-size:10px;font-weight:700;letter-spacing:.12em;border:1px dashed #8b928d;color:#6b726d;padding:3px 8px;border-radius:999px}
+.reviews-note{font-size:12px;color:var(--dim);margin:16px 4px 0}
+
+/* Vidéo */
+.film iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:var(--radius);background:#000;display:block}
+.film .head-row{margin-bottom:34px}
+
+/* Pros */
+.checks{list-style:none;margin:30px 0 0;padding:0}
+.checks li{display:flex;gap:16px;align-items:baseline;padding:16px 0;border-top:1px solid var(--line);font-size:18px;font-weight:500}
+.checks li::before{content:"✓";color:var(--green-text);font-weight:700}
+
+/* Bêta */
+.beta{padding-bottom:clamp(90px,12vh,140px)}
+.beta-card{position:relative;overflow:hidden;border-radius:32px;padding:clamp(32px,6vw,90px);background:radial-gradient(120% 140% at 0% 100%,#00f078 0%,#0c6e47 36%,#0b1a14 70%,#0b0c0b 100%);border:1px solid #1f3a2c}
+.beta-card .split{align-items:end}
+.beta-card h2{font-size:clamp(54px,8vw,128px);color:#fff}
+.beta-card p{color:#d9e5dd}
+.beta-card .kicker{color:var(--green)}
+.beta-card .form input,.beta-card .form select{color:#f2f4f1}
+.form{display:grid;gap:12px}
+.name-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form input,.form select{width:100%;background:#0b0c0bcc;border:1px solid #ffffff2a;border-radius:14px;padding:15px 16px;color:var(--text);outline:none;transition:border-color .2s}
+.form input::placeholder{color:#8f9792}
+.form input:focus,.form select:focus{border-color:var(--lime)}
+.form .btn{justify-content:center;margin-top:4px}
+.form small{font-size:12px;color:#b9c6bd}
+#feedback{min-height:1.5em;margin:4px 0 0;color:var(--lime);font-weight:500}
+
+/* Footer */
+.footer{display:flex;justify-content:space-between;align-items:center;gap:20px;padding-block:34px 44px;color:var(--dim);font-size:13px;border-top:1px solid var(--line)}
+.footer svg{height:26px;width:auto;color:var(--logo)}
+
+/* ---------- Apparition au scroll ---------- */
+.js .reveal{opacity:0;transform:translateY(34px);transition:opacity .9s cubic-bezier(.22,1,.36,1),transform 1s cubic-bezier(.22,1,.36,1);transition-delay:calc(var(--d,0)*90ms)}
+.js .reveal.in{opacity:1;transform:none}
+.js .hero .reveal{transition-duration:1.2s}
+
+/* ---------- Responsive ---------- */
+@media(max-width:980px){
+  .links{display:none}
+  .split{grid-template-columns:1fr}
+  .pillars,.figures,.reviews{grid-template-columns:1fr}
+  .head-row{flex-direction:column;align-items:start;gap:18px}
+  .device-stage{min-height:600px}
 }
-@media(max-width:800px){
-  .wrap{padding-inline:6vw}
-  .hero{height:100svh;min-height:100svh;max-height:100svh}
-  .hero-copy{padding-bottom:clamp(42px,9vh,76px)}
-  .hero h1{font-size:clamp(42px,12.5vw,64px);line-height:.9;max-width:92%}
-  .hero p{font-size:16px;max-width:82%}
-  .intro{grid-template-columns:1fr;gap:clamp(24px,6vh,48px);padding-block:10vh}
-  .intro h2,.pro h2,.end h2{font-size:clamp(40px,12vw,64px)}
-  .intro p{font-size:clamp(17px,4.7vw,21px)}
-  .demo{padding-block:18px}
-  .demo-grid{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:8px}
-  .demo-copy{text-align:center}
-  .demo h2{font-size:clamp(34px,10vw,50px)}
-  .demo-copy>p{font-size:15px;line-height:1.35;margin:8px auto;max-width:440px}
-  .demo-start{margin-top:4px;padding:12px 17px}
-  .step-help{font-size:11px!important;margin:6px 0 0}
-  .device-stage{min-height:0;height:100%}
-  .device{transform:scale(.64);transform-origin:center}
-  .film{padding-block:8vh}
-  .film-heading{margin-bottom:20px}
-  .film h2{font-size:clamp(38px,12vw,62px)}
-  .film video,.film iframe{width:100%;max-height:58svh}
-  .film>p{margin-bottom:0}
-  .pro{grid-template-columns:1fr;gap:clamp(24px,5vh,42px);padding-block:10vh}
-  .pro p,.pro strong{font-size:clamp(16px,4.5vw,19px)}
-  .pro strong{margin:10px 0;padding-bottom:10px}
-  .end-grid{grid-template-columns:1fr;gap:clamp(24px,6vh,44px)}
-  .end{padding:0}
-  .end>.footer{padding-block:14px 74px}
-}
-@media(max-width:800px) and (max-height:700px){
-  .demo-copy>p{display:none}
-  .step-help{display:none}
-  .device{transform:scale(.58)}
-  .intro{padding-block:7vh;gap:18px}
-  .intro h2,.pro h2,.end h2{font-size:clamp(34px,10vw,52px)}
-  .intro p{font-size:16px;line-height:1.35;margin-bottom:10px}
-  .pro{padding-block:7vh;gap:18px}
-  .pro p,.pro strong{font-size:15px;line-height:1.35}
-  .end-grid{gap:18px}
-  .end input,.end select{padding:11px}
-  .end form{gap:8px}
-}
-@media(max-width:800px) and (max-height:580px){
-  .device{transform:scale(.47)}
-  .demo h2{font-size:30px}
-  .demo-start{padding:9px 14px}
-  .film-heading span,.film>p{display:none}
-}
-
-/* Editorial chapter transitions */
-.hero,main>section{position:relative;isolation:isolate}
-.motion-ready .motion-item{opacity:0;translate:0 44px;filter:blur(8px);transition:opacity .85s cubic-bezier(.22,1,.36,1),translate 1s cubic-bezier(.22,1,.36,1),filter .8s ease,clip-path 1.15s cubic-bezier(.77,0,.18,1);transition-delay:calc(.06s + var(--motion-order,0)*80ms);will-change:opacity,translate,filter,clip-path}
-.motion-ready .chapter.is-active .motion-item{opacity:1;translate:0 0;filter:blur(0)}
-.motion-ready .chapter h1.motion-item,.motion-ready .chapter h2.motion-item{clip-path:inset(0 0 100% 0);translate:0 62px}
-.motion-ready .chapter.is-active h1.motion-item,.motion-ready .chapter.is-active h2.motion-item{clip-path:inset(0 0 0 0);translate:0 0}
-.motion-ready .film iframe.motion-item{clip-path:inset(0 100% 0 0);translate:0 0;filter:none}
-.motion-ready .film.is-active iframe.motion-item{clip-path:inset(0 0 0 0)}
-.motion-ready .hero img{transform:scale(1.11);filter:saturate(.72) contrast(1.08);transition:transform 2.2s cubic-bezier(.22,1,.36,1),filter 1.6s ease}
-.motion-ready .hero.is-active img{transform:scale(1.015);filter:saturate(.9) contrast(1.03)}
-.motion-ready .demo.is-active .device{animation:device-float 5.5s ease-in-out 1.6s infinite}
-@keyframes device-float{0%,100%{translate:0 0}50%{translate:0 -10px}}
-.motion-ready .chapter::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:3px;z-index:12;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform 1.4s cubic-bezier(.22,1,.36,1) .65s;pointer-events:none}
-.motion-ready .chapter.is-active::after{transform:scaleX(1)}
-@media(prefers-reduced-motion:reduce){
-  .motion-ready .chapter::after{display:none}
-  .motion-ready .motion-item,.motion-ready .chapter h1.motion-item,.motion-ready .chapter h2.motion-item,.motion-ready .film iframe.motion-item{opacity:1;translate:none;filter:none;clip-path:none;transition:none}
-  .motion-ready .hero img,.motion-ready .hero.is-active img{transform:none;filter:none;transition:none}
-  .motion-ready .demo.is-active .device{animation:none}
-}
-
-/* Motion-design hero video */
-.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;background:#141414}
-.motion-ready .hero video{transform:scale(1.06);transition:transform 2.2s cubic-bezier(.22,1,.36,1)}
-.motion-ready .hero.is-active video{transform:scale(1)}
-@media(max-aspect-ratio:4/5){.hero video{object-position:center bottom}}
-@media(prefers-reduced-motion:reduce){.motion-ready .hero video,.motion-ready .hero.is-active video{transform:none;transition:none}}
-
-/* Parcours : problème, promesse, solution, preuves */
-.kicker{display:flex;align-items:center;gap:12px;margin:0 0 22px;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
-.kicker:before{content:"";width:28px;height:2px;background:var(--accent)}
-.problem h2,.promise h2,.proof h2{font-size:clamp(42px,5.6vw,84px);letter-spacing:-.065em;line-height:.96;margin:0;font-weight:800}
-.lead{font-size:clamp(17px,1.5vw,21px);line-height:1.5;max-width:560px;margin:26px 0 0;color:#4d4f49}
-
-.problem{display:grid;grid-template-columns:1.05fr .95fr;gap:7vw;align-items:center;padding-block:clamp(48px,9vh,100px)}
-.problem-stat{border-bottom:1px solid #d9d9d0;padding-bottom:26px;margin-bottom:8px}
-.problem-stat span{display:block;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.problem-stat strong{display:block;font-size:clamp(92px,11vw,170px);font-weight:900;letter-spacing:-.07em;line-height:.85;color:var(--accent);margin:6px 0 12px}
-.problem-stat p{font-size:18px;line-height:1.4;margin:0;max-width:430px;font-weight:600}
-.problem-stat small,.figure small,.compare-note,.reviews-note{display:block;font-size:11px;line-height:1.4;color:#7a7c75;margin-top:10px}
-.problem-list{list-style:none;margin:0;padding:0}
-.problem-list li{display:grid;grid-template-columns:34px 1fr;padding:15px 0;border-bottom:1px solid #e3e3db;font-size:15px;line-height:1.45;color:#55574f}
-.problem-list li:before{content:"×";font-size:20px;line-height:1;color:var(--accent);font-weight:700}
-.problem-list b{display:block;color:#242522;font-size:16px}
-
-.promise{background:#151515;color:#f5f5f2;display:flex;flex-direction:column;justify-content:center;padding-block:clamp(48px,9vh,100px)}
-.promise .kicker{color:#9c9c96}
-.promise h2 em{font-style:normal;color:var(--accent)}
-.promise-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,3vw,48px);margin-top:clamp(36px,8vh,84px)}
-.promise-grid div{border-top:1px solid #3a3a3a;padding-top:20px}
-.promise-grid span{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.1em}
-.promise-grid h3{font-size:clamp(20px,1.8vw,26px);letter-spacing:-.03em;margin:10px 0 8px}
-.promise-grid p{font-size:15px;line-height:1.5;color:#b9b9b3;margin:0;max-width:330px}
-
-.solution-steps{list-style:none;margin:26px 0 30px;padding:0;border-top:1px solid #cfcfc6;max-width:480px}
-.solution-steps li{display:grid;grid-template-columns:42px 1fr;padding:14px 0;border-bottom:1px solid #cfcfc6;font-size:15px;line-height:1.4;color:#55574f}
-.solution-steps li span{font-size:12px;font-weight:700;color:var(--accent);padding-top:3px}
-.solution-steps b{display:block;color:#242522;font-size:17px}
-
-.proof{display:flex;flex-direction:column;justify-content:center;padding-block:clamp(44px,8vh,96px)}
-.proof-head{display:flex;justify-content:space-between;align-items:end;gap:6vw;margin-bottom:clamp(28px,6vh,64px)}
-.proof-head .lead{margin:0;max-width:430px;font-size:17px}
-.figures{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #d9d9d0}
-.figure{padding:clamp(20px,4vh,40px) clamp(16px,2.5vw,36px) 0 0}
-.figure+.figure{border-left:1px solid #d9d9d0;padding-left:clamp(16px,2.5vw,36px)}
-.figure strong{display:block;font-size:clamp(54px,6.4vw,104px);font-weight:900;letter-spacing:-.065em;line-height:.9}
-.figure:nth-child(2) strong{color:var(--accent)}
-.figure p{font-size:16px;line-height:1.45;margin:14px 0 0;max-width:300px}
-
-.compare-wrap{overflow-x:auto}
-.compare{width:100%;border-collapse:collapse;font-size:15px;min-width:640px}
-.compare th,.compare td{padding:15px 14px;text-align:center;border-bottom:1px solid #dcdcd3}
-.compare th{font-size:13px;font-weight:700;vertical-align:bottom}
-.compare th small{display:block;font-weight:400;color:#7a7c75;font-size:11px;margin-top:3px}
-.compare th:first-child,.compare td:first-child{text-align:left;font-weight:600;width:30%}
-.compare .is-lyftu{background:color-mix(in srgb,var(--accent) 11%,transparent)}
-.compare th.is-lyftu{border-top:3px solid var(--accent)}
-.compare th.is-lyftu .logo{font-size:24px;letter-spacing:-2px}
-.compare .yes{color:var(--accent);font-weight:900;font-size:18px}
-.compare .no{color:#a9aaa2}
-.compare .txt{font-size:13px;color:#55574f}
-
-.reviews{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2vw,28px)}
-.review{margin:0;background:#fff;border:1px solid #e1e1d8;padding:clamp(22px,3vw,34px);display:flex;flex-direction:column;justify-content:space-between;gap:28px;position:relative}
-.review blockquote{margin:0;font-size:clamp(18px,1.55vw,23px);line-height:1.38;letter-spacing:-.02em;font-weight:600}
-.review blockquote:before{content:"“";display:block;font-size:64px;line-height:.6;color:var(--accent);font-weight:900;margin-bottom:12px}
-.review figcaption{font-size:13px;color:#62645e;line-height:1.4}
-.review figcaption b{display:block;color:#242522;font-size:14px}
-.sample{position:absolute;top:14px;right:14px;font-size:10px;font-weight:700;letter-spacing:.1em;border:1px dashed #a9aaa2;color:#7a7c75;padding:3px 7px}
-
-@media(max-width:800px){
-  .problem{grid-template-columns:1fr;gap:22px;padding-block:9vh 5vh}
-  .problem h2,.promise h2,.proof h2{font-size:clamp(34px,10vw,52px)}
-  .lead{font-size:15px;margin-top:14px}
-  .problem-stat{padding-bottom:12px;display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center}
-  .problem-stat span{grid-column:1/-1}
-  .problem-stat strong{font-size:clamp(64px,20vw,90px);margin:2px 0}
-  .problem-stat p{font-size:14px}
-  .problem-stat small{grid-column:1/-1;margin-top:4px}
-  .problem-list li{padding:9px 0;font-size:13px;grid-template-columns:26px 1fr}
-  .problem-list b{font-size:14px}
-  .promise-grid{grid-template-columns:1fr;gap:0;margin-top:26px}
-  .promise-grid div{padding:14px 0 14px;display:grid;grid-template-columns:34px 1fr;column-gap:4px}
-  .promise-grid span{grid-row:1/3}
-  .promise-grid h3{margin:0 0 4px;font-size:18px}
-  .promise-grid p{font-size:14px}
-  .solution-steps{display:none}
-  .proof{padding-block:8vh 6vh}
-  .proof-head{flex-direction:column;align-items:start;gap:12px;margin-bottom:22px}
-  .proof-head .lead{font-size:14px}
-  .figures{grid-template-columns:1fr}
-  .figure,.figure+.figure{border-left:0;padding:14px 0;border-bottom:1px solid #d9d9d0;display:grid;grid-template-columns:minmax(118px,auto) 1fr;column-gap:16px;align-items:center}
-  .figure strong{font-size:clamp(40px,11vw,54px)}
-  .figure p{font-size:13px;margin:0}
-  .figure small{grid-column:2;margin-top:4px}
-  .compare{min-width:0;font-size:12px}
-  .compare th,.compare td{padding:10px 4px}
-  .compare th{font-size:11px}
+@media(max-width:640px){
+  body{font-size:16px}
+  .nav{height:70px}
+  .nav .brand svg{height:24px}
+  section{padding-block:clamp(90px,14vh,130px)}
+  .hero h1 svg{width:84vw}
+  .stat strong{font-size:clamp(84px,26vw,120px)}
+  .figure strong{font-size:clamp(52px,16vw,72px)}
+  .reviews{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:86%;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(var(--pad)*-1);padding-inline:var(--pad);scrollbar-width:none}
+  .review{scroll-snap-align:center;min-height:260px}
+  .compare{min-width:0;font-size:12.5px}
+  .compare th,.compare td{padding:12px 6px}
+  .compare th{font-size:11.5px}
   .compare th small{display:none}
-  .compare th:first-child,.compare td:first-child{width:34%}
-  .compare th.is-lyftu .logo{font-size:18px}
-  .compare .txt{font-size:10px}
-  .reviews{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:84%;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-6vw;padding-inline:6vw;scrollbar-width:none}
-  .review{scroll-snap-align:center}
-  .review blockquote{font-size:17px}
+  .compare th.is-lyftu svg{height:15px}
+  .compare .txt{font-size:10.5px}
+  .device-stage{min-height:0;padding-block:20px}
+  .device{transform:scale(.86);margin-block:-44px}
+  .name-row{grid-template-columns:1fr}
+  .footer{flex-direction:column;align-items:start}
 }
-@media(max-width:800px) and (max-height:700px){
-  .problem-list li:nth-child(3){display:none}
-  .lead{display:none}
-  .promise-grid p{display:none}
-  .figure p{font-size:12px}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .js .reveal{opacity:1;transform:none;transition:none}
+  .scroll-hint i,.exercise-art .motion{animation:none}
 }
 
-/* Formulaire bêta : prénom et nom */
-.end .name-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media(max-width:800px) and (max-height:700px){.end .name-row{gap:8px}}
-</style></head>
-<body><nav class="nav wrap"><a class="logo" href="#top" aria-label="Lyftu">lyftu<i>↗</i></a><div class="links"><a href="#probleme">Le problème</a><a href="#solution">La solution</a><a href="#preuves">Le marché</a><a href="#pro">Professionnels</a></div><a class="nav-cta" href="#beta">Tester Lyftu ↗</a></nav>
-<header class="hero" id="top"><video class="hero-video" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video><div class="hero-copy wrap"><h1>Le sport,<br>après la pause.</h1><p>Retrouvez les séances de votre coach ou de votre kiné. Entraînez-vous chez vous, gardez le lien et avancez à votre rythme.</p><a class="action" href="#probleme">Découvrir Lyftu <span>↗</span></a></div><div class="hero-index">LYFTU / 2026</div></header>
-<main><section class="problem wrap" id="probleme"><div class="problem-head"><p class="kicker">Le problème</p><h2>Entre deux séances, on décroche.</h2><p class="lead">Votre coach ou votre kiné vous donne un programme. Puis vous rentrez chez vous avec une feuille, une vidéo reçue par message ou quelques notes… et la motivation retombe.</p></div><div class="problem-side"><div class="problem-stat"><span>Jusqu'à</span><strong>70 %</strong><p>des patients ne suivent pas leur programme d'exercices à domicile.</p><small>Source : Essery et al., <i>Disability and Rehabilitation</i>, 2016 (revue systématique).</small></div><ul class="problem-list"><li><div><b>Un programme qui s'éparpille</b>Papier, PDF, captures d'écran : rien n'est au même endroit.</div></li><li><div><b>Un geste dont on doute</b>Seul chez soi, difficile de savoir si l'on fait bien le mouvement.</div></li><li><div><b>Un professionnel sans nouvelles</b>Jusqu'au prochain rendez-vous, il ne sait pas comment ça se passe.</div></li></ul></div></section>
-<section class="promise" id="promesse"><div class="wrap"><p class="kicker">La promesse</p><h2>Votre programme dans la poche.<br><em>Votre pro dans la boucle.</em></h2><div class="promise-grid"><div><span>01</span><h3>Toujours le bon programme</h3><p>Les séances préparées par votre coach ou votre kiné, à jour, sur votre téléphone.</p></div><div><span>02</span><h3>Le bon geste, chez vous</h3><p>Chaque exercice expliqué pas à pas, avec chrono et compteur de répétitions.</p></div><div><span>03</span><h3>Un lien qui continue</h3><p>Après chaque séance, votre ressenti arrive chez votre professionnel.</p></div></div></div></section>
-<section class="demo" id="solution"><div class="demo-grid wrap"><div class="demo-copy"><p class="kicker">La solution</p><h2>Lyftu, l'appli de vos séances.</h2><p>Une application qui relie ce que prescrit votre professionnel à ce que vous faites vraiment chez vous. Essayez-la directement dans le téléphone.</p><ol class="solution-steps"><li><span>01</span><div><b>Recevez</b>votre programme, préparé par votre coach ou votre kiné.</div></li><li><span>02</span><div><b>Réalisez</b>chaque exercice, guidé, avec chrono et répétitions.</div></li><li><span>03</span><div><b>Partagez</b>votre ressenti pour que le programme s'adapte.</div></li></ol><button class="action demo-start" data-view="exercise">Essayer une séance <span>↗</span></button><p class="step-help">Démonstration fictive, pas un programme de rééducation prescrit.</p></div><div class="device-stage"><div class="device"><div class="screen"><div class="statusbar"><span>9:41</span><span>▴ ▰ ▮</span></div><div class="island"></div><div class="apphead"><span class="logo">lyftu<i>↗</i></span><span class="avatar">AM</span></div><div class="appbody" id="appbody"></div><nav class="appnav"><button data-view="home"><b>⌂</b>Accueil</button><button data-view="exercise"><b>▷</b>Séance</button><button data-view="market"><b>⌕</b>Explorer</button><button data-view="finish"><b>▤</b>Suivi</button></nav><div class="homebar"></div></div></div></div></div></section>
-<section class="proof wrap" id="preuves"><div class="proof-head"><div><p class="kicker">Le marché</p><h2>Un besoin qui existe déjà.</h2></div><p class="lead">Les pratiquants sont là, les professionnels aussi. Ce qui manque, c'est le lien entre les deux au quotidien.</p></div><div class="figures"><div class="figure"><strong>111 400</strong><p>kinésithérapeutes en activité en France.</p><small>DREES, répertoire RPPS, 1<sup>er</sup> janvier 2026.</small></div><div class="figure"><strong>61 %</strong><p>des Français de 15 ans et plus font du sport chaque semaine.</p><small>INJEP, Baromètre national des pratiques sportives 2025.</small></div><div class="figure"><strong>3 M+</strong><p>téléchargements de PhysiApp, l'application patient de Physitrack : les patients adoptent déjà ce type d'outil.</p><small>Physitrack, 2026.</small></div></div></section>
-<section class="proof wrap" id="concurrents"><div class="proof-head"><div><p class="kicker">La concurrence</p><h2>Ce qui existe aujourd'hui.</h2></div><p class="lead">Les outils actuels sont pensés soit pour la santé, soit pour le fitness. Lyftu réunit le kiné et le coach autour du même pratiquant.</p></div><div class="compare-wrap"><table class="compare"><thead><tr><th scope="col"></th><th scope="col" class="is-lyftu"><span class="logo">lyftu<i>↗</i></span></th><th scope="col">Physitrack<small>kinés, santé</small></th><th scope="col">Trainerize<small>coachs, fitness</small></th><th scope="col">Papier / PDF<small>+ messages</small></th></tr></thead><tbody><tr><td>Conçu pour les kinés</td><td class="is-lyftu yes">✓</td><td class="yes">✓</td><td class="no">—</td><td class="txt">Possible</td></tr><tr><td>Conçu pour les coachs</td><td class="is-lyftu yes">✓</td><td class="no">—</td><td class="yes">✓</td><td class="txt">Possible</td></tr><tr><td>Kiné et coach dans la même appli</td><td class="is-lyftu yes">✓</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr><tr><td>Exercices guidés sur téléphone</td><td class="is-lyftu yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">—</td></tr><tr><td>Retour du pratiquant au pro</td><td class="is-lyftu yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">—</td></tr><tr><td>Prix pour le professionnel</td><td class="is-lyftu txt">Bêta en test</td><td class="txt">dès 18,99 $/mois</td><td class="txt">gratuit (1 client), puis dès 10 $/mois</td><td class="txt">gratuit</td></tr></tbody></table></div><p class="compare-note">Prix publics relevés en décembre 2026 sur les sites de Physitrack et de Trainerize.</p></section>
-<section class="proof wrap" id="avis"><div class="proof-head"><div><p class="kicker">Les avis</p><h2>Ce qu'en disent les premiers utilisateurs.</h2></div><p class="lead">Les retours recueillis pendant nos entretiens avec des pratiquants et des professionnels.</p></div><div class="reviews"><figure class="review"><span class="sample">EXEMPLE</span><blockquote>J'avais mes exercices sur une feuille que je perdais tout le temps. Là, tout est dans mon téléphone.</blockquote><figcaption><b>Prénom N.</b>Pratiquante en reprise après une blessure</figcaption></figure><figure class="review"><span class="sample">EXEMPLE</span><blockquote>Je vois enfin si mes patients font leurs exercices entre deux séances.</blockquote><figcaption><b>Prénom N.</b>Kinésithérapeute</figcaption></figure><figure class="review"><span class="sample">EXEMPLE</span><blockquote>Mes clients gardent le rythme même quand on ne se voit pas.</blockquote><figcaption><b>Prénom N.</b>Coach sportif</figcaption></figure></div><p class="reviews-note">Témoignages d'exemple, à remplacer par les verbatims des entretiens.</p></section>
-<section class="film wrap" id="video"><div class="film-heading"><h2>Lyftu en mouvement.</h2><span>Film de présentation / aperçu</span></div><iframe data-src="https://www.youtube-nocookie.com/embed/k7alqZDGF68?autoplay=1&amp;mute=1&amp;loop=1&amp;playlist=k7alqZDGF68&amp;playsinline=1&amp;rel=0" title="Vidéo de présentation Lyftu" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><p>Vidéo de présentation.</p></section><section class="pro wrap" id="pro"><h2>Pour ceux qui accompagnent.</h2><div><p>Une seule plateforme pour vos programmes et le suivi de vos clients, y compris lorsque vous ne les voyez pas en personne.</p><strong>Créer des séances avec vos propres exercices.</strong><strong>Inviter vos clients sur Lyftu.</strong><strong>Consulter leurs retours et adapter le programme.</strong></div></section>
-<section class="end" id="beta"><div class="end-grid wrap"><h2>On reprend ?</h2><div><p>Découvrez le parcours d'inscription à la future bêta de Lyftu.</p><form id="form"><div class="name-row"><input type="text" name="prenom" placeholder="Prénom" aria-label="Prénom" autocomplete="given-name" required><input type="text" name="nom" placeholder="Nom" aria-label="Nom" autocomplete="family-name" required></div><input type="email" name="email" autocomplete="email" placeholder="Votre e-mail" aria-label="Adresse e-mail" required><select aria-label="Votre profil" required><option value="">Votre profil</option><option>Sportif</option><option>Professionnel</option></select><button class="action">Tester l'inscription ↗</button></form><p id="feedback" role="status"></p><small>Prototype : aucune donnée n'est envoyée ni conservée.</small></div></div><footer class="footer wrap"><span class="logo">lyftu<i>↗</i></span><span>Projet Lean Startup — 2026</span></footer></section></main><button class="palette" id="palette" aria-label="Changer de palette"><i></i><span id="palette-label">Bleu · 1/3</span> ↻</button>
-<script>
-const chapters=[document.querySelector('.hero'),...document.querySelectorAll('main>section')];
-const motionSelector='h1,h2,.hero-copy>p,.hero-copy>.action,.hero-index,.intro>div,.kicker,.lead,.problem-stat,.problem-list li,.promise-grid>div,.solution-steps,.figure,.compare-wrap,.compare-note,.review,.reviews-note,.demo-copy>p,.demo-copy>.action,.device-stage,.film-heading>span,.film>iframe,.film>p,.pro>div,.end-grid>div,.footer';
-chapters.forEach((chapter,index)=>{
-  chapter.classList.add('chapter');
-  chapter.style.setProperty('--chapter-index',index);
-  [...new Set(chapter.querySelectorAll(motionSelector))].forEach((item,order)=>{
-    item.classList.add('motion-item');
-    item.style.setProperty('--motion-order',Math.min(order,6));
-  });
-});
-document.documentElement.classList.add('motion-ready');
-const setChapterState=(chapter,active)=>{
-  if(active)chapter.classList.add('is-active');
-  if(chapter.id==='video'){
-    const player=chapter.querySelector('iframe[data-src]');
-    if(active&&!player.src)player.src=player.dataset.src;
-    if(!active&&player.hasAttribute('src'))player.removeAttribute('src');
-  }
-};
-if('IntersectionObserver'in window){
-  const chapterObserver=new IntersectionObserver(entries=>{
-    entries.forEach(entry=>setChapterState(entry.target,entry.isIntersecting));
-  },{threshold:.18,rootMargin:'0px'});
-  chapters.forEach(chapter=>chapterObserver.observe(chapter));
-}else chapters.forEach(chapter=>setChapterState(chapter,true));
-const themes=[['blue','Bleu · 1/3'],['amber','Ambre · 2/3'],['coral','Corail · 3/3']];let theme=0;document.querySelector('#palette').onclick=()=>{theme=(theme+1)%3;document.documentElement.dataset.theme=themes[theme][0];document.querySelector('#palette-label').textContent=themes[theme][1]};
-const heroVideo=document.querySelector('.hero-video');const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');const portraitQuery=matchMedia('(max-aspect-ratio: 4/5)');
-function setHeroVideo(){
-  const base='media/hero-coach'+(portraitQuery.matches?'-portrait':'');
-  heroVideo.poster=base+'.jpg';
-  if(reduceMotion.matches){heroVideo.removeAttribute('src');heroVideo.load();return}
-  heroVideo.src=base+'.mp4';heroVideo.play().catch(()=>{});
+/* ---------- Mode clair ---------- */
+[data-theme=light]{
+  --bg:#f5f6f2;--ink-2:#ffffff;--line:#dfe3dd;--line-2:#c9cfc9;
+  --text:#0e100e;--soft:#3c423e;--muted:#59605b;--dim:#7a817c;
+  --logo:#141614;--veil:#f5f6f2d9;--green-text:#08a659;--dot:#0e100e;
+  --review-bg:#ffffff;--review-text:#0e100e;--review-muted:#59605b;
 }
-if(reduceMotion.matches)heroVideo.removeAttribute('autoplay');
-setHeroVideo();
-portraitQuery.addEventListener('change',setHeroVideo);
+[data-theme=light] .pillar,[data-theme=light] .figure,[data-theme=light] .compare-card,[data-theme=light] .review{box-shadow:0 1px 0 #0000000a,0 18px 40px -28px #0e100e40}
+[data-theme=light] .review{border:1px solid var(--line)}
+[data-theme=light] .device-stage::before{background:radial-gradient(circle,#1cec8455,transparent 66%)}
+[data-theme=light] .kicker::before{background:var(--green)}
+html{color-scheme:dark}
+[data-theme=light]{color-scheme:light}
+body,.pillar,.figure,.compare-card,.review{transition:background-color .45s ease,color .45s ease,border-color .45s ease}
+
+/* Bouton de thème */
+.nav-right{display:flex;align-items:center;gap:12px}
+.theme-toggle{width:42px;height:42px;border-radius:50%;border:1px solid var(--line-2);background:transparent;color:var(--text);display:grid;place-items:center;transition:background .25s,transform .25s}
+.theme-toggle:hover{background:#80808018;transform:rotate(-12deg)}
+.theme-toggle svg{width:19px;height:19px}
+.theme-toggle .sun{display:none}
+[data-theme=light] .theme-toggle .sun{display:block}
+[data-theme=light] .theme-toggle .moon{display:none}
+
+/* ---------- Curseur lumineux ---------- */
+#cursor{display:none}
+.has-cursor #cursor{display:block;position:fixed;inset:0;pointer-events:none;z-index:200}
+.has-cursor,.has-cursor *{cursor:none!important}
+.has-cursor input,.has-cursor textarea{cursor:text!important}
+.c-dot,.c-ring{position:fixed;left:0;top:0;border-radius:50%;will-change:transform}
+.c-dot{width:10px;height:10px;background:var(--green);transform:translate3d(calc(var(--x) - 50%),calc(var(--y) - 50%),0);box-shadow:0 0 8px 2px #1cec84d9,0 0 24px 7px #1cec8470,0 0 64px 20px #1cec842e;transition:width .25s,height .25s,opacity .3s}
+.c-ring{width:38px;height:38px;border:1px solid #1cec8480;transform:translate3d(calc(var(--rx) - 50%),calc(var(--ry) - 50%),0);transition:width .35s cubic-bezier(.22,1,.36,1),height .35s cubic-bezier(.22,1,.36,1),background .3s,border-color .3s,opacity .3s}
+#cursor.is-hover .c-ring{width:62px;height:62px;background:#1cec8412;border-color:var(--green)}
+#cursor.is-hover .c-dot{width:6px;height:6px}
+#cursor.is-out .c-dot,#cursor.is-out .c-ring{opacity:0}
+[data-theme=light] .c-dot{background:#0bc46c;box-shadow:0 0 8px 2px #1cec84cc,0 0 22px 6px #1cec8466,0 0 50px 16px #1cec8430}
+
+/* ---------- Aura du hero ---------- */
+.hero{position:relative}
+.hero-inner{position:relative;z-index:1}
+.aura{position:absolute;left:0;top:0;width:min(62vw,680px);aspect-ratio:1;border-radius:50%;pointer-events:none;z-index:0;opacity:0;transition:opacity .9s ease;background:radial-gradient(circle,#1cec8452 0%,#1cec841f 34%,transparent 68%);mix-blend-mode:screen;will-change:transform}
+.aura.on{opacity:1}
+[data-theme=light] .aura{mix-blend-mode:multiply;background:radial-gradient(circle,#1cec8466 0%,#1cec8424 34%,transparent 68%)}
+@media(prefers-reduced-motion:reduce){.aura{display:none}}
+
+/* ---------- Lueurs du hero (plan de travail 9) ---------- */
+.hero-glow{position:absolute;left:0;top:0;width:100%;height:118svh;z-index:0;pointer-events:none;overflow:hidden;
+  -webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
+.hero-glow::before,.hero-glow::after{content:"";position:absolute;border-radius:50%;will-change:transform,opacity}
+.hero-glow::before{width:150vmax;height:150vmax;left:-62vmax;bottom:-78vmax;
+  background:radial-gradient(circle,rgba(0,240,120,.46) 0%,rgba(0,190,115,.22) 22%,rgba(66,130,193,.08) 46%,rgba(66,130,193,0) 66%);
+  animation:glowA 14s ease-in-out infinite alternate}
+.hero-glow::after{width:90vmax;height:90vmax;right:-40vmax;top:-52vmax;
+  background:radial-gradient(circle,rgba(28,236,132,.16) 0%,rgba(222,254,90,.05) 35%,transparent 64%);
+  animation:glowB 18s ease-in-out infinite alternate}
+@keyframes glowA{from{transform:translate3d(0,0,0) scale(1);opacity:.9}to{transform:translate3d(4vmax,-3vmax,0) scale(1.06);opacity:1}}
+@keyframes glowB{from{transform:translate3d(0,0,0) scale(1);opacity:.7}to{transform:translate3d(-3vmax,3vmax,0) scale(1.08);opacity:1}}
+[data-theme=light] .hero-glow::before{background:radial-gradient(circle,rgba(0,240,120,.34) 0%,rgba(0,200,120,.14) 24%,rgba(66,130,193,.06) 46%,rgba(66,130,193,0) 66%)}
+[data-theme=light] .hero-glow::after{background:radial-gradient(circle,rgba(28,236,132,.14) 0%,rgba(222,254,90,.08) 35%,transparent 64%)}
+@media(prefers-reduced-motion:reduce){.hero-glow::before,.hero-glow::after{animation:none}}
+
+/* ---------- Menu burger ---------- */
+.burger{position:fixed;z-index:160;top:17px;right:calc(max(0px,(100vw - 1320px)/2) + var(--pad));width:50px;height:50px;border-radius:50%;
+  border:1px solid var(--line-2);background:var(--veil);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--text);
+  display:grid;place-items:center;opacity:0;visibility:hidden;transform:translateY(-8px) scale(.9);
+  transition:opacity .35s ease,transform .45s cubic-bezier(.22,1,.36,1),visibility 0s .35s,background .3s}
+.burger span{position:absolute;left:15px;right:15px;height:2px;border-radius:2px;background:currentColor;transition:transform .45s cubic-bezier(.22,1,.36,1),top .45s cubic-bezier(.22,1,.36,1)}
+.burger span:first-child{top:20px}.burger span:last-child{top:28px}
+.scrolled .burger,.menu-open .burger{opacity:1;visibility:visible;transform:none;transition:opacity .35s ease,transform .45s cubic-bezier(.22,1,.36,1),visibility 0s,background .3s}
+.menu-open .burger{background:var(--green);color:var(--ink);border-color:var(--green)}
+.menu-open .burger span:first-child{top:24px;transform:rotate(45deg)}
+.menu-open .burger span:last-child{top:24px;transform:rotate(-45deg)}
+
+.menu{position:fixed;inset:0;z-index:150;visibility:hidden;pointer-events:none;
+  background:color-mix(in srgb,var(--bg) 94%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  clip-path:circle(0 at calc(100% - 60px) 42px);transition:clip-path .7s cubic-bezier(.76,0,.24,1),visibility 0s .7s}
+.menu.open{visibility:visible;pointer-events:auto;clip-path:circle(150vmax at calc(100% - 60px) 42px);transition:clip-path .8s cubic-bezier(.76,0,.24,1),visibility 0s}
+.menu::before{content:"";position:absolute;width:120vmax;height:120vmax;left:-55vmax;bottom:-70vmax;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(0,240,120,.3) 0%,rgba(0,190,115,.12) 24%,rgba(66,130,193,0) 62%)}
+.menu-panel{position:relative;height:100%;display:grid;grid-template-columns:1.4fr .6fr;align-items:center;gap:6vw;padding-block:110px 60px}
+.menu-links{display:grid;gap:clamp(2px,1vh,10px)}
+.menu-links a{display:flex;align-items:baseline;gap:18px;font-weight:700;font-size:clamp(30px,4.4vw,64px);line-height:1.08;letter-spacing:-.035em;color:var(--text);
+  opacity:0;transform:translateY(28px);transition:opacity .5s ease,transform .7s cubic-bezier(.22,1,.36,1),color .25s}
+.menu-links a small{font-size:13px;font-weight:600;letter-spacing:.1em;color:var(--green-text);min-width:24px}
+.menu-links a:hover{color:var(--green-text)}
+.menu.open .menu-links a{opacity:1;transform:none}
+.menu.open .menu-links a:nth-child(1){transition-delay:.18s}.menu.open .menu-links a:nth-child(2){transition-delay:.22s}
+.menu.open .menu-links a:nth-child(3){transition-delay:.26s}.menu.open .menu-links a:nth-child(4){transition-delay:.3s}
+.menu.open .menu-links a:nth-child(5){transition-delay:.34s}.menu.open .menu-links a:nth-child(6){transition-delay:.38s}
+.menu.open .menu-links a:nth-child(7){transition-delay:.42s}.menu.open .menu-links a:nth-child(8){transition-delay:.46s}
+.menu-side{display:grid;gap:26px;align-content:center;justify-items:start;opacity:0;transform:translateY(20px);transition:opacity .5s ease .1s,transform .7s cubic-bezier(.22,1,.36,1) .1s}
+.menu.open .menu-side{opacity:1;transform:none;transition-delay:.4s}
+.menu-theme{display:flex;align-items:center;gap:16px;color:var(--muted);font-size:15px}
+.menu-side p{margin:0;color:var(--dim);font-size:14px}
+.menu-open body{overflow:hidden}
+
+@media(max-width:980px){
+  .burger{opacity:1;visibility:visible;transform:none;top:12px;width:46px;height:46px}
+  .burger span{left:14px;right:14px}.burger span:first-child{top:18px}.burger span:last-child{top:26px}
+  .menu-open .burger span:first-child,.menu-open .burger span:last-child{top:22px}
+  .nav .btn.small{display:none}
+  .nav-right{padding-right:56px}
+  .menu-panel{grid-template-columns:1fr;align-content:center;gap:40px;padding-block:96px 40px}
+  .menu{clip-path:circle(0 at calc(100% - 46px) 35px)}
+  .menu.open{clip-path:circle(150vmax at calc(100% - 46px) 35px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .menu,.menu.open{transition:visibility 0s;clip-path:none}
+  .menu:not(.open){opacity:0}
+  .menu-links a,.menu-side{transition:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="40 366 922 322"><g fill="currentColor"><g><g><circle cx="73.08" cy="543.89" r="25.89"/><path d="M116.86,527.69c-8.61,10.09-16.71,22.59-11.91,36.69,3.14,9.66,11.62,15.69,21.02,17.98,7.36,1.85,14.47,2.36,21.73,2.94,10.25.77,34.47,1.92,45.02,2.5,15.23.73,30.15,1.76,45.65,1.87,7.81-.16,15.16-.06,23.09-3.96,8.28-4.19,13.88-12.58,15.79-21.51,1.45-6.36.51-14.58-1.01-20.1-2.1-8.28-5.45-15.77-8.49-23.48-5.4-13.15-10.4-26.36-13.97-39.89-7.12-26.67-9.47-54.42-7.29-81.99,0,0,1.03-13.22,1.42-18.16h-40.42c-.35,5.49-.99,15.32-.99,15.32-3.42,47.92,6.28,95.72,25.92,139.37,2.02,5.09,4.98,11.25,6.65,16.86-14.68.41-29.88-.75-44.69-1.13-10.15-.46-34.52-1.21-44.28-1.84-1.52-.1-3.12-.2-4.73-.32,1.16-1.39,2.34-2.78,3.47-4.17,3.22-3.86,6.62-7.97,9.91-12.39,13.52-17.82,22.5-39.46,26.65-61.25,5.14-25.05,3.9-50.79,1.6-75.99h-33.49s1.01,14.64,1.01,14.64c2.25,31.02-.43,63.74-16.6,90.77-5.85,9.97-13.51,18.22-21.09,27.23ZM245.42,551.75c.17-.05.21-.04.12-.02-.03,0-.08.02-.12.02ZM240.17,556.87s0,0,0,0c0,0,0,.01,0,.02-.01,0-.01-.01,0-.02ZM138.97,557.77s.02-.04.03-.06c0,.01,0,.03-.01.04,0,0,0,.01-.02.01Z"/></g><rect x="339.87" y="376.7" width="5.9" height="213.79"/></g><g><path d="M434.57,560.83v-183.91h-28.91v212.81h86.75v-28.9h-57.85ZM407.67,587.73h0s82.75,0,82.75,0h0s-82.75,0-82.75,0Z"/><path d="M590.42,466.96h-1.31l-.52,1.2-34.56,79.67-34.56-79.67-.52-1.2h-31.18l1.22,2.8,49.84,114.52-41.02,93.07-1.24,2.81h31.19l.52-1.2,38.3-87.31.74-1.49.03-.05.02-.05,4.6-10.72,47.12-109.58,1.2-2.79h-29.85ZM564.75,590.8l-38.32,87.36,38.32-87.36.76-1.53-.76,1.53Z"/><path d="M642.81,438.31v151.81h28.91v-95.02h37.16v-28.91h-37.16v-27.88c0-9.36,3.64-18.24,10.25-24.99,6.67-6.81,15.51-10.56,24.91-10.56h2v-28.91h-2c-35.33,0-64.07,28.91-64.07,64.45ZM644.81,588.12h0s24.91,0,24.91,0h0s-24.91,0-24.91,0Z"/><path d="M762.89,466.19v-89.27h-28.9v151.81c0,35.33,28.74,64.07,64.07,64.07h2v-28.91h-2c-19.39,0-35.17-15.77-35.17-35.16v-33.63h37.17v-28.91h-37.17ZM735.99,528.73h0c0,3.2.24,6.34.71,9.41-.47-3.07-.71-6.21-.71-9.41ZM738.76,547.12c.6,1.94,1.29,3.84,2.08,5.69-.78-1.85-1.47-3.75-2.08-5.69ZM760.84,578.42c1.59,1.2,3.24,2.32,4.95,3.36-1.71-1.04-3.36-2.16-4.95-3.36Z"/><path d="M951.68,466.96h-26.9v61.77c0,19.39-15.95,35.16-35.55,35.16-9.47,0-18.33-3.64-24.93-10.24-6.6-6.6-10.24-15.45-10.24-24.93v-61.77h-28.9v61.77c0,17.21,6.64,33.33,18.69,45.38,12.05,12.05,28.17,18.69,45.38,18.69s33.41-6.64,45.56-18.68c12.18-12.08,18.89-28.19,18.89-45.39v-61.77h-2ZM926.78,528.73v-59.77h0v59.77c0,10.35-4.22,19.64-11.02,26.34,6.8-6.7,11.02-16,11.02-26.34ZM914.26,556.47c-.73.64-1.48,1.26-2.26,1.84.78-.59,1.53-1.2,2.26-1.84ZM889.23,590.8h0c3.23,0,6.41-.24,9.51-.71-3.1.47-6.28.71-9.51.71ZM907.8,588.03c-1.96.6-3.95,1.11-5.98,1.52,2.03-.41,4.03-.92,5.98-1.52,3.91-1.2,7.66-2.77,11.2-4.68-3.54,1.9-7.29,3.48-11.2,4.68ZM951.68,528.73c0,14.01-4.62,26.88-12.41,37.22-2.4,3.18-5.1,6.13-8.05,8.79-1.48,1.33-3.02,2.59-4.63,3.78,1.6-1.19,3.15-2.45,4.63-3.78,2.96-2.66,5.66-5.61,8.05-8.79,7.79-10.35,12.41-23.22,12.41-37.22v-59.77h0v59.77Z"/></g></g></symbol>
+</svg>
+<div id="cursor" class="is-out" aria-hidden="true"><span class="c-dot"></span><span class="c-ring"></span></div>
+<div class="hero-glow" aria-hidden="true"></div>
+<svg id="trail" aria-hidden="true"><path id="trail-path"/><circle id="trail-dot" r="0"/></svg>
+
+<nav class="nav wrap" aria-label="Navigation principale">
+  <a class="brand" href="#top" aria-label="Lyftu, retour en haut"><svg viewBox="0 0 922 322"><use href="#logo"/></svg></a>
+  <div class="links"><a href="#probleme">Le problème</a><a href="#solution">La solution</a><a href="#preuves">Le marché</a><a href="#pro">Professionnels</a></div>
+  <div class="nav-right">
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Passer en mode clair"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg></button>
+    <a class="btn small" href="#beta">Rejoindre la bêta</a>
+  </div>
+</nav>
+
+<button class="burger" id="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
+<div class="menu" id="menu" aria-hidden="true" inert>
+  <div class="menu-panel wrap">
+    <nav class="menu-links" aria-label="Menu">
+      <a href="#probleme"><small>01</small>Le problème</a>
+      <a href="#promesse"><small>02</small>La promesse</a>
+      <a href="#solution"><small>03</small>La solution</a>
+      <a href="#preuves"><small>04</small>Le marché</a>
+      <a href="#concurrents"><small>05</small>La concurrence</a>
+      <a href="#avis"><small>06</small>Les avis</a>
+      <a href="#video"><small>07</small>En vidéo</a>
+      <a href="#pro"><small>08</small>Professionnels</a>
+    </nav>
+    <div class="menu-side">
+      <a class="btn" href="#beta">Rejoindre la bêta <span class="arrow">↗</span></a>
+      <div class="menu-theme"><span>Apparence</span><button class="theme-toggle" type="button" aria-label="Passer en mode clair"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg></button></div>
+      <p>Lyftu — le sport, après la pause.</p>
+    </div>
+  </div>
+</div>
+
+<header class="hero" id="top">
+  <div class="aura" id="aura" aria-hidden="true"></div>
+  <div class="hero-inner">
+    <h1 class="reveal"><span class="sr-only">Lyftu</span><svg viewBox="0 0 922 322" aria-hidden="true"><use href="#logo"/></svg></h1>
+    <p class="slogan reveal" style="--d:2">Le sport, <b>après la pause.</b></p>
+  </div>
+  <a class="scroll-hint" href="#probleme">Découvrir<i></i></a>
+</header>
+
+<main>
+  <section class="problem wrap" id="probleme">
+    <div class="split">
+      <div>
+        <p class="kicker reveal">Le problème</p>
+        <h2 class="reveal" style="--d:1">Entre deux séances, on décroche.</h2>
+        <p class="lead reveal" style="--d:2">Votre coach ou votre kiné vous donne un programme. Puis vous rentrez chez vous avec une feuille, une vidéo reçue par message ou quelques notes… et la motivation retombe.</p>
+      </div>
+      <div>
+        <div class="stat reveal"><span>Jusqu'à</span><strong>70 %</strong><p>des patients ne suivent pas leur programme d'exercices à domicile.</p><small class="source">Source : Essery et al., <i>Disability and Rehabilitation</i>, 2016 (revue systématique).</small></div>
+        <ul class="pains">
+          <li class="reveal" style="--d:1"><div><b>Un programme qui s'éparpille</b>Papier, PDF, captures d'écran : rien n'est au même endroit.</div></li>
+          <li class="reveal" style="--d:2"><div><b>Un geste dont on doute</b>Seul chez soi, difficile de savoir si l'on fait bien le mouvement.</div></li>
+          <li class="reveal" style="--d:3"><div><b>Un professionnel sans nouvelles</b>Jusqu'au prochain rendez-vous, il ne sait pas comment ça se passe.</div></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="promise wrap" id="promesse">
+    <p class="kicker reveal">La promesse</p>
+    <h2 class="reveal" style="--d:1">Votre programme dans la poche.<br><em>Votre pro dans la boucle.</em></h2>
+    <div class="pillars">
+      <div class="pillar reveal" style="--d:1"><span>01</span><h3>Toujours le bon programme</h3><p>Les séances préparées par votre coach ou votre kiné, à jour, sur votre téléphone.</p></div>
+      <div class="pillar reveal" style="--d:2"><span>02</span><h3>Le bon geste, chez vous</h3><p>Chaque exercice expliqué pas à pas, avec chrono et compteur de répétitions.</p></div>
+      <div class="pillar reveal" style="--d:3"><span>03</span><h3>Un lien qui continue</h3><p>Après chaque séance, votre ressenti arrive chez votre professionnel.</p></div>
+    </div>
+  </section>
+
+  <section class="solution wrap" id="solution">
+    <div class="split">
+      <div>
+        <p class="kicker reveal">La solution</p>
+        <h2 class="reveal" style="--d:1">Lyftu, l'appli de vos séances.</h2>
+        <p class="lead reveal" style="--d:2">Une application qui relie ce que prescrit votre professionnel à ce que vous faites vraiment chez vous. Essayez-la directement dans le téléphone.</p>
+        <ol class="steps reveal" style="--d:3">
+          <li><span>01</span><div><b>Recevez</b>votre programme, préparé par votre coach ou votre kiné.</div></li>
+          <li><span>02</span><div><b>Réalisez</b>chaque exercice, guidé, avec chrono et répétitions.</div></li>
+          <li><span>03</span><div><b>Partagez</b>votre ressenti pour que le programme s'adapte.</div></li>
+        </ol>
+        <button class="btn reveal demo-start" style="--d:4" data-view="exercise">Essayer une séance <span class="arrow">↗</span></button>
+        <small class="demo-note">Démonstration fictive, pas un programme de rééducation prescrit.</small>
+      </div>
+      <div class="device-stage reveal" style="--d:2">
+        <div class="device"><div class="screen"><div class="statusbar"><span>9:41</span><span>▴ ▰ ▮</span></div><div class="island"></div><div class="apphead"><svg viewBox="0 0 922 322" aria-label="Lyftu"><use href="#logo"/></svg><span class="avatar">AM</span></div><div class="appbody" id="appbody"></div><nav class="appnav" aria-label="Navigation de la démo"><button data-view="home"><b>⌂</b>Accueil</button><button data-view="exercise"><b>▷</b>Séance</button><button data-view="market"><b>⌕</b>Explorer</button><button data-view="finish"><b>▤</b>Suivi</button></nav><div class="homebar"></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="market wrap" id="preuves">
+    <div class="head-row">
+      <div><p class="kicker reveal">Le marché</p><h2 class="reveal" style="--d:1">Un besoin qui existe déjà.</h2></div>
+      <p class="lead reveal" style="--d:2">Les pratiquants sont là, les professionnels aussi. Ce qui manque, c'est le lien entre les deux au quotidien.</p>
+    </div>
+    <div class="figures">
+      <div class="figure reveal" style="--d:1"><strong>111 400</strong><p>kinésithérapeutes en activité en France.</p><small class="source">DREES, répertoire RPPS, 1<sup>er</sup> janvier 2026.</small></div>
+      <div class="figure reveal" style="--d:2"><strong>61 %</strong><p>des Français de 15 ans et plus font du sport chaque semaine.</p><small class="source">INJEP, Baromètre national des pratiques sportives 2025.</small></div>
+      <div class="figure reveal" style="--d:3"><strong>3 M+</strong><p>téléchargements de PhysiApp, l'application patient de Physitrack : les patients adoptent déjà ce type d'outil.</p><small class="source">Physitrack, 2026.</small></div>
+    </div>
+  </section>
+
+  <section class="competition wrap" id="concurrents">
+    <div class="head-row">
+      <div><p class="kicker reveal">La concurrence</p><h2 class="reveal" style="--d:1">Ce qui existe aujourd'hui.</h2></div>
+      <p class="lead reveal" style="--d:2">Les outils actuels sont pensés soit pour la santé, soit pour le fitness. Lyftu réunit le kiné et le coach autour du même pratiquant.</p>
+    </div>
+    <div class="compare-card reveal" style="--d:1">
+      <table class="compare">
+        <thead><tr><th scope="col"><span class="sr-only">Critère</span></th><th scope="col" class="is-lyftu"><svg viewBox="0 0 922 322" aria-label="Lyftu"><use href="#logo"/></svg></th><th scope="col">Physitrack<small>kinés, santé</small></th><th scope="col">Trainerize<small>coachs, fitness</small></th><th scope="col">Papier / PDF<small>+ messages</small></th></tr></thead>
+        <tbody>
+          <tr><td>Conçu pour les kinés</td><td class="is-lyftu yes">✓</td><td class="yes">✓</td><td class="no">—</td><td class="txt">Possible</td></tr>
+          <tr><td>Conçu pour les coachs</td><td class="is-lyftu yes">✓</td><td class="no">—</td><td class="yes">✓</td><td class="txt">Possible</td></tr>
+          <tr><td>Kiné et coach dans la même appli</td><td class="is-lyftu yes">✓</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
+          <tr><td>Exercices guidés sur téléphone</td><td class="is-lyftu yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">—</td></tr>
+          <tr><td>Retour du pratiquant au pro</td><td class="is-lyftu yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">—</td></tr>
+          <tr><td>Prix pour le professionnel</td><td class="is-lyftu txt">Bêta en test</td><td class="txt">dès 18,99 $/mois</td><td class="txt">gratuit (1 client), puis dès 10 $/mois</td><td class="txt">gratuit</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="compare-note">Prix publics relevés en décembre 2026 sur les sites de Physitrack et de Trainerize.</p>
+  </section>
+
+  <section class="opinions wrap" id="avis">
+    <div class="head-row">
+      <div><p class="kicker reveal">Les avis</p><h2 class="reveal" style="--d:1">Ce qu'en disent les premiers utilisateurs.</h2></div>
+      <p class="lead reveal" style="--d:2">Les retours recueillis pendant nos entretiens avec des pratiquants et des professionnels.</p>
+    </div>
+    <div class="reviews">
+      <figure class="review reveal" style="--d:1"><span class="sample">EXEMPLE</span><blockquote>J'avais mes exercices sur une feuille que je perdais tout le temps. Là, tout est dans mon téléphone.</blockquote><figcaption><b>Prénom N.</b>Pratiquante en reprise après une blessure</figcaption></figure>
+      <figure class="review reveal" style="--d:2"><span class="sample">EXEMPLE</span><blockquote>Je vois enfin si mes patients font leurs exercices entre deux séances.</blockquote><figcaption><b>Prénom N.</b>Kinésithérapeute</figcaption></figure>
+      <figure class="review reveal" style="--d:3"><span class="sample">EXEMPLE</span><blockquote>Mes clients gardent le rythme même quand on ne se voit pas.</blockquote><figcaption><b>Prénom N.</b>Coach sportif</figcaption></figure>
+    </div>
+    <p class="reviews-note">Témoignages d'exemple, à remplacer par les verbatims des entretiens.</p>
+  </section>
+
+  <section class="film wrap" id="video">
+    <div class="head-row"><div><p class="kicker reveal">En vidéo</p><h2 class="reveal" style="--d:1">Lyftu en mouvement.</h2></div></div>
+    <iframe class="reveal" style="--d:1" data-src="https://www.youtube-nocookie.com/embed/k7alqZDGF68?autoplay=1&amp;mute=1&amp;loop=1&amp;playlist=k7alqZDGF68&amp;playsinline=1&amp;rel=0" title="Vidéo de présentation Lyftu" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+  </section>
+
+  <section class="pro wrap" id="pro">
+    <div class="split">
+      <div><p class="kicker reveal">Professionnels</p><h2 class="reveal" style="--d:1">Pour ceux qui accompagnent.</h2></div>
+      <div>
+        <p class="lead reveal" style="--d:1">Une seule plateforme pour vos programmes et le suivi de vos clients, y compris lorsque vous ne les voyez pas en personne.</p>
+        <ul class="checks">
+          <li class="reveal" style="--d:2">Créer des séances avec vos propres exercices.</li>
+          <li class="reveal" style="--d:3">Inviter vos clients sur Lyftu.</li>
+          <li class="reveal" style="--d:4">Consulter leurs retours et adapter le programme.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="beta wrap" id="beta">
+    <div class="beta-card reveal">
+      <div class="split">
+        <div><p class="kicker">La bêta</p><h2>On reprend&nbsp;?</h2><p class="lead">Découvrez le parcours d'inscription à la future bêta de Lyftu.</p></div>
+        <form class="form" id="form">
+          <div class="name-row"><input type="text" name="prenom" placeholder="Prénom" aria-label="Prénom" autocomplete="given-name" required><input type="text" name="nom" placeholder="Nom" aria-label="Nom" autocomplete="family-name" required></div>
+          <input type="email" name="email" autocomplete="email" placeholder="Votre e-mail" aria-label="Adresse e-mail" required>
+          <select aria-label="Votre profil" required><option value="">Votre profil</option><option>Sportif</option><option>Professionnel</option></select>
+          <button class="btn">Tester l'inscription <span class="arrow">↗</span></button>
+          <p id="feedback" role="status"></p>
+          <small>Prototype : aucune donnée n'est envoyée ni conservée.</small>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer wrap"><svg viewBox="0 0 922 322" aria-label="Lyftu"><use href="#logo"/></svg><span>Projet Lean Startup — 2026</span></footer>
+
+<script>
+document.documentElement.classList.add('js');
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Mode clair / sombre ---------- */
+const themeBtns=[...document.querySelectorAll('.theme-toggle')],themeMeta=document.querySelector('meta[name=theme-color]');
+function applyTheme(th){document.documentElement.dataset.theme=th;themeBtns.forEach(b=>b.setAttribute('aria-label',th==='light'?'Passer en mode sombre':'Passer en mode clair'));themeMeta.content=th==='light'?'#f5f6f2':'#0b0c0b'}
+applyTheme(document.documentElement.dataset.theme||'dark');
+themeBtns.forEach(b=>b.addEventListener('click',()=>{const th=document.documentElement.dataset.theme==='light'?'dark':'light';applyTheme(th);try{localStorage.setItem('lyftu-theme',th)}catch(e){}}));
+
+/* ---------- Menu burger ---------- */
+const burger=document.getElementById('burger'),menu=document.getElementById('menu');
+let menuOpen=false;
+function setMenu(open){
+  menuOpen=open;
+  menu.classList.toggle('open',open);menu.inert=!open;menu.setAttribute('aria-hidden',String(!open));
+  burger.setAttribute('aria-expanded',String(open));burger.setAttribute('aria-label',open?'Fermer le menu':'Ouvrir le menu');
+  document.documentElement.classList.toggle('menu-open',open);
+  if(open)setTimeout(()=>menu.querySelector('a').focus({preventScroll:true}),60);
+}
+burger.addEventListener('click',()=>{setMenu(!menuOpen);if(!menuOpen)burger.focus({preventScroll:true})});
+menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setMenu(false)));
+addEventListener('keydown',e=>{
+  if(!menuOpen)return;
+  if(e.key==='Escape'){setMenu(false);burger.focus({preventScroll:true});return}
+  if(e.key==='Tab'){ // focus maintenu dans le menu
+    const f=[burger,...menu.querySelectorAll('a,button')],i=f.indexOf(document.activeElement);
+    if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}
+  }
+});
+addEventListener('touchmove',e=>{if(menuOpen&&!e.target.closest('.menu-panel'))e.preventDefault()},{passive:false});
+
+/* ---------- Apparition au scroll ---------- */
+const reveals=document.querySelectorAll('.reveal');
+if('IntersectionObserver' in window&&!reduceMotion){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15,rootMargin:'0px 0px -6% 0px'});
+  reveals.forEach(r=>io.observe(r));
+}else reveals.forEach(r=>r.classList.add('in'));
+
+/* ---------- Vidéo YouTube chargée seulement quand elle est visible ---------- */
+const player=document.querySelector('.film iframe');
+if('IntersectionObserver' in window){
+  new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!player.src)player.src=player.dataset.src;else if(!e.isIntersecting&&player.hasAttribute('src'))player.removeAttribute('src')}),{threshold:.25}).observe(player);
+}else player.src=player.dataset.src;
+
+/* ---------- Le trait (plan de travail 13) qui parcourt toute la page ---------- */
+const DA=[[60,392],[62,364],[73,339],[93,319],[118,306],[145,299],[173,297],[200,302],[226,314],[246,334],[260,358],[270,384],[276,411],[280,439],[281,467],[280,496],[276,523],[271,551],[263,578],[253,604],[241,630],[227,654],[212,678],[195,700],[176,721],[153,736],[125,736],[103,719],[88,695],[80,669],[78,641],[82,613],[90,586],[101,560],[114,535],[128,510],[142,487],[158,463],[174,440],[190,417],[206,394],[223,371],[240,349],[258,327],[276,305],[294,284],[313,264],[333,244],[355,226],[377,209],[401,193],[426,180],[452,170],[480,166],[506,175],[523,197],[532,223],[535,251],[532,279],[525,306],[515,332],[503,358],[490,383],[478,408],[467,434],[459,461],[455,489],[457,517],[467,544],[486,563],[513,567],[540,559],[565,546],[587,528],[607,508],[624,486],[639,462],[653,438],[668,414],[682,389],[697,366],[714,343],[732,322],[754,305],[780,293],[808,290],[835,295],[859,311],[871,335],[873,363],[868,391],[860,418],[850,444],[838,470],[825,494],[811,519],[798,544],[786,569],[776,596],[770,623],[766,651],[766,679],[770,707],[780,733],[798,754],[825,763],[825,763]];
+const trail=document.getElementById('trail'),tpath=document.getElementById('trail-path'),tdot=document.getElementById('trail-dot');
+const finePointer=matchMedia('(hover: hover) and (pointer: fine)').matches;
+let PX=new Float32Array(0),PY=PX,NX=PX,NY=PX,OF=PX,TG=PX,TB=PX,KR=PX,CUM=PX,RMAX=PX,lastT=0;
+let total=0,heroLen=0,curLen=0,introStart=null,introDone=false,deformed=false;
+const INTRO_MS=2600;
+
+/* Une seule B-spline cubique uniforme pour tout le parcours : courbure continue, aucune cassure */
+function bspline(C,step){
+  const P=[C[0],C[0],...C,C[C.length-1],C[C.length-1]],out=[],seg=[];
+  for(let i=0;i<P.length-3;i++){
+    const p0=P[i],p1=P[i+1],p2=P[i+2],p3=P[i+3];
+    const n=Math.max(2,Math.ceil(Math.hypot(p2[0]-p1[0],p2[1]-p1[1])/step));
+    for(let k=0;k<n;k++){
+      const t=k/n,t2=t*t,t3=t2*t;
+      const b0=(1-t)*(1-t)*(1-t)/6,b1=(3*t3-6*t2+4)/6,b2=(-3*t3+3*t2+3*t+1)/6,b3=t3/6;
+      out.push([b0*p0[0]+b1*p1[0]+b2*p2[0]+b3*p3[0],b0*p0[1]+b1*p1[1]+b2*p2[1]+b3*p3[1]]);seg.push(i);
+    }
+  }
+  out.push(C[C.length-1]);seg.push(P.length-3);
+  return {pts:out,seg};
+}
+/* Points de contrôle d'une boucle (trochoïde échantillonnée), penchée comme celle de la DA */
+function loopCtrl(mid,y,h,dir,tiltDeg){
+  const pts=[],a=h*.2,b=h*.56,th=tiltDeg*Math.PI/180,c=Math.cos(th),s=Math.sin(th);
+  for(let i=1;i<12;i++){
+    const t=-Math.PI+2*Math.PI*i/12,x=dir*(a*t-b*Math.sin(t)),yy=-b*(1+Math.cos(t));
+    pts.push([mid+x*c-yy*s*dir,y+x*s*dir+yy*c]);
+  }
+  return pts;
+}
+
+function build(){
+  const W=document.documentElement.clientWidth;
+  trail.style.height='0px';
+  const H=document.documentElement.scrollHeight;
+  trail.setAttribute('width',W);trail.setAttribute('height',H);trail.style.width=W+'px';trail.style.height=H+'px';trail.setAttribute('viewBox','0 0 '+W+' '+H);
+  const sw=Math.max(12,Math.min(32,W*.021));
+  tpath.style.strokeWidth=sw;tdot.setAttribute('r',sw*.62);
+  const lane=Math.max(sw*1.05,Math.min(W*.03,54));
+  const R=Math.max(60,Math.min(W*.11,170));         // longueur des bras de virage (rayon apparent ≈ R/2)
+  const LH=Math.max(74,Math.min(W*.14,230));        // taille des boucles
+  const top=el=>el.getBoundingClientRect().top+scrollY;
+  const C=[];const add=a=>a.forEach(p=>C.push(p));
+  const rightX=W-lane,leftX=lane,laneX=s=>s>0?rightX:leftX;
+  const run=(x,yA,yB)=>{if(yB<=yA+8)return;const n=Math.max(1,Math.round((yB-yA)/220));for(let k=1;k<=n;k++)C.push([x,yA+(yB-yA)*k/n])};
+
+  /* 1. Hero : le motif de la DA, coupé à son dernier creux pour repartir vers l'avant */
+  const hero=document.querySelector('.hero'),hT=top(hero),hH=hero.offsetHeight;
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;DA.forEach(([x,y])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)});
+  const portrait=W<hH*.8,endX=rightX-R*1.25;
+  let sy,sx;
+  if(portrait){sy=sx=(hH*.52)/(y1-y0)}
+  else{sy=Math.min(hH*.68/(y1-y0),(endX+sw*2)/(x1-x0));sx=Math.min(sy*1.4,(endX+sw*2)/(x1-x0))}
+  const ox=endX-x1*sx,oy=hT+hH*.43-(y0+y1)/2*sy;
+  const map=([x,y])=>[ox+x*sx,oy+y*sy];
+  // départ : on retire le petit crochet de l'extrémité du motif et on prolonge le trait
+  // exactement dans sa direction jusqu'au bord de l'écran (tangente continue, aucune cassure)
+  const DAm=DA.slice(2).map(map),s0=DAm[0],s1=DAm[2];
+  let tx=s0[0]-s1[0],ty=s0[1]-s1[1];const tl=Math.hypot(tx,ty)||1;tx/=tl;ty/=tl;
+  const lead=Math.max(sw*4,(s0[0]+sw*4)/Math.max(.25,-tx||.25));
+  for(let k=6;k>=1;k--)C.push([s0[0]+tx*lead*k/6,s0[1]+ty*lead*k/6]);
+  add(DAm);
+  const V=C[C.length-1];
+  const secs=[...document.querySelectorAll('main>section')];
+  const geo=secs.map(sec=>{const t=top(sec),padTop=parseFloat(getComputedStyle(sec).paddingTop)||120;return{t,padTop,Y:t+padTop*.42,tilt:Math.min(R*.25,padTop*.12)}});
+  /* sortie du hero : le trait file vers la droite et plonge dans le couloir par un virage large
+     (bras égaux, jamais plus courts que la place disponible : pas d'angle serré) */
+  const room=(geo[0].Y-geo[0].tilt)-V[1];
+  const a1=Math.min(R,(rightX-V[0])*.75),a2=Math.max(24,Math.min(R,room/2-4));
+  C.push([rightX-a1,V[1]]);C.push([rightX,V[1]]);C.push([rightX,V[1]+a2]);
+  const heroCtrl=C.length-1;
+
+  /* 2. Section après section : couloir, virage arrondi, boucle dans la marge, virage, couloir opposé */
+  let side=1;
+  geo.forEach((g,i)=>{
+    const {Y,tilt}=g,X=laneX(side),dir=-side,last=i===secs.length-1;
+    const prevY=C[C.length-1][1],cy=Y-tilt,arm=Math.max(24,Math.min(R,cy-prevY));
+    run(X,prevY,cy-arm);
+    C.push([X,cy]);                                              // sommet du virage, arrondi par la B-spline
+    C.push([X+dir*arm,cy]);
+    if(last){
+      const cx=W/2;C.push([cx-dir*LH*1.1,cy+tilt*.4]);
+      add(loopCtrl(cx,Y,LH,dir,12));
+      C.push([cx+dir*LH*1.1,Y+LH*.02]);C.push([cx+dir*LH*1.5,Y+LH*.04]);
+      return;
+    }
+    const nx=laneX(-side);
+    // la boucle se place entre les deux virages, sans jamais déborder sur eux
+    const xa=X+dir*arm,xb=nx-dir*R,free=Math.abs(xb-xa);
+    const span=LH*.2*Math.PI,app=Math.min(span*1.5,Math.max(span*1.05,free/2-span*.2));
+    const shift=Math.max(0,free/2-app)*((i%3)-1)*.8;
+    const cx=(xa+xb)/2+dir*shift;
+    C.push([cx-dir*app,Y-tilt*.45]);
+    add(loopCtrl(cx,Y,LH,dir,i%2?-14:14));
+    C.push([cx+dir*app,Y+tilt*.45]);
+    C.push([xb,Y+tilt]);
+    C.push([nx,Y+tilt]);                                         // sommet du virage
+    const nextCy=i+1<geo.length?geo[i+1].Y-geo[i+1].tilt:H;
+    C.push([nx,Y+tilt+Math.max(24,Math.min(R,(nextCy-(Y+tilt))/2))]);
+    side=-side;
+  });
+
+  /* 3. Échantillonnage dense de la courbe */
+  const {pts:D,seg}=bspline(C,4);
+  const n=D.length;
+  PX=new Float32Array(n);PY=new Float32Array(n);NX=new Float32Array(n);NY=new Float32Array(n);OF=new Float32Array(n);TG=new Float32Array(n);TB=new Float32Array(n);KR=new Float32Array(n);CUM=new Float32Array(n);RMAX=new Float32Array(n);
+  let acc=0,m=-1e9,heroIdx=n-1,found=false;
+  for(let i=0;i<n;i++){
+    PX[i]=D[i][0];PY[i]=D[i][1];
+    if(i)acc+=Math.hypot(PX[i]-PX[i-1],PY[i]-PY[i-1]);
+    CUM[i]=acc;m=Math.max(m,PY[i]);RMAX[i]=m;
+    if(!found&&seg[i]>=heroCtrl&&PY[i]>=hT+hH*.9){heroIdx=i;found=true}
+  }
+  for(let i=0;i<n;i++){
+    const a=D[Math.max(0,i-4)],c=D[i],b=D[Math.min(n-1,i+4)],tx=b[0]-a[0],ty=b[1]-a[1],l=Math.hypot(tx,ty)||1;NX[i]=-ty/l;NY[i]=tx/l;
+    // rayon de courbure local : la déformation ne peut jamais dépasser une fraction de ce rayon
+    const ab=Math.hypot(b[0]-a[0],b[1]-a[1]),ac=Math.hypot(c[0]-a[0],c[1]-a[1]),cb=Math.hypot(b[0]-c[0],b[1]-c[1]);
+    const cross=Math.abs((c[0]-a[0])*(b[1]-a[1])-(c[1]-a[1])*(b[0]-a[0]));
+    KR[i]=cross<1e-6?1e4:(ab*ac*cb)/(2*cross);
+  }
+  total=acc;heroLen=CUM[heroIdx];
+  tpath.setAttribute('pathLength',total);
+  tpath.style.strokeDasharray=total+' '+(total+10);
+  writePath();
+  if(reduceMotion){curLen=total;introDone=true}
+  paint();
+}
+function writePath(){
+  const n=PX.length;if(!n)return;
+  let d='M'+(PX[0]+NX[0]*OF[0]).toFixed(1)+' '+(PY[0]+NY[0]*OF[0]).toFixed(1);
+  for(let i=1;i<n;i++)d+='L'+(PX[i]+NX[i]*OF[i]).toFixed(1)+' '+(PY[i]+NY[i]*OF[i]).toFixed(1);
+  tpath.setAttribute('d',d);
+}
+function lenForY(y){
+  const n=RMAX.length;if(!n)return 0;
+  if(y<=RMAX[0])return 0;if(y>=RMAX[n-1])return total;
+  let lo=0,hi=n-1;while(lo<hi){const m=(lo+hi)>>1;if(RMAX[m]<y)lo=m+1;else hi=m}
+  return CUM[lo];
+}
+function idxForLen(L){let lo=0,hi=CUM.length-1;while(lo<hi){const m=(lo+hi)>>1;if(CUM[m]<L)lo=m+1;else hi=m}return lo}
+function paint(){
+  tpath.style.strokeDashoffset=Math.max(0,total-curLen);
+  const i=idxForLen(curLen);
+  const o=OF[i]||0;tdot.setAttribute('cx',(PX[i]||0)+(NX[i]||0)*o);tdot.setAttribute('cy',(PY[i]||0)+(NY[i]||0)*o);
+  tdot.style.opacity=curLen>2&&curLen<total-2?1:0;
+}
+
+/* ---------- Souris : position, curseur lumineux, aura du hero ---------- */
+const mouse={cx:-1e4,cy:-1e4,in:false,hover:false};
+const cursor=document.getElementById('cursor'),aura=document.getElementById('aura'),heroEl=document.querySelector('.hero');
+let auraX=0,auraY=0,ringX=-1e4,ringY=-1e4;
+if(finePointer){
+  document.documentElement.classList.add('has-cursor');
+  addEventListener('pointermove',e=>{
+    if(e.pointerType!=='mouse')return;
+    mouse.cx=e.clientX;mouse.cy=e.clientY;mouse.in=true;
+    mouse.hover=!!e.target.closest('a,button,select,input,label,[data-view]');
+  },{passive:true});
+  document.addEventListener('pointerleave',()=>{mouse.in=false});
+  addEventListener('blur',()=>{mouse.in=false});
+}
+
+/* ---------- Défilement doux avec arrêt sur le haut des sections ---------- */
+const smooth=!reduceMotion&&finePointer;
+let sTarget=scrollY,sCur=scrollY,sActive=false;
+const maxScroll=()=>document.documentElement.scrollHeight-innerHeight;
+const clampS=v=>Math.max(0,Math.min(maxScroll(),v));
+function canScrollInside(el,dy){
+  for(let n=el;n&&n!==document.body&&n.nodeType===1;n=n.parentElement){
+    const st=getComputedStyle(n);if(!/(auto|scroll)/.test(st.overflowY))continue;
+    if(n.scrollHeight>n.clientHeight+1&&((dy>0&&n.scrollTop+n.clientHeight<n.scrollHeight-1)||(dy<0&&n.scrollTop>0)))return true;
+  }
+  return false;
+}
+if(smooth){
+  document.documentElement.style.scrollBehavior='auto';
+  addEventListener('wheel',e=>{
+    if(menuOpen){e.preventDefault();return}
+    if(e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||canScrollInside(e.target,e.deltaY))return;
+    e.preventDefault();
+    const d=e.deltaY*(e.deltaMode===1?36:e.deltaMode===2?innerHeight:1);
+    if(!sActive)sTarget=sCur=scrollY;
+    sTarget=clampS(sTarget+d);sActive=true;
+  },{passive:false});
+  addEventListener('keydown',e=>{
+    if(menuOpen)return;
+    if(e.target.closest&&e.target.closest('input,select,textarea'))return;
+    if(e.key===' '&&e.target.closest&&e.target.closest('button,a'))return;
+    const vh=innerHeight;let to=null;
+    if(e.key==='PageDown'||(e.key===' '&&!e.shiftKey))to=sTarget+vh*.88;
+    else if(e.key==='PageUp'||(e.key===' '&&e.shiftKey))to=sTarget-vh*.88;
+    else if(e.key==='ArrowDown')to=sTarget+120;else if(e.key==='ArrowUp')to=sTarget-120;
+    else if(e.key==='Home')to=0;else if(e.key==='End')to=maxScroll();
+    if(to===null)return;
+    e.preventDefault();if(!sActive)sTarget=sCur=scrollY;sTarget=clampS(to);sActive=true;
+  });
+  addEventListener('scroll',()=>{if(!sActive){sTarget=sCur=scrollY}},{passive:true});
+}
+const onScrollUI=()=>document.documentElement.classList.toggle('scrolled',scrollY>110);
+addEventListener('scroll',onScrollUI,{passive:true});onScrollUI();
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
+  const el=document.querySelector(a.getAttribute('href'));if(!el)return;
+  e.preventDefault();
+  const y=a.getAttribute('href')==='#top'?0:el.getBoundingClientRect().top+scrollY;
+  if(smooth){if(!sActive)sTarget=sCur=scrollY;sTarget=clampS(y);sActive=true}
+  else scrollTo({top:y,behavior:reduceMotion?'auto':'smooth'});
+}));
+
+/* ---------- Une seule boucle d'animation ---------- */
+const easeInOut=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function tick(now){
+  const dt=Math.min(.05,lastT?(now-lastT)/1000:1/60);lastT=now;
+  // défilement doux (lissage exponentiel indépendant de la fréquence d'affichage)
+  if(smooth&&sActive){
+    sCur+=(sTarget-sCur)*(1-Math.exp(-dt/.14));
+    if(Math.abs(sTarget-sCur)<.4){sCur=sTarget;sActive=false}
+    scrollTo(0,sCur);
+  }
+  // tracé : intro depuis le tout début, puis suivi du scroll, toujours vers l'avant pendant l'intro
+  if(introStart===null)introStart=now;
+  if(!introDone){
+    const p=Math.min(1,(now-introStart)/INTRO_MS);
+    curLen=heroLen*easeInOut(p);
+    if(p>=1)introDone=true;
+  }else if(!reduceMotion){
+    const target=Math.max(heroLen,lenForY(scrollY+innerHeight*.72));
+    curLen+=(target-curLen)*(1-Math.exp(-dt/.18));
+    if(Math.abs(target-curLen)<.3)curLen=target;
+  }
+  // déformation du trait par la souris : un léger bombement large et doux, sans rebond.
+  // La cible est lissée le long du trait puis bornée par la courbure locale : le trait reste continu.
+  if(finePointer&&PX.length&&!reduceMotion){
+    const n=PX.length,mx=mouse.cx,my=mouse.cy+scrollY,SIG=Math.max(60,Math.min(innerWidth*.05,85)),sig2=2*SIG*SIG,lim=9*SIG*SIG;
+    const A=Math.max(9,Math.min(innerWidth*.009,15));
+    let any=false;
+    TG.fill(0);
+    if(mouse.in){
+      for(let i=0;i<n;i++){
+        const dx=mx-PX[i],dy=my-PY[i],d2=dx*dx+dy*dy;
+        if(d2<lim){const side=dx*NX[i]+dy*NY[i];TG[i]=-(side>=0?1:-1)*A*Math.exp(-d2/sig2);any=true}
+      }
+    }
+    let active=any;
+    if(!active)for(let i=0;i<n;i++)if(OF[i]){active=true;break}
+    if(active){
+      if(any){ // flou gaussien le long du trait (σ ≈ 40 px) pour une cible parfaitement lisse
+        const R=10;for(let pass=0;pass<3;pass++){
+          for(let i=0;i<n;i++){let acc=0,c=0;for(let k=-R;k<=R;k++){const j=i+k;if(j>=0&&j<n){acc+=TG[j];c++}}TB[i]=acc/c}
+          TG.set(TB);
+        }
+        for(let i=0;i<n;i++){const cap=KR[i]*.28;if(TG[i]>cap)TG[i]=cap;else if(TG[i]<-cap)TG[i]=-cap}
+      }
+      const k=1-Math.exp(-dt/.16);  // approche amortie, sans dépassement ni rebond
+      let moving=false;
+      for(let i=0;i<n;i++){const v=OF[i]+(TG[i]-OF[i])*k;OF[i]=Math.abs(v)<.02&&!TG[i]?0:v;if(OF[i])moving=true}
+      writePath();deformed=moving;
+    }else if(deformed){writePath();deformed=false}
+  }
+  paint();
+  // curseur lumineux et aura du hero
+  if(finePointer&&cursor){
+    if(ringX<-1e3){ringX=mouse.cx;ringY=mouse.cy}
+    const kr=1-Math.exp(-dt/.07);ringX+=(mouse.cx-ringX)*kr;ringY+=(mouse.cy-ringY)*kr;
+    cursor.style.setProperty('--x',mouse.cx+'px');cursor.style.setProperty('--y',mouse.cy+'px');
+    cursor.style.setProperty('--rx',ringX+'px');cursor.style.setProperty('--ry',ringY+'px');
+    cursor.classList.toggle('is-hover',mouse.hover);cursor.classList.toggle('is-out',!mouse.in);
+    const hr=heroEl.getBoundingClientRect(),inHero=mouse.in&&mouse.cy>=hr.top&&mouse.cy<=hr.bottom;
+    const ax=mouse.cx-hr.left,ay=mouse.cy-hr.top;
+    if(!aura.dataset.init&&mouse.in){auraX=ax;auraY=ay;aura.dataset.init=1}
+    const ka=1-Math.exp(-dt/.35);auraX+=(ax-auraX)*ka;auraY+=(ay-auraY)*ka;
+    aura.style.transform='translate3d('+(auraX-aura.offsetWidth/2)+'px,'+(auraY-aura.offsetHeight/2)+'px,0)';
+    aura.classList.toggle('on',inHero);
+  }
+  requestAnimationFrame(tick);
+}
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(build,150)});
+build();requestAnimationFrame(tick);
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>{build();setTimeout(build,700)});
+
+/* ---------- Démo interactive de l'application ---------- */
 const app=document.querySelector('#appbody');let view='home',reps=0,seconds=0,running=false,interval=null,completed=false,feeling='';const time=()=>String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
 const coach='<div class="coach"><span class="avatar">ML</span><div><b>Marc L.</b><small>Préparateur physique · profil fictif</small></div></div>';
 function stop(){running=false;clearInterval(interval);interval=null}
@@ -343,4 +892,7 @@ else if(view==='exercise'){app.innerHTML='<span class="tag">SÉANCE / 01</span><
 else if(view==='finish'){app.innerHTML='<span class="tag">MON SUIVI</span><div class="done">'+(completed?'✓':'↗')+'</div><h3 style="text-align:center">'+(completed?'Séance terminée.':'Votre suivi')+'</h3><p class="sub" style="text-align:center">'+(completed?reps+' répétitions · '+time():'Aucune séance terminée dans cette démo.')+'</p><div class="chart" aria-label="Progression illustrative"><div style="height:20%"></div><div style="height:45%"></div><div style="height:38%"></div><div style="height:62%"></div><div style="height:75%"></div></div><p class="sub">Historique illustratif</p><label class="tag" for="feeling">VOTRE RESSENTI</label><select id="feeling" style="width:100%;padding:10px;margin-top:8px;border:1px solid #ccc;background:white"><option value="">Choisir</option><option>Facile</option><option>Correct</option><option>Difficile</option></select><button class="appbutton" data-action="report">Partager mon bilan</button><p class="sub" id="report"></p>';document.querySelector('#feeling').value=feeling}
 else {app.innerHTML='<span class="tag">EXPLORER</span><h3>Les professionnels</h3><p class="sub">Profils fictifs de démonstration.</p>'+coach+'<div class="coach"><span class="avatar">CB</span><div><b>Camille B.</b><small>Coach sportif · profil fictif</small></div></div><div class="coach"><span class="avatar">SL</span><div><b>Sarah L.</b><small>Kinésithérapeute · profil fictif</small></div></div><button class="appbutton" data-action="invite">J’ai déjà un professionnel</button><p class="sub" id="invite"></p>'}}
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go){show(b.dataset.go);return}switch(b.dataset.action){case'plus':reps=Math.min(10,reps+1);render();break;case'minus':reps=Math.max(0,reps-1);render();break;case'timer':if(running){stop()}else{running=true;interval=setInterval(()=>{seconds++;const t=document.querySelector('#timer');if(t)t.textContent=time()},1000)}render();break;case'complete':stop();completed=true;show('finish');break;case'report':feeling=document.querySelector('#feeling').value;document.querySelector('#report').textContent=feeling?'Bilan préparé (démo, aucun envoi).':'Choisissez votre ressenti.';break;case'invite':document.querySelector('#invite').textContent='Dans Lyftu, vous pourrez saisir le code transmis par votre professionnel.';break}});app.addEventListener('change',e=>{if(e.target.id==='feeling')feeling=e.target.value});show('home');document.querySelector('#form').onsubmit=e=>{e.preventDefault();const prenom=e.target.prenom.value.trim();document.querySelector('#feedback').textContent='Merci '+prenom+', parcours de démonstration terminé. Aucune inscription réelle effectuée.'};
-</script></body></html>
+
+</script>
+</body>
+</html>

@@ -34,3 +34,9 @@ Le MVP est disponible sur `http://localhost:4200/`. Le build de production se g�
 
 Le projet est une page statique dans `landing-page/`. Servez ce dossier avec un serveur HTTP local (par exemple `python3 -m http.server` depuis `landing-page/`) pour que la vidéo du hero se charge.
 
+## Direction artistique
+
+Les éléments de la DA sont dans `DA/` : logos (plans de travail 7, 9, 11, 12), motif du trait (plan de travail 13), couleurs (`codecouleur.css` : `#1cec84`, `#defe5a`) et polices.
+La landing utilise Outfit (titres en Bold), copiée dans `landing-page/fonts/`. Elle propose un mode clair et un mode sombre (bouton en haut à droite, choix mémorisé).
+Le trait du plan de travail 13 est une seule courbe continue (B-spline) : il se trace au chargement dans le hero, puis suit le scroll sur toute la page avec une boucle entre chaque section. À la souris, il se bombe très légèrement, sans rebond, pour s'écarter du curseur.
+Sur ordinateur : défilement doux (sans calage forcé sur les sections), menu burger qui apparaît dès que la barre de navigation sort de l'écran, curseur en point lumineux, aura qui suit la souris et lueurs d'ambiance inspirées du plan de travail 9 dans le hero. Sur mobile, le menu burger est toujours visible. Les effets de souris sont désactivés sur écran tactile et si l'utilisateur réduit les animations.
