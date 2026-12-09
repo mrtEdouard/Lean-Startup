@@ -788,16 +788,24 @@ $("#pro-dialog").addEventListener("click", e => { if (e.target === $("#pro-dialo
 const ME_PRO = "jean";
 // Clients fictifs : événements datés par rapport à aujourd'hui (d = décalage en jours).
 const FAKE_CLIENTS = [
-  { key: "hugo", name: "Hugo Lefèvre", face: "assets/img/hugo.png", goal: "Reprise après entorse de cheville", done: 4, total: 8,
+  { key: "hugo", name: "Hugo Lefèvre", face: "assets/img/hugo.png", goal: "Reprendre le football", sport: "football", done: 4, total: 8,
     ev: [{ d: -5, s: "done" }, { d: -3, s: "free" }, { d: -2, s: "done" }, { d: 1, s: "plan" }],
-    hist: [{ d: -2, title: "Proprioception et sauts", min: 28, rpe: 6, note: "Plus aucune douleur en descente." }, { d: -5, title: "Renforcement cheville", min: 24, rpe: 5, note: "" }],
-    share: { feel: true, free: true } },
-  { key: "sarah", name: "Sarah Benoît", face: "assets/img/sarah.png", goal: "Préparation trail 30 km", done: 9, total: 12,
+    hist: [{ d: -2, title: "Proprioception et sauts", min: 28, rpe: 6, note: "Plus aucune gêne en descente." }, { d: -5, title: "Renforcement cheville", min: 24, rpe: 5, note: "" }], share: { feel: true, free: true } },
+  { key: "sarah", name: "Sarah Benoît", face: "assets/img/sarah.png", goal: "Préparer un trail de 30 km", sport: "running", done: 9, total: 12,
     ev: [{ d: -6, s: "done" }, { d: -4, s: "done" }, { d: -1, s: "missed" }, { d: 2, s: "plan" }],
-    hist: [{ d: -4, title: "Sortie longue en côte", min: 95, rpe: 8, note: "Grosse fatigue sur la fin, mollets durs." }, { d: -6, title: "Fractionné court", min: 45, rpe: 7, note: "" }],
-    share: { feel: true, free: false } },
+    hist: [{ d: -4, title: "Sortie longue en côte", min: 95, rpe: 8, note: "Grosse fatigue sur la fin, mollets durs." }, { d: -6, title: "Fractionné court", min: 45, rpe: 7, note: "" }], share: { feel: true, free: false } },
+  { key: "thomas", name: "Thomas Garnier", goal: "Retrouver le rythme du club", sport: "rugby", done: 2, total: 10,
+    ev: [{ d: -2, s: "done" }, { d: 0, s: "done" }, { d: 3, s: "plan" }],
+    hist: [{ d: 0, title: "Gainage et appuis", min: 35, rpe: 5, note: "Bonne séance, rien à signaler." }, { d: -2, title: "Mobilité hanches", min: 25, rpe: 4, note: "" }], share: { feel: true, free: true } },
+  { key: "emma", name: "Emma Roussel", goal: "Reprendre la course après l’été", sport: "running", done: 6, total: 6,
+    ev: [{ d: -6, s: "done" }, { d: -3, s: "done" }],
+    hist: [{ d: -3, title: "Test 5 km", min: 31, rpe: 7, note: "Programme fini, on fait la suite ?" }], share: { feel: true, free: false } },
+  { key: "yanis", name: "Yanis Cherif", goal: "Préparer la saison de tennis", sport: "tennis", done: 3, total: 8,
+    ev: [{ d: -5, s: "done" }, { d: -2, s: "missed" }, { d: 1, s: "plan" }],
+    hist: [{ d: -5, title: "Vitesse et déplacements", min: 40, rpe: 6, note: "" }], share: { feel: false, free: false } },
 ];
 const DAYS1 = ["L", "M", "M", "J", "V", "S", "D"];
+let pdTab = "all", pdQuery = "", pdOpen = null;
 function proClients() {
   const today = iso(), mon = weekKey(today), wk = Array.from({ length: 7 }, (_, k) => addDays(mon, k));
   const list = [], link = state.pros?.[ME_PRO], me = state.profile;
@@ -809,78 +817,95 @@ function proClients() {
     });
     const done = PLAN.filter(p => state.plan[p.id]?.done).sort((a, b) => state.plan[b.id].date.localeCompare(state.plan[a.id].date));
     const hist = done.slice(0, 3).map(p => { const r = state.plan[p.id]; return { date: r.date, title: p.title, min: r.minutes, rpe: sh.feel ? r.rpe : null, note: sh.feel ? r.note : "" } });
-    list.push({ key: "camille", name: [me.name, me.lastName].filter(Boolean).join(" "), first: me.name, face: me.avatar, goal: me.goal, done: done.length, total: PLAN.length, week, hist, share: sh, fresh: hist[0]?.date === today });
+    list.push({ key: "camille", name: [me.name, me.lastName].filter(Boolean).join(" "), face: me.avatar, goal: me.goal, sport: me.sports[0], done: done.length, total: PLAN.length, week, hist, share: sh });
   }
-  FAKE_CLIENTS.forEach(c => list.push({ ...c, first: c.name.split(" ")[0], week: wk.map(d => c.ev.find(e => addDays(today, e.d) === d)?.s || ""), hist: c.hist.map(h => ({ ...h, date: addDays(today, h.d) })), fresh: false }));
-  list.forEach(c => { c.missed = c.week.includes("missed"); c.rpe = c.hist[0]?.rpe ?? null; c.wDone = c.week.filter(x => x === "done").length; c.wDue = c.week.filter(x => x === "done" || x === "missed").length });
-  return list;
+  FAKE_CLIENTS.forEach(c => list.push({ ...c, week: wk.map(d => c.ev.find(e => addDays(today, e.d) === d)?.s || ""), hist: c.hist.map(h => ({ ...h, rpe: c.share.feel ? h.rpe : null, note: c.share.feel ? h.note : "", date: addDays(today, h.d) })) }));
+  list.forEach(c => {
+    c.first = c.name.split(" ")[0]; c.fresh = c.hist[0]?.date === today; c.missed = c.week.includes("missed"); c.rpe = c.hist[0]?.rpe ?? null;
+    c.wDone = c.week.filter(x => x === "done").length; c.wDue = c.week.filter(x => x === "done" || x === "missed").length;
+    c.status = c.fresh ? "new" : c.missed ? "miss" : c.rpe >= 8 ? "hot" : c.done >= c.total ? "end" : "ok";
+  });
+  const rank = { new: 0, miss: 1, hot: 2, end: 3, ok: 4 };
+  return list.sort((a, b) => rank[a.status] - rank[b.status]);
 }
-function gauge(rpe) {
-  if (rpe == null) return `<div class="pv-gauge is-off"><span>Ressenti</span><b>non partagé</b></div>`;
-  const tone = rpe >= 8 ? "hot" : rpe >= 7 ? "warm" : "ok";
-  return `<div class="pv-gauge is-${tone}" aria-label="Ressenti ${rpe} sur 10"><span>Ressenti</span><b>${rpe}<small>/10</small></b><i>${Array.from({ length: 10 }, (_, k) => `<u${k < rpe ? ' class="on"' : ""}></u>`).join("")}</i></div>`;
-}
+const STATUS = { new: ["Nouveau bilan", "is-on"], miss: ["Séance manquée", "is-warn"], hot: ["Effort élevé", "is-hot"], end: ["Programme fini", "is-end"], ok: ["À jour", ""] };
+const isTodo = c => c.status !== "ok";
+function avatar(c, cls = "pd-av") { return `<span class="${cls}">${c.face ? `<img class="face" src="${c.face}" alt="">` : safe(c.name.split(" ").map(w => w[0]).join("").slice(0, 2))}</span>` }
+function rpeCell(r) { return r == null ? `<span class="pd-muted">Non partagé</span>` : `<span class="pd-rpe is-${r >= 8 ? "hot" : r >= 7 ? "warm" : "ok"}"><b>${r}</b>/10</span>` }
+function weekCell(w) { const ti = (new Date().getDay() + 6) % 7; return `<span class="pd-week">${w.map((x, k) => `<i class="${x ? "is-" + x : ""}${k === ti ? " is-today" : ""}" title="${DAYS1[k]}"></i>`).join("")}</span>` }
 function renderProView() {
-  const x = PROS[ME_PRO], clients = proClients(), invites = state.proInvites || [];
-  $("#pv-role").textContent = x.role.toLowerCase(); $("#pv-name").textContent = x.first;
+  const x = PROS[ME_PRO], clients = proClients(), invites = (state.proInvites || []).filter(i => inviteLeft(i) > 0);
+  $("#pd-me").innerHTML = `<img src="assets/img/${x.img}" alt=""><div><b>${x.name}</b><span>${x.role}</span></div>`;
   const today = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
   $("#pv-date").textContent = today.charAt(0).toUpperCase() + today.slice(1);
-  const due = clients.reduce((n, c) => n + c.wDue, 0), dn = clients.reduce((n, c) => n + c.wDone, 0), rp = clients.filter(c => c.rpe != null);
-  const fresh = clients.filter(c => c.fresh).length;
+  const todo = clients.filter(isTodo), due = clients.reduce((n, c) => n + c.wDue, 0), dn = clients.reduce((n, c) => n + c.wDone, 0), rp = clients.filter(c => c.rpe != null);
+  $("#pd-n-todo").textContent = todo.length || ""; $("#pd-n-inv").textContent = invites.length || "";
   $("#pv-kpis").innerHTML = [
-    [clients.length, "clients suivis"],
-    [due ? Math.round(dn / due * 100) + "<small>%</small>" : "–", "des séances prévues faites cette semaine"],
-    [fresh, `bilan${fresh > 1 ? "s" : ""} à lire aujourd’hui`],
-    [rp.length ? (rp.reduce((n, c) => n + c.rpe, 0) / rp.length).toFixed(1).replace(".", ",") + "<small>/10</small>" : "–", "ressenti moyen"],
-  ].map(([v, l]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join("");
+    ["Clients suivis", clients.length, `${invites.length} invitation${invites.length > 1 ? "s" : ""} en attente`],
+    ["Séances faites cette semaine", due ? Math.round(dn / due * 100) + " %" : "–", `${dn} sur ${due} prévues à ce jour`],
+    ["À traiter", todo.length, `${clients.filter(c => c.fresh).length} bilan${clients.filter(c => c.fresh).length > 1 ? "s" : ""} reçu${clients.filter(c => c.fresh).length > 1 ? "s" : ""} aujourd’hui`],
+    ["Ressenti moyen", rp.length ? (rp.reduce((n, c) => n + c.rpe, 0) / rp.length).toFixed(1).replace(".", ",") + "/10" : "–", "dernière séance de chaque client"],
+  ].map(([l, v, sub]) => `<div class="pd-kpi"><span>${l}</span><b>${v}</b><small>${sub}</small></div>`).join("");
+  const tabs = [["all", "Tous", clients.length], ["todo", "À traiter", todo.length], ["ok", "À jour", clients.length - todo.length], ["invite", "Invitations", invites.length]];
+  $("#pv-tabs").innerHTML = tabs.map(([k, l, n]) => `<button role="tab" aria-selected="${k === pdTab}" class="${k === pdTab ? "is-on" : ""}" data-pd-tab="${k}">${l}<span>${n}</span></button>`).join("");
+  $$(".pd-nav [data-pd]").forEach(b => b.classList.toggle("is-on", b.dataset.pd === (pdTab === "ok" ? "all" : pdTab)));
+  const q = pdQuery.toLowerCase(), match = n => !q || n.toLowerCase().includes(q);
+  let rows = "";
+  if (pdTab !== "invite") rows += clients.filter(c => (pdTab === "all" || (pdTab === "todo" ? isTodo(c) : !isTodo(c))) && match(c.name)).map(c => {
+    const [lbl, cls] = STATUS[c.status], h = c.hist[0];
+    return `<tr data-client="${c.key}" tabindex="0">
+      <td><div class="pd-cl">${avatar(c)}<div><b>${safe(c.name)}</b><span>${safe(c.goal)}</span></div></div></td>
+      <td><span class="mk-tag ${cls}">${lbl}</span></td>
+      <td><div class="pd-prog"><span class="pro-bar"><i style="--w:${Math.round(c.done / c.total * 100)}%"></i></span><span>${c.done}/${c.total}</span></div></td>
+      <td>${weekCell(c.week)}</td>
+      <td>${h ? `<b class="pd-last">${h.title}</b><span class="pd-muted">${h.date === iso() ? "aujourd’hui" : dateLabel(h.date)} · ${h.min} min</span>` : `<span class="pd-muted">–</span>`}</td>
+      <td>${rpeCell(c.rpe)}</td>
+      <td><span class="pd-chev" aria-hidden="true"></span></td></tr>`;
+  }).join("");
+  if (pdTab === "all" || pdTab === "invite") rows += invites.filter(i => match(i.name)).map(i => `<tr class="is-invite">
+      <td><div class="pd-cl">${avatar({ name: i.name })}<div><b>${safe(i.name)}</b><span>Code ${i.code}</span></div></div></td>
+      <td><span class="mk-tag">Invitation envoyée</span></td><td colspan="3"><span class="pd-muted">Expire dans ${inviteLeft(i)} jour${inviteLeft(i) > 1 ? "s" : ""} · rien n’est partagé avant son accord</span></td>
+      <td colspan="2"><button class="pv-act" data-toast="Lien renvoyé à ${safe(i.name)} (démo).">Renvoyer</button></td></tr>`).join("");
+  $("#pv-rows").innerHTML = rows || `<tr><td colspan="7" class="pd-empty">${pdTab === "invite" ? "Aucune invitation en attente. Invite un client avec le bouton en haut." : "Aucun client ne correspond."}</td></tr>`;
+  if (state.pros?.[ME_PRO]?.status !== "linked" && pdTab !== "invite") $("#pv-rows").insertAdjacentHTML("beforeend", `<tr><td colspan="7" class="pd-empty">${safe(state.profile.name)} a arrêté le partage : tu ne vois plus ses nouvelles séances.</td></tr>`);
 
-  // À traiter : ce qui demande une action du pro aujourd'hui, une ligne par client.
-  const face = c => `<span class="pv-tpic">${c.face ? `<img class="face" src="${c.face}" alt="">` : safe(c.name.split(" ").map(w => w[0]).join(""))}</span>`;
-  const todo = [];
-  clients.filter(c => c.fresh).forEach(c => todo.push(`<li>${face(c)}<div><p><b>${safe(c.first)}</b> a terminé « ${c.hist[0].title} »${c.rpe != null ? ` et note l’effort à ${c.rpe}/10` : ""}.</p><span>Bilan reçu aujourd’hui</span></div><button class="pv-act" data-open-client="${c.key}">Lire le bilan</button></li>`));
-  clients.filter(c => c.missed).forEach(c => { const k = c.week.lastIndexOf("missed"), d = addDays(weekKey(iso()), k);
-    todo.push(`<li>${face(c)}<div><p><b>${safe(c.first)}</b> n’a pas fait sa séance de ${new Intl.DateTimeFormat("fr-FR", { weekday: "long" }).format(new Date(d + "T12:00:00"))}.</p><span>Programme ${c.done}/${c.total}</span></div><button class="pv-act" data-toast="Relance envoyée à ${safe(c.first)} (démo).">Relancer</button></li>`) });
-  clients.filter(c => c.rpe >= 8).forEach(c => todo.push(`<li>${face(c)}<div><p><b>${safe(c.first)}</b> a trouvé « ${c.hist[0].title} » très dure (${c.rpe}/10).</p><span>${c.hist[0].note ? `« ${safe(c.hist[0].note)} »` : "Pense à alléger la suivante"}</span></div><button class="pv-act" data-toast="L’éditeur de programme arrive dans une prochaine version.">Alléger la suite</button></li>`));
-  invites.filter(i => inviteLeft(i) > 0).forEach(i => todo.push(`<li><span class="pv-tpic">${safe(i.name.slice(0, 2).toUpperCase())}</span><div><p>Invitation envoyée à <b>${safe(i.name)}</b>, pas encore acceptée.</p><span>Expire dans ${inviteLeft(i)} jour${inviteLeft(i) > 1 ? "s" : ""}</span></div><button class="pv-act" data-toast="Lien renvoyé à ${safe(i.name)} (démo).">Renvoyer</button></li>`));
-  $("#pv-todo").innerHTML = `<h2>${todo.length ? `Aujourd’hui, ${todo.length === 1 ? "une chose demande" : `${todo.length} choses demandent`} ton attention.` : "Rien d’urgent aujourd’hui."}</h2>
-    ${todo.length ? `<ul>${todo.join("")}</ul>` : `<p class="pv-calm">Tes clients sont à jour. Tu peux préparer la semaine prochaine.</p>`}`;
-
-  const dayLbl = d => dateLabel(d);
-  const todayIdx = (new Date().getDay() + 6) % 7;
-  $("#pv-list").innerHTML = clients.map(c => {
-    const st = c.fresh ? "new" : c.missed ? "miss" : "ok";
-    const chip = c.fresh ? `<span class="mk-tag is-on">Nouveau bilan</span>` : c.missed ? `<span class="mk-tag is-warn">Séance manquée</span>` : `<span class="mk-tag">À jour</span>`;
-    const pic = c.face ? `<img class="face" src="${c.face}" alt="">` : safe(c.name.split(" ").map(w => w[0]).join(""));
-    return `<details class="pv-card is-${st}" id="client-${c.key}"><summary>
-      <div class="pv-who"><span class="pv-pic">${pic}</span><div><p class="pv-name"><b>${safe(c.name)}</b>${chip}</p><p class="pv-goal">${safe(c.goal)}</p></div></div>
-      ${gauge(c.rpe)}
-      <div class="pv-week">${c.week.map((w, k) => `<span class="pv-d${w ? " is-" + w : ""}${k === todayIdx ? " is-today" : ""}"><i></i>${DAYS1[k]}</span>`).join("")}</div>
-      <div class="pv-prog"><div class="pro-bar"><i style="--w:${Math.round(c.done / c.total * 100)}%"></i></div><span>Programme <b>${c.done}/${c.total}</b></span></div>
-      <span class="pv-more" aria-hidden="true"></span></summary>
-      <div class="pv-detail">
-        <p class="label">Dernières séances</p>
-        <ul class="pv-hist">${c.hist.map(h => `<li><time>${dayLbl(h.date)}</time><div><b>${h.title}</b><span>${h.min} min${h.rpe != null ? ` · ressenti ${h.rpe}/10` : ""}</span>${h.note ? `<q>${safe(h.note)}</q>` : ""}</div></li>`).join("") || `<li class="pv-empty">Pas encore de séance.</li>`}</ul>
-        <p class="pv-share">Partagé avec toi : séances${c.share.feel ? " · ressenti et notes" : ""}${c.share.free ? " · activités libres" : ""}${!c.share.feel ? ". Ressenti non partagé par " + safe(c.first) + "." : ""}</p>
-        <div class="pro-actions"><button class="btn btn--ink btn--sm" data-toast="L’éditeur de programme arrive dans une prochaine version.">Ajuster le programme</button><button class="btn btn--ghost-ink btn--sm" data-toast="La messagerie arrive dans une prochaine version.">Écrire à ${safe(c.first)}</button></div>
-      </div></details>`;
-  }).join("") + (state.pros?.[ME_PRO]?.status !== "linked" ? `<p class="pv-left">${safe(state.profile.name)} a arrêté le partage : tu ne vois plus ses nouvelles séances.</p>` : "");
-
-  const last = invites[0];
-  $("#pv-invite").innerHTML = `<svg class="pv-sq" aria-hidden="true"><use href="#squiggle-static"/></svg>
-    <p class="label">Inviter un client</p><h2>Ajoute un client que tu suis déjà.</h2>
-    <form id="pv-form" class="pv-form"><input id="pv-client" placeholder="Prénom du client" required maxlength="40" autocomplete="off"><button class="btn btn--green btn--sm">Créer le lien</button></form>
+  const last = state.proInvites?.[0];
+  $("#pv-invite").innerHTML = `<header class="dialog-head"><div><p class="label">Inviter un client</p><h2>Ajoute un client que tu suis déjà.</h2></div><button type="button" class="icon-btn" data-pv-invite-close aria-label="Fermer">×</button></header>
+    <form id="pv-form" class="pv-form"><input id="pv-client" placeholder="Prénom du client" required maxlength="40" autocomplete="off"><button class="btn btn--ink">Créer le lien</button></form>
     ${last ? `<div class="pv-link"><p>Lien pour <b>${safe(last.name)}</b> · code <b>${last.code}</b></p><code id="pv-url">${location.origin}${location.pathname}?invite=${last.code}</code>
-      <div class="pro-actions"><button class="btn btn--green btn--sm" id="pv-copy">Copier le lien</button>${navigator.share ? `<button class="btn btn--ghost-light btn--sm" id="pv-share">Envoyer…</button>` : ""}</div></div>` : ""}
+      <div class="pro-actions"><button class="btn btn--green btn--sm" id="pv-copy">Copier le lien</button>${navigator.share ? `<button class="btn btn--ghost-ink btn--sm" id="pv-share">Envoyer…</button>` : ""}</div></div>` : ""}
     <p class="pv-fine">Valable ${INVITE_DAYS} jours, une seule fois. Ton client choisit ce que tu verras : tu ne vois rien avant son accord.</p>`;
-  $("#pv-shop").innerHTML = `<p class="label">Ma fiche marketplace</p>
-    <div class="pv-shop-id"><img src="assets/img/${x.img}" alt=""><div><b>${x.spec}</b><span>${x.city} · ${x.where}</span></div></div>
-    <div class="pv-shop-num"><div><b>${x.price} €</b><span>par mois</span></div><div><b>${x.spots}</b><span>places libres</span></div></div>
-    <button class="btn btn--ghost-ink btn--sm" data-pro-open="${ME_PRO}">Voir ma fiche publique</button>`;
+  if (pdOpen) openDrawer(pdOpen, clients);
 }
+function openDrawer(key, clients = proClients()) {
+  const c = clients.find(x => x.key === key); if (!c) { closeDrawer(); return }
+  pdOpen = key; const [lbl, cls] = STATUS[c.status];
+  $("#pd-drawer").innerHTML = `<header class="pd-dh">${avatar(c, "pd-av pd-av--lg")}<div><h2>${safe(c.name)}</h2><p>${safe(c.goal)}</p></div><button class="icon-btn" data-pd-close aria-label="Fermer">×</button></header>
+    <div class="pd-dstats"><div><span>Statut</span><span class="mk-tag ${cls}">${lbl}</span></div><div><span>Programme</span><b>${c.done}/${c.total}</b></div><div><span>Cette semaine</span><b>${c.wDone}/${c.wDue || 0}</b></div><div><span>Ressenti</span>${rpeCell(c.rpe)}</div></div>
+    <p class="label">Semaine</p><div class="pd-dweek">${c.week.map((w, k) => `<span class="${w ? "is-" + w : ""}"><i></i>${DAYS1[k]}</span>`).join("")}</div>
+    <p class="pd-legend"><span><i class="is-done"></i>Faite</span><span><i class="is-plan"></i>Prévue</span><span><i class="is-missed"></i>Manquée</span><span><i class="is-free"></i>Activité libre</span></p>
+    <p class="label">Dernières séances</p>
+    <ul class="pv-hist">${c.hist.map(h => `<li><time>${dateLabel(h.date)}</time><div><b>${h.title}</b><span>${h.min} min${h.rpe != null ? ` · ressenti ${h.rpe}/10` : ""}</span>${h.note ? `<q>${safe(h.note)}</q>` : ""}</div></li>`).join("") || `<li class="pd-muted">Pas encore de séance.</li>`}</ul>
+    <p class="pv-share">Partagé avec toi : séances${c.share.feel ? " · ressenti et notes" : ""}${c.share.free ? " · activités libres" : ""}.${c.share.feel ? "" : ` ${safe(c.first)} ne partage pas son ressenti.`}</p>
+    <div class="pd-dactions"><button class="btn btn--ink btn--sm" data-toast="L’éditeur de programme arrive dans une prochaine version.">Ajuster le programme</button>${c.missed ? `<button class="btn btn--ghost-ink btn--sm" data-toast="Relance envoyée à ${safe(c.first)} (démo).">Relancer</button>` : ""}</div>`;
+  $("#pd-drawer").hidden = false; $("#pd-scrim").hidden = false;
+  $$("#pv-rows tr").forEach(r => r.classList.toggle("is-sel", r.dataset.client === key));
+}
+function closeDrawer() { pdOpen = null; $("#pd-drawer").hidden = true; $("#pd-scrim").hidden = true; $$("#pv-rows tr.is-sel").forEach(r => r.classList.remove("is-sel")) }
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-toast]"); if (t) { e.preventDefault(); notify(t.dataset.toast); return }
-  const o = e.target.closest("[data-open-client]"); if (o) { const d = $("#client-" + o.dataset.openClient); d.open = true; d.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" }) }
+  const tab = e.target.closest("[data-pd-tab]"); if (tab) { pdTab = tab.dataset.pdTab; renderProView(); return }
+  const nav = e.target.closest(".pd-nav [data-pd]"); if (nav) { pdTab = nav.dataset.pd; renderProView(); return }
+  const row = e.target.closest("tr[data-client]"); if (row) { openDrawer(row.dataset.client); return }
+  if (e.target.closest("[data-pd-close],#pd-scrim")) { closeDrawer(); return }
+  if (e.target.closest("[data-pv-invite]")) { $("#pv-invite-dlg").showModal(); $("#pv-client")?.focus(); return }
+  if (e.target.closest("[data-pv-invite-close]")) $("#pv-invite-dlg").close();
 });
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.matches?.("tr[data-client]")) openDrawer(e.target.dataset.client);
+  if (e.key === "Escape" && !$("#pd-drawer").hidden) closeDrawer();
+});
+$("#pv-search").addEventListener("input", e => { pdQuery = e.target.value; renderProView() });
 document.addEventListener("submit", e => {
   if (e.target.id !== "pv-form") return; e.preventDefault();
   const name = $("#pv-client").value.trim(); if (!name) return;
