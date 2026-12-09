@@ -130,7 +130,7 @@ function demoPlan() {
 }
 function demoState() {
   return {
-    profile: { name: "Camille", lastName: "Martin", sports: ["football", "running", "strength"], goal: "Reprendre progressivement", frequency: 4 },
+    profile: { name: "Camille", lastName: "Martin", sports: ["football", "running", "strength"], goal: "Reprendre progressivement", frequency: 4, avatar: "assets/img/camille.png" },
     planStart: iso(), plan: demoPlan(),
     activities: [
       { id: id(), date: iso(-1), sport: "football", duration: 70, intensity: 7, metrics: { goals: 2, assists: 1 }, note: "Bon rythme, aucune gêne sur les changements d'appui." },
@@ -146,6 +146,8 @@ function migrate() {
   if (!state.planStart) state.planStart = iso();
   if (!state.plan) state.plan = demoPlan();
   if (state.profile.lastName === undefined) state.profile.lastName = "";
+  // Démo : visage fictif pour le profil d'exemple (généré, ne représente personne).
+  if (!state.faceSeeded) { if (!state.profile.avatar && state.profile.name === "Camille" && state.profile.lastName === "Martin") state.profile.avatar = "assets/img/camille.png"; state.faceSeeded = true }
   // Démo : deux séances déjà partagées, une fois seulement.
   if (!state.shareSeeded) {
     const last = state.activities.filter(a => a.sport !== "program").sort((a, b) => b.date.localeCompare(a.date))[0];
@@ -416,7 +418,7 @@ function renderProfile() {
   const when = nxt && (planStatus(nxt) === "today" ? "aujourd’hui" : dateLabel(planDate(nxt)));
   $("#pro-card").innerHTML = `
     <p class="label">Mon professionnel</p>
-    <div class="pro-id"><span class="pro-pic">JD</span><div><b>Jean Dupont</b><span>Préparateur physique</span></div></div>
+    <div class="pro-id"><span class="pro-pic"><img class="face" src="assets/img/jean.png" alt="Jean Dupont"></span><div><b>Jean Dupont</b><span>Préparateur physique</span></div></div>
     <blockquote class="pro-quote">« Bonne régularité. Reste à intensité modérée cette semaine. »</blockquote>
     <div class="pro-prog"><div class="pro-bar"><i style="--w:${Math.round(done / PLAN.length * 100)}%"></i></div><span><b>${done}/${PLAN.length}</b> séances du programme</span></div>
     ${nxt ? `<p class="pro-next">Prochaine : <b>${nxt.title}</b>, ${when}</p>` : `<p class="pro-next">Programme terminé.</p>`}
@@ -624,7 +626,7 @@ function renderEnd() {
         <div class="pl-totals"><div><span>Durée</span><strong>${minutes} min</strong></div><div><span>Séries</span><strong>${P.sets}</strong></div><div><span>Répétitions</span><strong>${P.totalReps}</strong></div></div>
       </div>
       <form class="pl-feel" id="pl-feel">
-        ${P.sent ? `<div class="pl-sent"><span class="avatar">JD</span><p style="margin:0">Bilan transmis à <b>Jean Dupont</b>. Il pourra ajuster votre prochaine séance.<br><small style="color:rgba(255,255,255,.5)">Démonstration : rien n’est réellement envoyé.</small></p></div><button type="button" class="btn btn--green btn--wide" data-a="home" style="margin-top:22px">Retour à l’accueil</button>` : `
+        ${P.sent ? `<div class="pl-sent"><span class="avatar"><img class="face" src="assets/img/jean.png" alt="Jean Dupont"></span><p style="margin:0">Bilan transmis à <b>Jean Dupont</b>. Il pourra ajuster votre prochaine séance.<br><small style="color:rgba(255,255,255,.5)">Démonstration : rien n’est réellement envoyé.</small></p></div><button type="button" class="btn btn--green btn--wide" data-a="home" style="margin-top:22px">Retour à l’accueil</button>` : `
         <fieldset><legend>Comment c’était ?</legend><p class="sub">Effort ressenti, de 1 à 10. Votre préparateur le voit avec la séance.</p>
         <div class="rpe" role="radiogroup">${Array.from({ length: 10 }, (_, k) => `<button type="button" data-rpe="${k + 1}" style="--h:${k + 1}" aria-pressed="${P.rpe === k + 1}">${k + 1}</button>`).join("")}</div>
         <div class="rpe-scale"><span>Très facile</span><span>Modéré</span><span>Maximal</span></div></fieldset>
