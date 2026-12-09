@@ -432,13 +432,25 @@ function renderProfile() {
   $("#ig-bio").textContent = `${p.goal} · ${p.sports.map(s => sports[s].label).join(", ")}`;
   const done = PLAN.filter(x => state.plan[x.id]?.done).length, nxt = PLAN.find(x => ["today", "upcoming"].includes(planStatus(x)));
   const when = nxt && (planStatus(nxt) === "today" ? "aujourd’hui" : dateLabel(planDate(nxt)));
+  // Un sportif peut être suivi par plusieurs pros : un carrousel, une carte par pro.
+  const pros = [
+    { first: "Jean", name: "Jean Dupont", role: "Préparateur physique", img: "jean.png", quote: "Bonne régularité. Reste à intensité modérée cette semaine.",
+      body: `<div class="pro-prog"><div class="pro-bar"><i style="--w:${Math.round(done / PLAN.length * 100)}%"></i></div><span><b>${done}/${PLAN.length}</b> séances du programme</span></div>
+        ${nxt ? `<p class="pro-next">Prochaine : <b>${nxt.title}</b>, ${when}</p>` : `<p class="pro-next">Programme terminé.</p>`}`,
+      main: `<button class="btn btn--ink btn--sm" data-go="activities">Voir le programme</button>` },
+    { first: "Léa", name: "Léa Moreau", role: "Kinésithérapeute", img: "lea.png", quote: "Garde 10 minutes de mobilité du genou après chaque séance.",
+      body: `<p class="pro-next">Prochain rendez-vous : <b>bilan du genou au cabinet</b>, ${dateLabel(addDays(iso(), 6))}</p><p class="pro-next">Elle voit tes séances et ton ressenti pour ajuster la rééducation.</p>`,
+      main: "" },
+  ];
   $("#pro-card").innerHTML = `
-    <p class="label">Mon professionnel</p>
-    <div class="pro-id"><span class="pro-pic"><img class="face" src="assets/img/jean.png" alt="Jean Dupont"></span><div><b>Jean Dupont</b><span>Préparateur physique</span></div></div>
-    <blockquote class="pro-quote">« Bonne régularité. Reste à intensité modérée cette semaine. »</blockquote>
-    <div class="pro-prog"><div class="pro-bar"><i style="--w:${Math.round(done / PLAN.length * 100)}%"></i></div><span><b>${done}/${PLAN.length}</b> séances du programme</span></div>
-    ${nxt ? `<p class="pro-next">Prochaine : <b>${nxt.title}</b>, ${when}</p>` : `<p class="pro-next">Programme terminé.</p>`}
-    <div class="pro-actions"><button class="btn btn--ink btn--sm" data-go="activities">Voir le programme</button><button class="btn btn--ghost-ink btn--sm" id="pro-msg">Écrire à Jean</button></div>`;
+    <div class="pro-head"><p class="label">Mes professionnels · ${pros.length}</p><div class="pro-nav"><button data-pro="-1" aria-label="Pro précédent">‹</button><button data-pro="1" aria-label="Pro suivant">›</button></div></div>
+    <div class="pro-track">${pros.map(x => `<article class="pro-slide">
+      <div class="pro-id"><span class="pro-pic"><img class="face" src="assets/img/${x.img}" alt="${x.name}"></span><div><b>${x.name}</b><span>${x.role}</span></div></div>
+      <blockquote class="pro-quote">« ${x.quote} »</blockquote>${x.body}
+      <div class="pro-actions">${x.main}<button class="btn btn--ghost-ink btn--sm" data-msg>Écrire à ${x.first}</button></div></article>`).join("")}</div>
+    <div class="pro-dots">${pros.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>`;
+  const track = $("#pro-card .pro-track");
+  track.addEventListener("scroll", () => { const i = Math.round(track.scrollLeft / track.clientWidth); $$("#pro-card .pro-dots i").forEach((d, k) => d.classList.toggle("on", k === i)) }, { passive: true });
   $("#hl-all-n").textContent = pr.sessions;
   const top = RANKS[RANKS.length - 1][1], at = v => Math.min(100, v / top * 100).toFixed(1) + "%";
   const gap = pr.next ? pr.next[1] - pr.xp : 0, need = Math.ceil(gap / 120);
@@ -460,7 +472,10 @@ function renderProfile() {
     </div>`;
 
 }
-document.addEventListener("click", e => { if (e.target.closest("#pro-msg")) notify("La messagerie avec ton pro arrive dans une prochaine version.") });
+document.addEventListener("click", e => {
+  if (e.target.closest("[data-msg]")) notify("La messagerie avec tes pros arrive dans une prochaine version.");
+  const nb = e.target.closest("[data-pro]"); if (nb) { const t = $("#pro-card .pro-track"); t.scrollBy({ left: t.clientWidth * Number(nb.dataset.pro), behavior: reduceMotion ? "auto" : "smooth" }) }
+});
 $("#avatar-input").addEventListener("change", e => {
   const file = e.target.files[0]; if (!file) return;
   const img = new Image(), url = URL.createObjectURL(file);

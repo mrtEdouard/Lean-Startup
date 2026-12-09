@@ -848,3 +848,17 @@ main{padding-bottom:clamp(48px,8vh,80px)}
 .next-preview .ex-fig{height:auto;aspect-ratio:4/3;border-radius:8px;background:rgba(255,255,255,.08);color:var(--white)}
 .next-preview b{color:var(--green);font-weight:600}
 @media (max-width:760px){.next-preview{gap:6px}.next-preview span{display:none}}
+
+/* Mes professionnels : carrousel */
+.pro-card{gap:12px;overflow:hidden}
+.pro-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pro-nav{display:flex;gap:6px}
+.pro-nav button{display:grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid var(--line,rgba(23,23,23,.14));border-radius:50%;background:none;color:var(--ink);font-size:1.1rem;line-height:1;cursor:pointer}
+.pro-nav button:hover{background:var(--ink);color:var(--white)}
+.pro-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.pro-track::-webkit-scrollbar{display:none}
+.pro-slide{display:grid;gap:14px;align-content:start;flex:0 0 100%;scroll-snap-align:start}
+.pro-dots{display:flex;justify-content:center;gap:6px}
+.pro-dots i{width:6px;height:6px;border-radius:6px;background:var(--paper-2,#e4e2da);transition:width .2s}
+.pro-dots i.on{width:18px;background:var(--ink)}
+.pro-slide{box-sizing:border-box;padding:4px}
