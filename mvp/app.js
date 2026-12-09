@@ -177,6 +177,7 @@ function migrate() {
   }
   if (!state.planStart) state.planStart = iso();
   if (!state.plan) state.plan = demoPlan();
+  resetPlan();
   if (state.profile.lastName === undefined) state.profile.lastName = "";
   // Démo : visage fictif pour le profil d'exemple (généré, ne représente personne).
   if (!state.timeSeeded) {
@@ -208,7 +209,7 @@ $("#onboarding-form").addEventListener("submit", event => {
   const selected = $$("#sport-choices input:checked").map(i => i.value);
   if (!selected.length) { $("#sport-error").textContent = "Choisissez au moins un sport."; return }
   state.profile = { name: $("#name").value.trim(), lastName: $("#lastname").value.trim(), sports: selected, goal: $("#goal").value, frequency: Number($("#frequency").value) };
-  state.activities = seed(selected[0]); state.planStart = iso(); state.plan = demoPlan();
+  state.activities = seed(selected[0]); state.planStart = iso(); state.plan = demoPlan(); delete state.planOverride; if (state.progs) delete state.progs.camille;
   delete state.fresh; migrate(); save(); showApp();
   if (state.pendingInvite) { const k = state.pendingInvite; delete state.pendingInvite; receiveInvite(k) }
 });
@@ -804,6 +805,7 @@ const FAKE_CLIENTS = [
     ev: [{ d: -5, s: "done" }, { d: -2, s: "missed" }, { d: 1, s: "plan" }],
     hist: [{ d: -5, title: "Vitesse et déplacements", min: 40, rpe: 6, note: "" }], share: { feel: false, free: false } },
 ];
+FAKE_CLIENTS.push({ key: "lucas", name: "Lucas Girard", face: "", goal: "Reprendre la musculation", sport: "strength", done: 0, total: 0, ev: [], hist: [], share: { feel: true, free: true } });
 const DAYS1 = ["L", "M", "M", "J", "V", "S", "D"];
 let pdStatus = "all", pdSport = "all", pdQuery = "", pdPage = 0, pdOpen = null;
 const PD_PAGE = 15;
@@ -820,16 +822,21 @@ function proClients() {
     const hist = done.slice(0, 3).map(p => { const r = state.plan[p.id]; return { date: r.date, title: p.title, min: r.minutes, rpe: sh.feel ? r.rpe : null, note: sh.feel ? r.note : "" } });
     list.push({ key: "camille", name: [me.name, me.lastName].filter(Boolean).join(" "), face: me.avatar, goal: me.goal, sport: me.sports[0], done: done.length, total: PLAN.length, week, hist, share: sh });
   }
-  FAKE_CLIENTS.forEach(c => list.push({ ...c, week: wk.map(d => c.ev.find(e => addDays(today, e.d) === d)?.s || ""), hist: c.hist.map(h => ({ ...h, rpe: c.share.feel ? h.rpe : null, note: c.share.feel ? h.note : "", date: addDays(today, h.d) })) }));
+  FAKE_CLIENTS.forEach(c => {
+    const pg = state.progs?.[c.key], x = { ...c, week: wk.map(d => c.ev.find(e => addDays(today, e.d) === d)?.s || ""), hist: c.hist.map(h => ({ ...h, rpe: c.share.feel ? h.rpe : null, note: c.share.feel ? h.note : "", date: addDays(today, h.d) })) };
+    // Programme enregistré par le pro : il remplace le compteur et les séances prévues de la semaine.
+    if (pg) { x.total = pg.sessions.length; x.done = pg.sessions.filter(s => s.done).length; x.goal = pg.goal || x.goal; x.week = x.week.map((w, k) => w || (wk[k] > today && pg.sessions.some(s => !s.done && s.date === wk[k]) ? "plan" : "")) }
+    list.push(x);
+  });
   list.forEach(c => {
     c.first = c.name.split(" ")[0]; c.fresh = c.hist[0]?.date === today; c.missed = c.week.includes("missed"); c.rpe = c.hist[0]?.rpe ?? null;
     c.wDone = c.week.filter(x => x === "done").length; c.wDue = c.week.filter(x => x === "done" || x === "missed").length;
-    c.status = c.fresh ? "new" : c.missed ? "miss" : c.rpe >= 8 ? "hot" : c.done >= c.total ? "end" : "ok";
+    c.status = !c.total ? "noprog" : c.fresh ? "new" : c.missed ? "miss" : c.rpe >= 8 ? "hot" : c.done >= c.total ? "end" : "ok";
   });
-  const rank = { new: 0, miss: 1, hot: 2, end: 3, ok: 4 };
+  const rank = { noprog: 0, new: 1, miss: 2, hot: 3, end: 4, ok: 5 };
   return list.sort((a, b) => rank[a.status] - rank[b.status]);
 }
-const STATUS = { new: ["Nouveau bilan", "is-on"], miss: ["Séance manquée", "is-warn"], hot: ["Effort élevé", "is-hot"], end: ["Programme fini", "is-end"], ok: ["À jour", ""] };
+const STATUS = { noprog: ["Programme à créer", "is-todo"], new: ["Nouveau bilan", "is-on"], miss: ["Séance manquée", "is-warn"], hot: ["Effort élevé", "is-hot"], end: ["Programme fini", "is-end"], ok: ["À jour", ""] };
 const isTodo = c => c.status !== "ok";
 function avatar(c, cls = "pd-av") { return `<span class="${cls}">${c.face ? `<img class="face" src="${c.face}" alt="">` : safe(c.name.split(" ").map(w => w[0]).join("").slice(0, 2))}</span>` }
 function rpeCell(r) { return r == null ? `<span class="pd-muted">Non partagé</span>` : `<span class="pd-rpe is-${r >= 8 ? "hot" : r >= 7 ? "warm" : "ok"}"><b>${r}</b>/10</span>` }
@@ -863,7 +870,7 @@ function renderProView() {
     return `<tr data-client="${c.key}" tabindex="0">
       <td><div class="pd-cl">${avatar(c)}<div><b>${safe(c.name)}</b><span>${safe(c.goal)}</span></div></div></td>
       <td><span class="mk-tag ${cls}">${lbl}</span></td>
-      <td><div class="pd-prog"><span class="pro-bar"><i style="--w:${Math.round(c.done / c.total * 100)}%"></i></span><span>${c.done}/${c.total}</span></div></td>
+      <td>${c.total ? `<div class="pd-prog"><span class="pro-bar"><i style="--w:${Math.round(c.done / c.total * 100)}%"></i></span><span>${c.done}/${c.total}</span></div>` : `<span class="pd-muted">Aucun</span>`}</td>
       <td>${weekCell(c.week)}</td>
       <td>${h ? `<b class="pd-last">${h.title}</b><span class="pd-muted">${h.date === iso() ? "aujourd’hui" : dateLabel(h.date)} · ${h.min} min</span>` : `<span class="pd-muted">–</span>`}</td>
       <td>${rpeCell(c.rpe)}</td>
@@ -890,13 +897,205 @@ function renderProView() {
     <p class="pv-fine">Valable ${INVITE_DAYS} jours, une seule fois. Ton client choisit ce que tu verras : tu ne vois rien avant son accord.</p>`;
   if (pdOpen) openDrawer(pdOpen, clients);
 }
+/* ---------- Éditeur de programme (pro) : ajuster ou créer ---------- */
+const EXLIB = [
+  ["Échauffement dynamique", "jack", "6 min"], ["Fentes arrière contrôlées", "lunge", "3 × 10"], ["Appuis latéraux", "shuffle", "4 × 30 s"],
+  ["Course en aisance", "running", "20 min"], ["Fractions rapides", "running", "8 × 1 min"], ["Squat poids du corps", "strength", "3 × 12"],
+  ["Gainage", "strength", "3 × 40 s"], ["Pompes", "strength", "3 × 8"], ["Conduite de balle", "football", "4 × 2 min"],
+  ["Déplacements fond de court", "tennis", "5 × 40 s"], ["Appuis en contact", "rugby", "4 × 30 s"],
+];
+const W = ["Échauffement dynamique", "jack", "6 min"];
+const TPL = {
+  reprise: { label: "Reprise progressive", desc: "Mobilité, appuis, puis retour à la course.", s: [
+    ["Mobilité et activation", 18, [W, EXLIB[1]]], ["Renforcement et appuis", 22, [W, EXLIB[1], EXLIB[2]]],
+    ["Stabilité et reprise d’appuis", 20, [W, EXLIB[1], EXLIB[2]]], ["Changements de direction", 24, [W, ["Appuis latéraux", "shuffle", "4 × 40 s"], ["Fentes arrière contrôlées", "lunge", "3 × 12"]]],
+    ["Gainage et appuis", 30, [W, EXLIB[6], EXLIB[2]]], ["Retour progressif à la course", 26, [W, ["Course en aisance", "running", "2 × 6 min"], EXLIB[2]]]] },
+  course: { label: "Course à pied", desc: "Aisance, fractionné, renfo coureur.", s: [
+    ["Footing en aisance", 35, [W, ["Course en aisance", "running", "30 min"]]], ["Fractionné court", 40, [W, EXLIB[4], ["Course en aisance", "running", "10 min"]]],
+    ["Renfo coureur", 30, [W, EXLIB[5], EXLIB[1], EXLIB[6]]], ["Sortie longue", 60, [["Course en aisance", "running", "55 min"]]],
+    ["Côtes", 40, [W, ["Fractions en côte", "running", "6 × 45 s"], ["Course en aisance", "running", "10 min"]]]] },
+  force: { label: "Renforcement général", desc: "Bases techniques, haut et bas du corps.", s: [
+    ["Bases et technique", 40, [W, EXLIB[5], EXLIB[1]]], ["Haut du corps", 40, [W, EXLIB[7], ["Rowing élastique", "strength", "3 × 12"], EXLIB[6]]],
+    ["Bas du corps", 45, [W, ["Squat poids du corps", "strength", "4 × 12"], ["Fentes arrière contrôlées", "lunge", "3 × 12"], EXLIB[2]]]] },
+  vide: { label: "Partir de zéro", desc: "Une séance vide, tu construis tout.", s: [["Séance 1", 30, [W]]] },
+};
+const tplFor = sport => sport === "running" ? "course" : sport === "strength" ? "force" : "reprise";
+const dayDiff = (a, b) => Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 864e5);
+const exCopy = e => [e[0], e[1], e[2], e[3] || ""];
+const PLAN0 = JSON.parse(JSON.stringify(PLAN)), SESSION0 = JSON.parse(JSON.stringify(SESSION));
+let PE = null;
+
+// Programme actuel d'un client : celui enregistré, sinon le programme de Camille (réel), sinon un programme de démo cohérent.
+function progOf(c) {
+  if (state.progs?.[c.key]) return state.progs[c.key];
+  if (c.key === "camille") return { sessions: PLAN.map(p => ({ id: p.id, title: p.title, date: planDate(p), min: p.minutes, ex: p.exercises.map(exCopy), done: !!state.plan[p.id]?.done, rpe: state.plan[p.id]?.rpe })) };
+  if (!c.total) return null;
+  const t = TPL[tplFor(c.sport)].s, today = iso(), next = c.ev.filter(e => e.s === "plan").map(e => addDays(today, e.d))[0] || addDays(today, 1);
+  const oldest = c.hist.length ? Math.min(...c.hist.map(h => h.d)) : 0;
+  return { sessions: Array.from({ length: c.total }, (_, k) => {
+    const done = k < c.done, h = done ? c.hist[c.done - 1 - k] : null, [title, min, ex] = t[k % t.length];
+    return { id: id(), title: h?.title || title, min: h?.min || min, ex: ex.map(exCopy), done, rpe: h?.rpe,
+      date: done ? addDays(today, h ? h.d : oldest - 3 * (c.done - c.hist.length - k)) : addDays(next, 3 * (k - c.done)) };
+  }) };
+}
+function openEditor(key, mode) {
+  const c = proClients().find(x => x.key === key); if (!c) return;
+  const cur = progOf(c), create = mode === "new" || !cur;
+  PE = { key, c, create, step: create ? "setup" : "edit", sel: 0, tpl: tplFor(c.sport), freq: 3, start: addDays(iso(), 1), goal: c.goal || "",
+    keep: create && cur ? cur.sessions.filter(s => s.done) : [], before: cur ? JSON.parse(JSON.stringify(cur.sessions)) : [],
+    draft: create ? [] : JSON.parse(JSON.stringify(cur.sessions)), note: "" };
+  if (!create) PE.sel = Math.max(0, PE.draft.findIndex(s => !s.done));
+  renderEditor(); $("#pe-dlg").showModal(); $("#pe-dlg h2")?.focus();
+}
+function buildFromTemplate() {
+  const t = TPL[PE.tpl].s, n = PE.tpl === "vide" ? 1 : Math.max(t.length, PE.freq * 2), step = Math.round(7 / PE.freq);
+  PE.draft = Array.from({ length: n }, (_, k) => { const [title, min, ex] = t[k % t.length]; return { id: id(), title, min, ex: ex.map(exCopy), date: addDays(PE.start, k * step) } });
+  PE.step = "edit"; PE.sel = 0;
+}
+function sessTag(s) {
+  const today = iso();
+  if (s.done) return `<em class="is-done">Faite</em>`;
+  if (s.date < today) return `<em class="is-late">Date passée</em>`;
+  return s.date === today ? `<em class="is-today">Aujourd’hui</em>` : `<em>${dateLabel(s.date)}</em>`;
+}
+function renderEditor() {
+  const { c } = PE, first = c.first, pic = avatar(c, "pe-av");
+  const head = `<header class="pe-head">${pic}<div><p class="label">${PE.create ? (PE.keep.length ? "Nouveau cycle" : "Nouveau programme") : "Ajuster le programme"}</p><h2 tabindex="-1">${safe(c.name)}</h2></div>
+    <button type="button" class="icon-btn pe-x" data-pe-close aria-label="Fermer">×</button></header>`;
+  if (PE.step === "setup") {
+    $("#pe").innerHTML = head + `<div class="pe-setup">
+      <p class="pe-lead">${PE.keep.length ? `${safe(first)} a terminé ses ${PE.keep.length} séances. Prépare la suite.` : `${safe(first)} n’a pas encore de programme. Choisis une base, tu ajusteras chaque séance ensuite.`}</p>
+      <label class="pe-f pe-wide"><span>Objectif</span><input id="pe-goal" value="${safe(PE.goal)}" maxlength="80"></label>
+      <fieldset class="pe-tpls"><legend>Point de départ</legend>${Object.entries(TPL).map(([k, t]) => `<label class="pe-tpl"><input type="radio" name="pe-tpl" value="${k}"${k === PE.tpl ? " checked" : ""}><b>${t.label}</b><span>${t.desc}</span><small>${k === "vide" ? "1 séance" : `${t.s.length} séances types`}</small></label>`).join("")}</fieldset>
+      <div class="pe-row"><label class="pe-f"><span>Première séance</span><input type="date" id="pe-start" value="${PE.start}" min="${iso()}"></label>
+      <label class="pe-f"><span>Séances par semaine</span><select id="pe-freq">${[1, 2, 3, 4, 5].map(n => `<option${n === PE.freq ? " selected" : ""}>${n}</option>`).join("")}</select></label></div>
+    </div><footer class="pe-foot"><span class="pd-muted">Rien n’est envoyé à ${safe(first)} tant que tu n’as pas validé.</span><button class="btn btn--ink" data-pe-build>Construire les séances <span aria-hidden="true">→</span></button></footer>`;
+    return;
+  }
+  const s = PE.draft[PE.sel], ro = s?.done;
+  const list = PE.draft.map((x, k) => `<li><button class="pe-it${k === PE.sel ? " is-on" : ""}${x.done ? " is-done" : ""}" data-pe-sel="${k}"><span class="pe-n">${String(k + 1).padStart(2, "0")}</span><span class="pe-t"><b>${safe(x.title || "Sans titre")}</b><small>${x.ex.length} exercice${x.ex.length > 1 ? "s" : ""} · ${x.min} min</small></span>${sessTag(x)}</button></li>`).join("");
+  const exRows = s ? s.ex.map((e, i) => ro
+    ? `<li class="pe-ex is-ro"><span class="pe-fig">${figure(e[1], true)}</span><div><b>${safe(e[0])}</b><span>${safe(e[2])}</span></div></li>`
+    : `<li class="pe-ex"><span class="pe-fig">${figure(e[1], true)}</span>
+      <div class="pe-exf"><input aria-label="Exercice" data-pe-ex="${i}" data-f="0" value="${safe(e[0])}" maxlength="50"><input aria-label="Dosage" class="pe-dose" data-pe-ex="${i}" data-f="2" value="${safe(e[2])}" maxlength="20" placeholder="3 × 10">
+      <input aria-label="Consigne" class="pe-cue" data-pe-ex="${i}" data-f="3" value="${safe(e[3] || "")}" maxlength="140" placeholder="Consigne pour ${safe(first)} (optionnel)"></div>
+      <div class="pe-tools"><button data-pe-mv="${i},-1" aria-label="Monter"${i ? "" : " disabled"}>↑</button><button data-pe-mv="${i},1" aria-label="Descendre"${i < s.ex.length - 1 ? "" : " disabled"}>↓</button><button data-pe-rm="${i}" aria-label="Retirer">×</button></div></li>`).join("") : "";
+  const ch = changes();
+  $("#pe").innerHTML = head + `<div class="pe-body">
+    <aside class="pe-list"><p class="label">${PE.draft.length} séance${PE.draft.length > 1 ? "s" : ""}${PE.keep.length ? ` · après les ${PE.keep.length} faites` : ""}</p><ol>${list}</ol>
+      <button class="pe-add" data-pe-addsess>+ Ajouter une séance</button></aside>
+    <section class="pe-ed">${!s ? `<p class="pd-muted">Ajoute une première séance.</p>` : ro
+      ? `<div class="pe-ro"><p class="label">Séance faite · ${dateLabel(s.date)}${s.rpe != null ? ` · ressenti ${s.rpe}/10` : ""}</p><h3>${safe(s.title)}</h3>
+          <p class="pd-muted">Une séance faite reste telle quelle : c’est l’historique de ${safe(first)}.</p><ol class="pe-exs">${exRows}</ol>
+          <button class="btn btn--ghost-ink btn--sm" data-pe-dup>Reprendre cette séance en nouvelle séance</button></div>`
+      : `<div class="pe-row pe-meta"><label class="pe-f pe-grow"><span>Titre</span><input id="pe-title" value="${safe(s.title)}" maxlength="50"></label>
+          <label class="pe-f"><span>Date</span><input type="date" id="pe-date" value="${s.date}" min="${iso()}"></label>
+          <label class="pe-f pe-min"><span>Durée</span><span class="pe-unit"><input type="number" id="pe-mins" value="${s.min}" min="5" max="180" step="5"><i>min</i></span></label></div>
+        <ol class="pe-exs">${exRows || `<li class="pd-muted pe-none">Aucun exercice.</li>`}</ol>
+        <div class="pe-lib"><p class="label">Ajouter un exercice</p><div>${EXLIB.map((e, i) => `<button data-pe-lib="${i}">${e[0]}</button>`).join("")}<button data-pe-lib="-1" class="is-own">+ Exercice perso</button></div></div>
+        <button class="pe-del" data-pe-delsess>Supprimer cette séance</button>`}
+    </section></div>
+    <footer class="pe-foot"><label class="pe-note"><span class="sr">Message</span><input id="pe-note" value="${safe(PE.note)}" maxlength="140" placeholder="Un mot pour ${safe(first)} avec cette mise à jour (optionnel)"></label>
+      <span class="pe-ch">${ch.length ? ch.join(" · ") : "Aucun changement"}</span>
+      <button class="btn btn--green" data-pe-save${ch.length || PE.create ? "" : " disabled"}>Envoyer à ${safe(first)}</button></footer>`;
+}
+function changes() {
+  if (PE.create) return [`${PE.draft.length} séance${PE.draft.length > 1 ? "s" : ""}`];
+  const b = new Map(PE.before.map(s => [s.id, JSON.stringify(s)])), ids = new Set(PE.draft.map(s => s.id)), out = [];
+  const add = PE.draft.filter(s => !b.has(s.id)).length, mod = PE.draft.filter(s => b.has(s.id) && b.get(s.id) !== JSON.stringify(s)).length, del = PE.before.filter(s => !ids.has(s.id)).length;
+  const n = (k, w) => `${k} séance${k > 1 ? "s" : ""} ${w}${k > 1 ? "s" : ""}`;
+  if (mod) out.push(n(mod, "modifiée")); if (add) out.push(n(add, "ajoutée")); if (del) out.push(n(del, "retirée"));
+  return out;
+}
+// Le lecteur de séance a besoin de séries / durées : on les lit dans le dosage (« 3 × 10 », « 4 × 30 s », « 6 min »).
+function toPlayer(e) {
+  const d = (e[2] || "").replace(/\s+/g, " ").trim(), x = { name: e[0], fig: e[1], dose: e[2], cue: e[3] || EXCUE[e[0]] || "Mouvement contrôlé, respiration régulière." };
+  let m;
+  if ((m = d.match(/^(\d+) ?[×x] ?(\d+) ?s$/i))) return { ...x, type: "time", sets: +m[1], work: +m[2], rest: 30 };
+  if ((m = d.match(/^(\d+) ?[×x] ?(\d+) ?min$/i))) return { ...x, type: "time", sets: +m[1], work: +m[2] * 60, rest: 60 };
+  if ((m = d.match(/^(\d+) ?[×x] ?(\d+)$/i))) return { ...x, type: "reps", sets: +m[1], reps: +m[2], rest: 45 };
+  if ((m = d.match(/^(\d+) ?min$/i))) return { ...x, type: "time", sets: 1, work: +m[1] * 60 };
+  if ((m = d.match(/^(\d+) ?s$/i))) return { ...x, type: "time", sets: 1, work: +m[1] };
+  return { ...x, type: "reps", sets: 1, reps: 10, rest: 45 };
+}
+const EXCUE = Object.fromEntries(SESSION0.exercises.map(x => [x.name, x.cue]));
+// Programme de Camille : la version du pro remplace le plan affiché côté sportif.
+function resetPlan() {
+  PLAN.splice(0, PLAN.length, ...JSON.parse(JSON.stringify(PLAN0)));
+  Object.assign(SESSION, JSON.parse(JSON.stringify(SESSION0)));
+  if (state.planOverride) applyPlan(state.planOverride);
+}
+function applyPlan(list) {
+  PLAN.splice(0, PLAN.length, ...list.map((s, k) => ({ id: s.id, n: k + 1, offset: dayDiff(state.planStart, s.date), minutes: s.min, title: s.title, exercises: s.ex.map(exCopy), ...(s.id === "s03" ? { live: true } : {}) })));
+  const live = list.find(s => s.id === "s03");
+  if (live && !live.done) { SESSION.title = live.title; SESSION.exercises = live.ex.map(toPlayer) }
+}
+function saveEditor() {
+  const { c } = PE, sessions = [...PE.keep, ...PE.draft].sort((a, b) => a.date.localeCompare(b.date)), ch = changes();
+  state.progs = state.progs || {};
+  state.progs[c.key] = { sessions, updated: Date.now(), goal: PE.goal };
+  if (c.key === "camille") {
+    sessions.forEach(s => { if (state.plan[s.id]) delete state.plan[s.id].moved });
+    state.planOverride = sessions.map(s => ({ ...s, done: undefined }));
+    applyPlan(sessions);
+    const note = PE.note.trim();
+    notifPush({ kind: "info", pro: ME_PRO, text: PE.create ? `Jean t’a préparé un nouveau programme de ${sessions.length - PE.keep.length} séances.${note ? ` « ${note} »` : ""}` : `Jean a ajusté ton programme (${ch.join(", ")}).${note ? ` « ${note} »` : ""}` });
+    renderBell(); render();
+  }
+  save(); $("#pe-dlg").close(); PE = null; renderProView();
+  notify(`Programme envoyé à ${c.first}.`);
+}
+document.addEventListener("click", e => {
+  if (!PE || !e.target.closest("#pe")) return;
+  const s = PE.draft[PE.sel], t = e.target;
+  if (t.closest("[data-pe-close]")) { $("#pe-dlg").close(); return }
+  if (t.closest("[data-pe-build]")) { PE.goal = $("#pe-goal").value.trim(); buildFromTemplate(); renderEditor(); return }
+  const sel = t.closest("[data-pe-sel]"); if (sel) { PE.sel = +sel.dataset.peSel; renderEditor(); return }
+  if (t.closest("[data-pe-addsess]")) {
+    const last = PE.draft[PE.draft.length - 1], d = last ? addDays(last.date > iso() ? last.date : iso(), 2) : addDays(iso(), 1);
+    PE.draft.push({ id: id(), title: "Nouvelle séance", min: 30, ex: [exCopy(W)], date: d }); PE.sel = PE.draft.length - 1; renderEditor(); $("#pe-title")?.select(); return;
+  }
+  if (t.closest("[data-pe-dup]")) { const last = PE.draft[PE.draft.length - 1]; PE.draft.push({ ...JSON.parse(JSON.stringify(s)), id: id(), done: false, rpe: undefined, date: addDays(last.date > iso() ? last.date : iso(), 2) }); PE.sel = PE.draft.length - 1; renderEditor(); return }
+  if (t.closest("[data-pe-delsess]")) { PE.draft.splice(PE.sel, 1); PE.sel = Math.max(0, Math.min(PE.sel, PE.draft.length - 1)); renderEditor(); return }
+  const lib = t.closest("[data-pe-lib]"); if (lib && s) { const i = +lib.dataset.peLib; s.ex.push(i < 0 ? ["Nouvel exercice", "strength", "3 × 10", ""] : exCopy(EXLIB[i])); renderEditor(); const ins = $$("#pe [data-f='0']"); if (i < 0) ins[ins.length - 1]?.select(); return }
+  const mv = t.closest("[data-pe-mv]"); if (mv && s) { const [i, d] = mv.dataset.peMv.split(",").map(Number); [s.ex[i], s.ex[i + d]] = [s.ex[i + d], s.ex[i]]; renderEditor(); return }
+  const rm = t.closest("[data-pe-rm]"); if (rm && s) { s.ex.splice(+rm.dataset.peRm, 1); renderEditor(); return }
+  if (t.closest("[data-pe-save]")) saveEditor();
+});
+document.addEventListener("input", e => {
+  if (!PE || !e.target.closest("#pe")) return;
+  const s = PE.draft[PE.sel], t = e.target;
+  if (t.id === "pe-note") { PE.note = t.value; return }
+  if (t.id === "pe-goal") { PE.goal = t.value; return }
+  if (PE.step === "edit" && s) {
+    if (t.id === "pe-title") s.title = t.value;
+    else if (t.id === "pe-mins") s.min = Math.max(5, Number(t.value) || 5);
+    else if (t.dataset.peEx) s.ex[+t.dataset.peEx][+t.dataset.f] = t.value;
+    else return;
+    // Mise à jour légère : la liste et le compteur de changements, sans redessiner les champs.
+    const it = $(`#pe [data-pe-sel="${PE.sel}"] .pe-t`); if (it) it.innerHTML = `<b>${safe(s.title || "Sans titre")}</b><small>${s.ex.length} exercice${s.ex.length > 1 ? "s" : ""} · ${s.min} min</small>`;
+    const ch = changes(); $("#pe .pe-ch").textContent = ch.length ? ch.join(" · ") : "Aucun changement"; $("#pe [data-pe-save]").disabled = !ch.length && !PE.create;
+  }
+});
+document.addEventListener("change", e => {
+  if (!PE || !e.target.closest("#pe")) return;
+  const t = e.target, s = PE.draft[PE.sel];
+  if (t.name === "pe-tpl") PE.tpl = t.value;
+  else if (t.id === "pe-start") PE.start = t.value || addDays(iso(), 1);
+  else if (t.id === "pe-freq") PE.freq = +t.value;
+  else if (t.id === "pe-date" && s && t.value) { s.date = t.value; PE.draft.sort((a, b) => a.date.localeCompare(b.date)); PE.sel = PE.draft.indexOf(s); renderEditor() }
+});
+$("#pe-dlg").addEventListener("close", () => { PE = null });
+$("#pe-dlg").addEventListener("click", e => { if (e.target === $("#pe-dlg")) $("#pe-dlg").close() });
+
 const PORTRAITS = ["camille", "hugo", "sarah", "thomas", "emma", "yanis"];
 function openDrawer(key, clients = proClients()) {
   const c = clients.find(x => x.key === key); if (!c) { closeDrawer(); return }
   pdOpen = key; const [lbl, cls] = STATUS[c.status];
   const pic = c.face === `assets/img/${c.key}.png` && PORTRAITS.includes(c.key) ? `assets/img/portrait/${c.key}.png` : c.face;
   const mon = weekKey(iso()), ti = (new Date().getDay() + 6) % 7;
-  const rpeBars = c.rpe == null ? `<b class="pdx-off">Non partagé</b>` : `<b>${c.rpe}<small>/10</small></b><span class="pdx-bars is-${c.rpe >= 8 ? "hot" : c.rpe >= 7 ? "warm" : "ok"}">${Array.from({ length: 10 }, (_, k) => `<i${k < c.rpe ? ' class="on"' : ""}></i>`).join("")}</span>`;
+  const prev = c.hist[1]?.rpe, h0 = c.hist[0];
+  const rpeBars = c.rpe == null ? `<b class="pdx-off">${c.hist.length ? "Non partagé" : "–"}</b>` : `<b class="pdx-rpe is-${c.rpe >= 8 ? "hot" : c.rpe >= 7 ? "warm" : "ok"}">${c.rpe}<small>/10</small></b><span class="pdx-sub">effort perçu${prev != null ? ` · ${prev} avant` : ""}</span>`;
   $("#pd-drawer").innerHTML = `
     <div class="pdx-hero">
       <figure class="pdx-pic">${pic ? `<img src="${pic}" alt="">` : `<span class="pdx-ini">${safe(c.name.split(" ").map(w => w[0]).join("").slice(0, 2))}</span>`}</figure>
@@ -905,9 +1104,9 @@ function openDrawer(key, clients = proClients()) {
     </div>
     <div class="pdx-body">
       <dl class="pdx-stats">
-        <div><dt>Programme</dt><dd><b>${c.done}<small>/${c.total}</small></b><span class="pro-bar"><i style="--w:${Math.round(c.done / c.total * 100)}%"></i></span></dd></div>
+        <div><dt>Programme</dt><dd>${c.total ? `<b>${c.done}<small>/${c.total}</small></b><span class="pro-bar"><i style="--w:${Math.round(c.done / c.total * 100)}%"></i></span>` : `<b class="pdx-off">Aucun</b>`}</dd></div>
         <div><dt>Cette semaine</dt><dd><b>${c.wDone}<small>/${c.wDue || 0}</small></b><span class="pdx-sub">séances faites</span></dd></div>
-        <div><dt>Ressenti</dt><dd>${rpeBars}</dd></div>
+        <div><dt>Dernier ressenti</dt><dd>${rpeBars}</dd></div>
         <div><dt>Sport</dt><dd><b class="pdx-txt">${c.sport ? sports[c.sport].label : "–"}</b></dd></div>
       </dl>
       <section class="pdx-sec"><h3>Sa semaine</h3>
@@ -919,7 +1118,7 @@ function openDrawer(key, clients = proClients()) {
       </section>
       <p class="pdx-share"><span>Partagé avec toi</span>${["Séances", c.share.feel && "Ressenti et notes", c.share.free && "Activités libres"].filter(Boolean).map(x => `<em>${x}</em>`).join("")}${c.share.feel ? "" : `<em class="is-off">Ressenti non partagé</em>`}</p>
     </div>
-    <footer class="pdx-foot"><button class="btn btn--ink" data-toast="L’éditeur de programme arrive dans une prochaine version.">Ajuster le programme</button>${c.missed ? `<button class="btn btn--ghost-ink" data-toast="Relance envoyée à ${safe(c.first)} (démo).">Relancer ${safe(c.first)}</button>` : ""}</footer>`;
+    <footer class="pdx-foot">${!c.total ? `<button class="btn btn--green" data-pe-open="${c.key}" data-pe-mode="new">Créer son programme</button>` : c.done >= c.total ? `<button class="btn btn--green" data-pe-open="${c.key}" data-pe-mode="new">Préparer la suite</button><button class="btn btn--ghost-ink" data-pe-open="${c.key}">Voir le programme</button>` : `<button class="btn btn--ink" data-pe-open="${c.key}">Ajuster le programme</button>`}${c.missed ? `<button class="btn btn--ghost-ink" data-toast="Relance envoyée à ${safe(c.first)} (démo).">Relancer ${safe(c.first)}</button>` : ""}</footer>`;
   $("#pd-drawer").hidden = false; $("#pd-scrim").hidden = false;
   $$("#pv-rows tr").forEach(r => r.classList.toggle("is-sel", r.dataset.client === key));
 }
@@ -929,6 +1128,7 @@ document.addEventListener("click", e => {
   const pg = e.target.closest("[data-pd-page]"); if (pg && !pg.disabled) { pdPage = Number(pg.dataset.pdPage); renderProView(); return }
   if (e.target.closest("[data-pd-home]")) { pdStatus = "all"; pdSport = "all"; pdQuery = ""; pdPage = 0; $("#pv-search").value = ""; renderProView(); scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" }); return }
   const row = e.target.closest("tr[data-client]"); if (row) { openDrawer(row.dataset.client); return }
+  const po = e.target.closest("[data-pe-open]"); if (po) { openEditor(po.dataset.peOpen, po.dataset.peMode); return }
   if (e.target.closest("[data-pd-close],#pd-scrim")) { closeDrawer(); return }
   if (e.target.closest("[data-pv-invite]")) { $("#pv-invite-dlg").showModal(); $("#pv-client")?.focus(); return }
   if (e.target.closest("[data-pv-invite-close]")) $("#pv-invite-dlg").close();
