@@ -112,6 +112,13 @@ const PLAN = [
   { id: "s05", n: 5, offset: 5, minutes: 26, title: "Retour progressif à la course", exercises: [["Échauffement dynamique", "jack", "6 min"], ["Course en aisance", "running", "2 × 6 min"], ["Appuis latéraux", "shuffle", "3 × 30 s"]] },
   { id: "s06", n: 6, offset: 8, minutes: 45, title: "Test terrain avec Jean", exercises: [["Bilan en présentiel", "football", "45 min"]] },
 ];
+// Annuaire de démo : pros fictifs. Le code sert au client qui l'ajoute lui-même ; le lien ?invite=CODE vient du pro.
+const PROS = {
+  jean: { first: "Jean", name: "Jean Dupont", role: "Préparateur physique", img: "jean.png", check: "Carte pro d’éducateur sportif vérifiée", code: "JEAN-7Q2M", quote: "Bonne régularité. Reste à intensité modérée cette semaine." },
+  lea: { first: "Léa", name: "Léa Moreau", role: "Kinésithérapeute", img: "lea.png", check: "Numéro RPPS vérifié", code: "LEA-4K7P", quote: "Garde 10 minutes de mobilité du genou après chaque séance." },
+  sami: { first: "Sami", name: "Sami Benali", role: "Coach football", img: "", check: "Carte pro d’éducateur sportif vérifiée", code: "SAMI-9D3F", quote: "Content de te suivre. On cale ta reprise avec le groupe ?" },
+};
+const INVITE_DAYS = 7, H = 36e5;
 const RANKS = [["Reprise", 0], ["Rythme", 300], ["Régulier", 700], ["Solide", 1200], ["Élite", 2000]];
 
 /* ---------- Données de démo ---------- */
@@ -143,6 +150,16 @@ function demoState() {
 }
 function migrate() {
   if (!state.profile) return;
+  if (!state.prosSeeded) {
+    const now = Date.now();
+    state.pros = { jean: { status: "linked", since: iso(-14), share: { feel: true, free: false, peers: true } }, lea: { status: "invited", at: now - 2 * H } };
+    state.notifs = [
+      { id: id(), kind: "invite", pro: "lea", at: now - 2 * H },
+      { id: id(), kind: "info", pro: "jean", text: "Jean a ajouté « Changements de direction » à ton programme.", at: now - 26 * H },
+      { id: id(), kind: "info", pro: "jean", text: "Jean a lu ton bilan de la séance 02.", at: now - 70 * H, read: true },
+    ];
+    state.prosSeeded = true;
+  }
   if (!state.planStart) state.planStart = iso();
   if (!state.plan) state.plan = demoPlan();
   if (state.profile.lastName === undefined) state.profile.lastName = "";
@@ -177,7 +194,8 @@ $("#onboarding-form").addEventListener("submit", event => {
   if (!selected.length) { $("#sport-error").textContent = "Choisissez au moins un sport."; return }
   state.profile = { name: $("#name").value.trim(), lastName: $("#lastname").value.trim(), sports: selected, goal: $("#goal").value, frequency: Number($("#frequency").value) };
   state.activities = seed(selected[0]); state.planStart = iso(); state.plan = demoPlan();
-  delete state.fresh; save(); showApp();
+  delete state.fresh; migrate(); save(); showApp();
+  if (state.pendingInvite) { const k = state.pendingInvite; delete state.pendingInvite; receiveInvite(k) }
 });
 function showApp() { $("#onboarding").hidden = true; $("#app").hidden = false; render() }
 
@@ -230,7 +248,8 @@ function render() {
   $("#summary-name").textContent = [p.name, p.lastName].filter(Boolean).join(" ");
   $("#summary-goal").textContent = p.goal;
   $("#summary-sports").textContent = p.sports.map(s => sports[s].label).join(", ");
-  renderWeek(); renderFilters(); renderTimeline(); renderProfile(); prepareForm();
+  renderWeek(); renderFilters(); renderTimeline(); renderProfile(); renderBell(); prepareForm();
+  $(".next-note").hidden = state.pros?.jean?.status !== "linked";
 }
 function weekLabel() { const start = new Date(), end = new Date(); start.setDate(start.getDate() - ((start.getDay() + 6) % 7)); end.setTime(start.getTime() + 6 * 864e5); const day = new Intl.DateTimeFormat("fr-FR", { day: "numeric" }).format(start), finish = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" }).format(end); return `${day} au ${finish}` }
 function countUp(el, to, suffix = "") {
@@ -432,23 +451,31 @@ function renderProfile() {
   $("#ig-bio").textContent = `${p.goal} · ${p.sports.map(s => sports[s].label).join(", ")}`;
   const done = PLAN.filter(x => state.plan[x.id]?.done).length, nxt = PLAN.find(x => ["today", "upcoming"].includes(planStatus(x)));
   const when = nxt && (planStatus(nxt) === "today" ? "aujourd’hui" : dateLabel(planDate(nxt)));
-  // Un sportif peut être suivi par plusieurs pros : un carrousel, une carte par pro.
-  const pros = [
-    { first: "Jean", name: "Jean Dupont", role: "Préparateur physique", img: "jean.png", quote: "Bonne régularité. Reste à intensité modérée cette semaine.",
-      body: `<div class="pro-prog"><div class="pro-bar"><i style="--w:${Math.round(done / PLAN.length * 100)}%"></i></div><span><b>${done}/${PLAN.length}</b> séances du programme</span></div>
-        ${nxt ? `<p class="pro-next">Prochaine : <b>${nxt.title}</b>, ${when}</p>` : `<p class="pro-next">Programme terminé.</p>`}`,
-      main: `<button class="btn btn--ink btn--sm" data-go="activities">Voir le programme</button>` },
-    { first: "Léa", name: "Léa Moreau", role: "Kinésithérapeute", img: "lea.png", quote: "Garde 10 minutes de mobilité du genou après chaque séance.",
-      body: `<p class="pro-next">Prochain rendez-vous : <b>bilan du genou au cabinet</b>, ${dateLabel(addDays(iso(), 6))}</p><p class="pro-next">Elle voit tes séances et ton ressenti pour ajuster la rééducation.</p>`,
-      main: "" },
-  ];
+  // Un sportif peut être suivi par plusieurs pros : une carte par pro, invitations comprises, puis « Ajouter un pro ».
+  const body = {
+    jean: `<div class="pro-prog"><div class="pro-bar"><i style="--w:${Math.round(done / PLAN.length * 100)}%"></i></div><span><b>${done}/${PLAN.length}</b> séances du programme</span></div>
+      ${nxt ? `<p class="pro-next">Prochaine : <b>${nxt.title}</b>, ${when}</p>` : `<p class="pro-next">Programme terminé.</p>`}`,
+    lea: `<p class="pro-next">Prochain rendez-vous : <b>bilan du genou au cabinet</b>, ${dateLabel(addDays(iso(), 6))}</p>`,
+    sami: `<p class="pro-next">Sami prépare ton premier programme.</p>`,
+  };
+  const slides = proKeys().map(k => {
+    const x = PROS[k], r = state.pros[k], idb = proId(k, r.status === "linked");
+    if (r.status === "linked") return `<article class="pro-slide">${idb}<blockquote class="pro-quote">« ${x.quote} »</blockquote>${body[k] || ""}
+      <div class="pro-actions">${k === "jean" ? `<button class="btn btn--ink btn--sm" data-go="activities">Voir le programme</button>` : ""}<button class="btn btn--ghost-ink btn--sm" data-msg>Écrire à ${x.first}</button></div></article>`;
+    if (r.status === "invited") { const left = inviteLeft(r);
+      return `<article class="pro-slide is-wait">${idb}<p class="pro-next"><b>${x.first} t’invite à partager ton suivi.</b> Rien n’est partagé tant que tu n’as pas accepté.</p><p class="pro-meta">${left > 0 ? `Invitation valable encore ${left} jour${left > 1 ? "s" : ""}` : "Invitation expirée : demande un nouveau lien."}</p>
+      ${left > 0 ? `<div class="pro-actions"><button class="btn btn--ink btn--sm" data-invite="${k}">Voir l’invitation</button></div>` : ""}</article>` }
+    return `<article class="pro-slide is-wait">${idb}<p class="pro-next"><b>Demande envoyée.</b> ${x.first} doit l’accepter avant de voir tes séances.</p><p class="pro-meta">Envoyée ${ago(r.at)}</p></article>`;
+  });
+  slides.push(`<article class="pro-slide pro-add"><p class="pro-next"><b>Ton coach ou ton kiné t’a donné un code ?</b></p>
+    <form class="pro-code" id="pro-code-form"><input id="pro-code" placeholder="Ex. SAMI-9D3F" autocomplete="off" autocapitalize="characters" aria-label="Code du pro"><button class="btn btn--ink btn--sm">Valider</button></form><p class="error" id="pro-code-error"></p>
+    <p class="pro-meta">Tu peux aussi ouvrir le lien d’invitation qu’il t’a envoyé. Pas encore de pro ? La marketplace arrive bientôt.</p></article>`);
+  const n = proKeys().length;
   $("#pro-card").innerHTML = `
-    <div class="pro-head"><p class="label">Mes professionnels · ${pros.length}</p><div class="pro-nav"><button data-pro="-1" aria-label="Pro précédent">‹</button><button data-pro="1" aria-label="Pro suivant">›</button></div></div>
-    <div class="pro-track">${pros.map(x => `<article class="pro-slide">
-      <div class="pro-id"><span class="pro-pic"><img class="face" src="assets/img/${x.img}" alt="${x.name}"></span><div><b>${x.name}</b><span>${x.role}</span></div></div>
-      <blockquote class="pro-quote">« ${x.quote} »</blockquote>${x.body}
-      <div class="pro-actions">${x.main}<button class="btn btn--ghost-ink btn--sm" data-msg>Écrire à ${x.first}</button></div></article>`).join("")}</div>
-    <div class="pro-dots">${pros.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>`;
+    <div class="pro-head"><p class="label">${n === 1 ? "Mon professionnel" : n ? `Mes professionnels · ${n}` : "Mes professionnels"}</p><div class="pro-nav"><button data-pro="-1" aria-label="Précédent">‹</button><button data-pro="1" aria-label="Suivant">›</button></div></div>
+    <div class="pro-track">${slides.join("")}</div>
+    <div class="pro-dots">${slides.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>`;
+  $("#summary-pros").innerHTML = proKeys().filter(k => state.pros[k].status === "linked").map(k => `${PROS[k].name} · ${PROS[k].role.toLowerCase()}`).join("<br>") || "Aucun pour l’instant";
   const track = $("#pro-card .pro-track");
   track.addEventListener("scroll", () => { const i = Math.round(track.scrollLeft / track.clientWidth); $$("#pro-card .pro-dots i").forEach((d, k) => d.classList.toggle("on", k === i)) }, { passive: true });
   $("#hl-all-n").textContent = pr.sessions;
@@ -584,6 +611,114 @@ story.addEventListener("click", e => { const b = e.target.closest("[data-story]"
 document.addEventListener("keydown", e => {
   if (!ST) return;
   if (e.key === "Escape") closeStory(); else if (e.key === "ArrowRight") showSlide(ST.i + 1); else if (e.key === "ArrowLeft") showSlide(ST.i - 1);
+});
+
+/* ---------- Pros : invitations, consentement, notifications ---------- */
+// Côté sportif. Le pro invite par lien (?invite=CODE) : le sportif accepte et choisit ce qu'il partage.
+// Le sportif saisit le code d'un pro : la demande part, le pro l'accepte (simulé ici après quelques secondes).
+function proKeys() { return Object.keys(state.pros || {}).filter(k => PROS[k]) }
+function proPic(k, cls = "pro-pic") { const x = PROS[k]; return `<span class="${cls}">${x.img ? `<img class="face" src="assets/img/${x.img}" alt="">` : x.name.split(" ").map(w => w[0]).join("")}</span>` }
+const CHECK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 10.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function proId(k, manage) { const x = PROS[k]; return `<div class="pro-id">${proPic(k)}<div><b>${x.name}</b><span>${x.role}</span></div>${manage ? `<button class="pro-share" data-manage="${k}" aria-label="Gérer le partage avec ${x.first}">Partage</button>` : ""}</div>` }
+function inviteLeft(r) { return Math.ceil((r.at + INVITE_DAYS * 24 * H - Date.now()) / (24 * H)) }
+function ago(t) { const m = Math.round((Date.now() - t) / 6e4); if (m < 1) return "à l’instant"; if (m < 60) return `il y a ${m} min`; const h = Math.round(m / 60); if (h < 24) return `il y a ${h} h`; const d = Math.round(h / 24); return d === 1 ? "hier" : `il y a ${d} jours` }
+function notifPush(n) { state.notifs = state.notifs || []; state.notifs.unshift({ id: id(), at: Date.now(), ...n }) }
+function dropInvite(k) { state.notifs = (state.notifs || []).filter(n => !(n.kind === "invite" && n.pro === k)) }
+
+function renderBell() {
+  const ns = state.notifs || [], open = ns.filter(n => n.kind === "invite" && state.pros[n.pro]?.status === "invited"), unread = ns.filter(n => n.kind === "info" && !n.read).length + open.length;
+  $("#bell-n").textContent = unread || ""; $("#bell-n").hidden = !unread;
+  $("#bell").setAttribute("aria-label", unread ? `Notifications, ${unread} non lue${unread > 1 ? "s" : ""}` : "Notifications");
+  $("#notif-list").innerHTML = ns.filter(n => n.kind === "info" || state.pros[n.pro]?.status === "invited").map(n => {
+    const x = PROS[n.pro], fresh = n.kind === "invite" || !n.read;
+    const text = n.kind === "invite" ? `<b>${x.name}</b>, ${x.role.toLowerCase()}, veut suivre tes séances.` : safe(n.text);
+    return `<li class="nf${fresh ? " is-new" : ""}">${proPic(n.pro, "nf-pic")}<div><p>${text}</p><span>${ago(n.at)}</span>${n.kind === "invite" ? `<div class="nf-actions"><button class="btn btn--ink btn--sm" data-invite="${n.pro}">Voir l’invitation</button></div>` : ""}</div></li>`;
+  }).join("") || `<li class="nf-empty">Rien de nouveau.</li>`;
+}
+function toggleBell(force) {
+  const panel = $("#notif-panel"), show = force ?? panel.hidden;
+  panel.hidden = !show; $("#bell").setAttribute("aria-expanded", show);
+  if (show) { renderBell(); (state.notifs || []).forEach(n => n.read = true); save(); const c = $("#bell-n"); const inv = (state.notifs || []).filter(n => n.kind === "invite" && state.pros[n.pro]?.status === "invited").length; c.textContent = inv || ""; c.hidden = !inv }
+}
+
+function consentRow(key, title, sub, on, locked) {
+  return `<label class="sw"><span><b>${title}</b><small>${sub}</small></span><input type="checkbox" name="${key}"${on ? " checked" : ""}${locked ? " disabled" : ""}></label>`;
+}
+function openConsent(k, mode) {
+  const x = PROS[k], r = state.pros[k] || {}, sh = r.share || { feel: true, free: false, peers: false };
+  const others = proKeys().filter(o => o !== k && state.pros[o].status === "linked").map(o => PROS[o].first);
+  const head = { invite: "Invitation", request: "Demande de suivi", manage: "Partage" }[mode];
+  const lead = ({
+    invite: () => `<p class="cs-lead"><b>${x.first} veut suivre tes séances sur Lyftu.</b> Choisis ce que ${x.first} pourra voir. Rien n’est partagé avant ton accord.</p><p class="pro-meta">Invitation reçue ${ago(r.at)} · valable encore ${inviteLeft(r)} jours</p>`,
+    request: () => `<p class="cs-lead"><b>Tu demandes à ${x.first} de te suivre.</b> ${x.first} doit accepter. Choisis dès maintenant ce que tu partageras.</p>`,
+    manage: () => `<p class="cs-lead"><b>${x.first} te suit depuis le ${new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" }).format(new Date(r.since + "T12:00:00"))}.</b> Tu peux changer ce que tu partages quand tu veux.</p>`,
+  })[mode]();
+  const verb = mode === "manage" ? "voit" : "verra";
+  const acts = {
+    invite: `<button type="button" class="btn btn--ghost-ink" data-c="refuse">Refuser</button><button class="btn btn--ink" data-c="accept">Accepter et partager</button>`,
+    request: `<button type="button" class="btn btn--ghost-ink" data-c="close">Annuler</button><button class="btn btn--ink" data-c="send">Envoyer la demande</button>`,
+    manage: `<button type="button" class="cs-stop" data-c="stop">Arrêter le partage</button><button class="btn btn--ink" data-c="save">Enregistrer</button>`,
+  }[mode];
+  $("#consent-form").innerHTML = `
+    <header class="dialog-head"><div><p class="label">${head}</p><h2 tabindex="-1">${x.name}</h2></div><button type="button" class="icon-btn" data-c="close" aria-label="Fermer">×</button></header>
+    <div class="cs-pro">${proPic(k)}<div><b>${x.role}</b><span class="cs-check">${CHECK}${x.check}</span></div></div>
+    ${lead}
+    <p class="label cs-h">Ce que ${x.first} ${verb}</p>
+    <div class="cs-rows">
+      ${consentRow("plan", "Tes séances", "Exercices faits, durée, date. Nécessaire au suivi.", true, true)}
+      ${consentRow("feel", "Ton ressenti et tes notes", "La difficulté ressentie et ce que tu écris après chaque séance.", sh.feel)}
+      ${consentRow("free", "Tes activités libres", "Foot, course, muscu… notés dans l’app.", sh.free)}
+      ${others.length ? consentRow("peers", `Échanger avec ${others.join(" et ")}`, `Tes pros peuvent se coordonner sur ton programme.`, sh.peers) : ""}
+    </div>
+    <p class="cs-note">Tu peux modifier ces choix ou arrêter le partage à tout moment depuis ton profil.</p>
+    <footer class="dialog-actions">${acts}</footer>`;
+  $("#consent-form").dataset.pro = k;
+  $("#consent").showModal(); $("#consent-form h2").focus();
+}
+function readShare() { const f = $("#consent-form"); return { feel: !!f.feel?.checked, free: !!f.free?.checked, peers: !!f.peers?.checked } }
+$("#consent-form").addEventListener("click", e => {
+  const b = e.target.closest("[data-c]"); if (!b) return; e.preventDefault();
+  const k = $("#consent-form").dataset.pro, x = PROS[k], c = b.dataset.c;
+  if (c === "close") { $("#consent").close(); return }
+  if (c === "accept") { state.pros[k] = { status: "linked", since: iso(), share: readShare() }; dropInvite(k); notifPush({ kind: "info", pro: k, text: `Tu partages maintenant ton suivi avec ${x.first}.`, read: true }); notify(`${x.name} te suit maintenant.`) }
+  if (c === "refuse") { delete state.pros[k]; dropInvite(k); notify(`Invitation refusée. ${x.first} ne voit rien.`) }
+  if (c === "send") { state.pros[k] = { status: "pending", at: Date.now(), share: readShare() }; notify(`Demande envoyée à ${x.first}.`); setTimeout(settle, 5000) }
+  if (c === "save") { state.pros[k].share = readShare(); notify("Partage mis à jour.") }
+  if (c === "stop") {
+    if (!confirm(`Arrêter le partage avec ${x.name} ? ${x.first} ne verra plus tes nouvelles séances.`)) return;
+    delete state.pros[k]; notifPush({ kind: "info", pro: k, text: `Tu as arrêté le partage avec ${x.first}.`, read: true }); notify(`Partage arrêté avec ${x.first}.`);
+  }
+  save(); $("#consent").close(); render();
+  if (c === "accept") showPro(k);
+});
+// Démo : le pro accepte la demande au bout de quelques secondes.
+function settle() {
+  let changed = false;
+  proKeys().forEach(k => { const r = state.pros[k]; if (r.status === "pending" && Date.now() - r.at >= 4500) { state.pros[k] = { status: "linked", since: iso(), share: r.share }; notifPush({ kind: "info", pro: k, text: `${PROS[k].first} a accepté ta demande et voit maintenant tes séances.` }); notify(`${PROS[k].name} a accepté ta demande.`); changed = true } });
+  if (changed) { save(); render() }
+}
+function showPro(k) { go("profile"); requestAnimationFrame(() => { const t = $("#pro-card .pro-track"), i = proKeys().indexOf(k); if (t && i > 0) t.scrollLeft = t.clientWidth * i }) }
+function receiveInvite(k) {
+  const r = state.pros[k];
+  if (r?.status === "linked") { notify(`${PROS[k].name} te suit déjà.`); return }
+  state.pros[k] = { status: "invited", at: Date.now() }; dropInvite(k); notifPush({ kind: "invite", pro: k }); save(); render();
+  openConsent(k, "invite");
+}
+document.addEventListener("click", e => {
+  if (e.target.closest("#bell")) { toggleBell(); return }
+  const inv = e.target.closest("[data-invite]"); if (inv) { toggleBell(false); openConsent(inv.dataset.invite, "invite"); return }
+  const mg = e.target.closest("[data-manage]"); if (mg) { openConsent(mg.dataset.manage, "manage"); return }
+  if (!e.target.closest("#notif-panel")) toggleBell(false);
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#notif-panel").hidden) { toggleBell(false); $("#bell").focus() } });
+document.addEventListener("submit", e => {
+  if (e.target.id !== "pro-code-form") return; e.preventDefault();
+  const v = $("#pro-code").value.trim().toUpperCase(), k = Object.keys(PROS).find(p => PROS[p].code === v), err = $("#pro-code-error"), r = k && state.pros[k];
+  if (!k) { err.textContent = "Code inconnu. Vérifie-le avec ton pro."; return }
+  if (r?.status === "linked") { err.textContent = `${PROS[k].name} te suit déjà.`; return }
+  if (r?.status === "pending") { err.textContent = `Demande déjà envoyée à ${PROS[k].first}.`; return }
+  err.textContent = "";
+  if (r?.status === "invited") openConsent(k, "invite"); else openConsent(k, "request");
 });
 
 /* ---------- Ajout manuel ---------- */
@@ -759,5 +894,15 @@ document.addEventListener("keydown", e => {
   else if (e.code === "Space") { e.preventDefault(); if (P.phase === "ready") startWork(); else addRep() }
 });
 
-if (state.fresh) $("#onboarding").hidden = false;
-else { if (!state.profile) state = demoState(); migrate(); save(); showApp() }
+// Lien d'invitation envoyé par un pro : ?invite=CODE
+const inviteCode = new URLSearchParams(location.search).get("invite");
+const invited = inviteCode && Object.keys(PROS).find(k => PROS[k].code === inviteCode.toUpperCase());
+if (inviteCode) history.replaceState(null, "", location.pathname + location.hash);
+if (state.fresh) {
+  $("#onboarding").hidden = false;
+  if (invited) { state.pendingInvite = invited; save(); const x = PROS[invited]; $("#onb-invite").innerHTML = `${proPic(invited)}<p><b>${x.name}</b>, ${x.role.toLowerCase()}, t’invite sur Lyftu. Crée ton espace, puis choisis ce que ${x.first} pourra voir.</p>`; $("#onb-invite").hidden = false }
+} else {
+  if (!state.profile) state = demoState(); migrate(); save(); showApp();
+  if (invited) receiveInvite(invited);
+  settle(); setTimeout(settle, 5000);
+}

@@ -23,6 +23,7 @@
       <p class="label">Votre espace</p>
       <h1>Créons votre suivi.</h1>
       <p class="muted">Trois réponses, et votre tableau de bord se cale sur vous.</p>
+      <div class="onb-invite" id="onb-invite" hidden></div>
 
       <div class="field-row"><label class="field"><span>Votre prénom</span><input id="name" placeholder="Camille" autocomplete="given-name" required></label><label class="field"><span>Votre nom</span><input id="lastname" placeholder="Martin" autocomplete="family-name"></label></div>
       <fieldset>
@@ -64,6 +65,10 @@
       </nav>
       <div class="top-actions">
         <span class="demo-flag">Données fictives</span>
+        <div class="notif">
+          <button class="bell" id="bell" aria-expanded="false" aria-controls="notif-panel" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0"/></svg><span class="bell-n" id="bell-n" hidden></span></button>
+          <div class="notif-panel" id="notif-panel" hidden><header><b>Notifications</b></header><ul id="notif-list"></ul></div>
+        </div>
         <button class="me" data-view="profile" aria-label="Mon profil"><span class="me-pic" id="me-pic"></span></button>
       </div>
     </header>
@@ -145,7 +150,7 @@
                 <div><dt>Prénom et nom</dt><dd id="summary-name"></dd></div>
                 <div><dt>Objectif</dt><dd id="summary-goal"></dd></div>
                 <div><dt>Sports</dt><dd id="summary-sports"></dd></div>
-                <div><dt>Professionnels liés</dt><dd>Jean Dupont · préparateur physique<br>Léa Moreau · kinésithérapeute</dd></div>
+                <div><dt>Professionnels liés</dt><dd id="summary-pros"></dd></div>
               </dl>
               <button class="btn btn--ghost-ink" id="reset" data-reset>Réinitialiser les données de démonstration</button>
             </details>
@@ -160,7 +165,7 @@
         <nav class="sf-cols" aria-label="Pied de page">
           <div><p class="sf-h">L’app</p><button data-view="dashboard">Accueil</button><button data-view="activities">Activités</button><button data-view="profile">Profil</button></div>
           <div><p class="sf-h">Le projet</p><a href="/">Découvrir Lyftu</a><a href="/#beta">Rejoindre la bêta</a><a href="/#pro">Je suis un pro</a></div>
-          <div><p class="sf-h">La démo</p><p class="sf-note">Prototype : les données sont fictives et restent dans ton navigateur.</p><button data-reset>Réinitialiser la démo</button></div>
+          <div><p class="sf-h">La démo</p><p class="sf-note">Prototype : les données sont fictives et restent dans ton navigateur.</p><a href="?invite=SAMI-9D3F">Tester un lien d’invitation</a><button data-reset>Réinitialiser la démo</button></div>
         </nav>
       </div>
       <div class="sf-bottom"><span>© 2026 Lyftu · Projet Lean Startup, MyDigitalSchool</span><span>Photos d’exercices : free-exercise-db (domaine public)</span></div>
@@ -191,6 +196,7 @@
       <footer class="dialog-actions"><button type="button" class="btn btn--ghost-ink close">Annuler</button><button class="btn btn--ink">Enregistrer</button></footer>
     </form>
   </dialog>
+  <dialog id="consent" aria-label="Partage avec un professionnel"><form id="consent-form"></form></dialog>
   <div class="toast" id="toast" role="status"></div>
   <script src="app.js"></script>
 </body>
