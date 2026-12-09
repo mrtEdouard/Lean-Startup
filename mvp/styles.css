@@ -1559,27 +1559,43 @@ body.is-pro main{max-width:none;padding-top:0}
 .pro-rv{margin:14px 0 0;font-size:.85rem;color:var(--muted)}
 .pro-rv .linkish{color:var(--ink)}
 /* Ma fiche (pro) */
-.fi-sec{margin-top:36px}
-.fi-h{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px 24px;margin-bottom:16px}
-.fi-h h2{font-size:1.4rem}
-.fi-h p{margin:0;font-size:.85rem;color:var(--muted)}
-.fi-badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
-.fi-b{display:grid;align-content:start;gap:10px;padding:18px;border-radius:18px;background:var(--white);box-shadow:0 0 0 1px var(--line)}
-.fi-bh{display:flex;align-items:center;gap:12px}
-.fi-bh h3{margin:0;font-size:.98rem}
-.fi-bh p{margin:2px 0 0;font-size:.75rem;color:var(--muted)}
-.bdg-i{flex:none;width:40px;height:40px;padding:10px;border-radius:50%;background:var(--paper);fill:var(--muted);box-sizing:border-box}
-.fi-b.is-won .bdg-i{background:var(--ink);fill:var(--green)}
-.fi-b.is-won .fi-bh p{color:var(--green-deep);font-weight:600}
-.fi-desc{margin:0;font-size:.82rem;color:var(--muted)}
-.fi-b ul{display:grid;gap:6px;margin:0;padding:0;list-style:none}
-.fi-b li{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;background:var(--paper);font-size:.8rem}
-.fi-b li small{color:var(--muted);white-space:nowrap}
-.fi-b li.is-ok{background:#e9fbf1}
-.fi-b li.is-ok span::before{content:"✓ ";color:var(--green-deep);font-weight:700}
-.fi-sw{padding:6px 0 0;border:0}
+.fi-top{max-width:900px;padding-bottom:28px;border-bottom:1px solid var(--line-strong)}
+.fi-top .pd-date{margin:0 0 14px}
+.fi-top .linkish{font-weight:500;color:var(--ink)}
+.fi-lead{margin:0;font-size:clamp(1.9rem,3.6vw,3rem);line-height:1.05;letter-spacing:-.03em}
+.fi-lead em{font-style:normal;box-shadow:inset 0 -.32em 0 var(--green)}
+.fi-stats{display:flex;flex-wrap:wrap;gap:6px 28px;margin:22px 0 0;font-size:.92rem;color:var(--muted)}
+.fi-stats b{color:var(--ink);font-weight:600}
+.fi-sec{margin-top:40px;max-width:1100px}
+.fi-sec h2{margin:0 0 6px;font-size:1.35rem}
+.fi-count{font-size:.9rem;color:var(--muted);font-weight:500}
+.fi-rows{margin:12px 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.fi-row{display:grid;grid-template-columns:minmax(220px,1.1fr) 2fr 110px;align-items:center;gap:20px;padding:16px 0;border-bottom:1px solid var(--line)}
+.fi-name{display:flex;align-items:center;gap:12px}
+.fi-name .bdg-i{width:34px;height:34px;padding:8px}
+.fi-row.is-won .bdg-i{background:var(--ink);fill:var(--green)}
+.fi-name b{display:block;font-size:.95rem}
+.fi-name small{display:block;font-size:.78rem;color:var(--muted)}
+.fi-crit{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0;font-size:.84rem;color:var(--muted)}
+.fi-crit b{font-weight:600;color:var(--ink)}
+.fi-crit i{font-style:normal;font-size:.78rem}
+.fi-crit span.is-ok b{color:var(--green-deep)}
+.fi-state{justify-self:end}
+.fi-won{font-size:.8rem;font-weight:600;color:var(--green-deep)}
+.fi-steps{display:flex;gap:3px}
+.fi-steps i{width:16px;height:5px;border-radius:2px;background:var(--paper-2)}
+.fi-steps i.on{background:var(--ink)}
+.fi-sw{padding:0;border:0}
+.fi-note{margin:12px 0 0;font-size:.8rem;color:var(--muted)}
+.fi-note--top{margin:0 0 12px}
+@media (max-width:760px){.fi-row{grid-template-columns:1fr auto;gap:8px 12px}.fi-crit{grid-column:1/-1;grid-row:2}}
 #pd-fiche .rv-list{max-width:760px;padding:4px 22px;border-radius:18px;background:var(--white);box-shadow:0 0 0 1px var(--line)}
 #pd-fiche .rv.is-mine{margin:0 -22px;padding:18px 22px;border-radius:0}
 .mk-badges .bdg-i,.pf-badges .bdg-i{padding:0;border-radius:0;background:none;fill:currentColor}
 .pf-badges li .bdg-i{width:30px;height:30px;padding:7px;border-radius:50%;background:var(--paper)}
 .pf-badges li.is-super .bdg-i{background:var(--ink);fill:var(--green)}
+.fi-name .bdg-i{width:20px;height:20px;padding:0;border-radius:0;background:none;fill:var(--muted)}
+.fi-row.is-won .bdg-i{background:none;fill:var(--green-deep)}
+#pd-fiche .rv-list{max-width:1100px;padding:0;border-radius:0;background:none;box-shadow:none;border-top:1px solid var(--line)}
+#pd-fiche .rv:first-child{border-top:0}
+#pd-fiche .rv.is-mine{margin:0;padding:18px 14px}

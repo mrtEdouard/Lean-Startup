@@ -805,7 +805,7 @@ function reviewsOf(k) {
 }
 function proStats(k) {
   const rv = reviewsOf(k), s = { ...PRO_STATS[k], ...(k === ME_PRO && state.freeCall != null ? { freeCall: state.freeCall } : {}) };
-  s.n = rv.length; s.rating = rv.length ? rv.reduce((n, r) => n + r.stars, 0) / rv.length : 0;
+  s.n = rv.length; s.rating = rv.length ? Math.round(rv.reduce((n, r) => n + r.stars, 0) / rv.length * 10) / 10 : 0;
   return s;
 }
 const rate = r => r.toFixed(1).replace(".", ",");
@@ -816,11 +816,15 @@ const BI = {
   call: '<path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/>',
 };
 const BADGES = [
-  { k: "super", label: "Super Pro", desc: "Les pros les mieux notés et les plus réactifs.", goals: s => [[`Note de ${s.n ? rate(s.rating) : "–"} sur 5`, "4,8 minimum", s.rating >= 4.8], [`${s.n} avis`, "5 minimum", s.n >= 5], [`Réponse en ${respTxt(s.resp)}`, "moins de 24 h", s.resp <= 1440], [`${s.done} suivis menés au bout`, "5 minimum", s.done >= 5]] },
-  { k: "fast", label: "Répond en moins d’1 h", desc: "Temps de réponse médian sur 30 jours.", goals: s => [[`Réponse en ${respTxt(s.resp)}`, "1 h maximum", s.resp <= 60]] },
-  { k: "loyal", label: "Clients fidèles", desc: "Les clients continuent après le premier mois.", goals: s => [[`${s.renew} % continuent`, "70 % minimum", s.renew >= 70]] },
-  { k: "exp", label: "Expérimenté", desc: "Des suivis menés jusqu’à l’objectif.", goals: s => [[`${s.done} suivis menés au bout`, "20 minimum", s.done >= 20]] },
-  { k: "call", label: "Premier appel offert", desc: "L’appel de lancement de 30 min est gratuit.", goals: s => [["Option activée sur ta fiche", "à activer", !!s.freeCall]] },
+  { k: "super", label: "Super Pro", desc: "Les pros les mieux notés et les plus réactifs.", goals: s => [
+    ["Note", "4,8 minimum", s.rating >= 4.8, s.n ? rate(s.rating) : "–", "une note moyenne de 4,8"],
+    ["Avis", "5 minimum", s.n >= 5, s.n, `${5 - s.n} avis de plus`],
+    ["Réponse", "moins de 24 h", s.resp <= 1440, respTxt(s.resp), "des réponses en moins de 24 h"],
+    ["Suivis menés au bout", "5 minimum", s.done >= 5, s.done, `${5 - s.done} suivi${5 - s.done > 1 ? "s" : ""} mené${5 - s.done > 1 ? "s" : ""} au bout`]] },
+  { k: "fast", label: "Répond en moins d’1 h", desc: "Temps de réponse médian sur 30 jours.", goals: s => [["Réponse", "1 h maximum", s.resp <= 60, respTxt(s.resp), "des réponses en moins d’1 h"]] },
+  { k: "loyal", label: "Clients fidèles", desc: "Clients qui continuent après le premier mois.", goals: s => [["Continuent", "70 % minimum", s.renew >= 70, s.renew + " %", `${70 - s.renew} points de clients qui continuent`]] },
+  { k: "exp", label: "Expérimenté", desc: "Suivis menés jusqu’à l’objectif.", goals: s => [["Suivis menés au bout", "20 minimum", s.done >= 20, s.done, `${20 - s.done} suivis menés au bout`]] },
+  { k: "call", label: "Premier appel offert", desc: "L’appel de lancement de 30 min est gratuit.", goals: s => [["Option", "à activer", !!s.freeCall, s.freeCall ? "activée" : "désactivée", "activer l’option"]] },
 ];
 function badgesOf(k) { const s = proStats(k); return BADGES.filter(b => b.goals(s).every(g => g[2])) }
 const badgeIcon = (k, cls = "bdg-i") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${BI[k]}</svg>`;
@@ -836,16 +840,23 @@ function reviewHtml(r, k, pro) {
 }
 // Fiche pro (espace pro) : progression des badges et avis reçus.
 function renderFiche() {
-  const k = ME_PRO, x = PROS[k], s = proStats(k), rv = reviewsOf(k);
+  const k = ME_PRO, s = proStats(k), rv = reviewsOf(k);
+  // Prochain objectif : le badge le plus proche (hors option), Super Pro en priorité à égalité.
+  const next = BADGES.filter(b => b.k !== "call").map(b => ({ b, miss: b.goals(s).filter(g => !g[2]) })).filter(x => x.miss.length).sort((a, c) => a.miss.length - c.miss.length)[0];
+  const lead = next ? `Il te manque ${next.miss.map(g => g[4]).join(" et ")} pour ${next.b.k === "super" ? "devenir" : "obtenir"} <em>${next.b.label}</em>.` : "Tu as tous les badges. Ils sont recalculés chaque semaine : garde le rythme.";
   $("#pd-fiche").innerHTML = `
-    <header class="pd-head"><div><p class="pd-date">Visible par les sportifs dans « Trouver un pro »</p><h1>Ma fiche</h1></div><button class="btn btn--ink" data-pro-open="${k}">Voir ma fiche publique</button></header>
-    <div class="pd-kpis">${[["Note moyenne", s.n ? rate(s.rating) + "/5" : "–", `${s.n} avis`], ["Temps de réponse", respTxt(s.resp), "médiane sur 30 jours"], ["Suivis menés au bout", s.done, "depuis ton arrivée"], ["Clients qui continuent", s.renew + " %", "après le premier mois"]].map(([l, v, sub]) => `<div class="pd-kpi"><span>${l}</span><b>${v}</b><small>${sub}</small></div>`).join("")}</div>
-    <section class="fi-sec"><div class="fi-h"><h2>Badges</h2><p>Ils s’affichent sur ta fiche et dans les résultats. Recalculés chaque semaine.</p></div>
-      <div class="fi-badges">${BADGES.map(b => { const g = b.goals(s), ok = g.filter(x => x[2]).length, won = ok === g.length;
-        return `<article class="fi-b${won ? " is-won" : ""}"><div class="fi-bh">${badgeIcon(b.k)}<div><h3>${b.label}</h3><p>${won ? "Obtenu" : g.length > 1 ? `${ok} critère${ok > 1 ? "s" : ""} sur ${g.length}` : "Pas encore"}</p></div></div>
-          <p class="fi-desc">${b.desc}</p><ul>${g.map(([a, need, m]) => `<li class="${m ? "is-ok" : ""}"><span>${a}</span><small>${need}</small></li>`).join("")}</ul>
-          ${b.k === "call" ? `<label class="sw fi-sw"><span><b>Offrir le premier appel</b></span><input type="checkbox" data-free-call${s.freeCall ? " checked" : ""}></label>` : ""}</article>` }).join("")}</div></section>
-    <section class="fi-sec"><div class="fi-h"><h2>Avis reçus</h2><p>Seuls les sportifs suivis au moins 2 semaines peuvent laisser un avis. Tu peux répondre publiquement.</p></div>
+    <header class="fi-top"><p class="pd-date">Ma fiche marketplace · <button class="linkish" data-pro-open="${k}">voir la version publique</button></p>
+      <h1 class="fi-lead">${lead}</h1>
+      <p class="fi-stats"><span><b>${s.n ? rate(s.rating) : "–"}</b> sur 5, ${s.n} avis</span><span>Réponse en <b>${respTxt(s.resp)}</b></span><span><b>${s.done}</b> suivis menés au bout</span><span><b>${s.renew} %</b> continuent après un mois</span></p></header>
+    <section class="fi-sec"><h2>Badges</h2>
+      <ol class="fi-rows">${BADGES.map(b => { const g = b.goals(s), ok = g.filter(x => x[2]).length, won = ok === g.length;
+        return `<li class="fi-row${won ? " is-won" : ""}">
+          <div class="fi-name">${badgeIcon(b.k)}<div><b>${b.label}</b><small>${b.desc}</small></div></div>
+          <p class="fi-crit">${g.map(([l, need, m, v]) => `<span class="${m ? "is-ok" : ""}">${l} <b>${v}</b> <i>/ ${need}</i></span>`).join("")}</p>
+          <div class="fi-state">${b.k === "call" ? `<label class="sw fi-sw"><span class="sr">Offrir le premier appel</span><input type="checkbox" data-free-call${s.freeCall ? " checked" : ""}></label>`
+            : won ? `<span class="fi-won">Obtenu</span>` : `<span class="fi-steps" aria-label="${ok} sur ${g.length}">${g.map(x => `<i class="${x[2] ? "on" : ""}"></i>`).join("")}</span>`}</div></li>` }).join("")}</ol>
+      <p class="fi-note">Recalculés chaque lundi sur les 30 derniers jours. Un badge perdu revient dès que le critère est de nouveau atteint.</p></section>
+    <section class="fi-sec"><h2>Avis reçus <span class="fi-count">${rv.length}</span></h2><p class="fi-note fi-note--top">Seuls les sportifs suivis depuis au moins 2 semaines peuvent noter. Ta réponse est publique.</p>
       <ul class="rv-list">${rv.map(r => reviewHtml(r, k, true)).join("")}</ul></section>`;
 }
 function openReview(k) {
