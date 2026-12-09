@@ -8,6 +8,8 @@ La page suit le parcours : hero → problème → promesse → solution (démo i
 
 Les témoignages de la section « avis » sont des exemples à remplacer par les verbatims des entretiens.
 
+Deux parcours : dans le hero, le sélecteur « Je suis un sportif / professionnel » adapte le problème, la promesse, la solution (démo de l'appli ou tableau de suivi pro) et le formulaire d'inscription. Le choix est mémorisé et partageable par lien (`?profil=pro` ou `?profil=sportif`).
+
 Site public : [lyftu.edouardmouret.fr](https://lyftu.edouardmouret.fr)
 
 ## Prototypes

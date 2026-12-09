@@ -6,6 +6,7 @@
 <title>Lyftu — Le sport, après la pause.</title>
 <meta name="description" content="Lyftu relie les séances prescrites par votre coach ou votre kiné à ce que vous faites vraiment chez vous.">
 <meta name="theme-color" content="#0b0c0b">
+<script>try{const q=new URLSearchParams(location.search).get('profil'),a=q==='pro'||q==='sportif'?q:localStorage.getItem('lyftu-audience');document.documentElement.dataset.audience=a==='pro'?'pro':'sportif'}catch(e){document.documentElement.dataset.audience='sportif'}</script>
 <script>try{const s=localStorage.getItem('lyftu-theme');document.documentElement.dataset.theme=s||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='40 374 245 222'%3E%3Cg fill='%231cec84'%3E%3Cg%3E%3Ccircle%20cx=%2273.08%22%20cy=%22543.89%22%20r=%2225.89%22/%3E%3Cpath%20d=%22M116.86,527.69c-8.61,10.09-16.71,22.59-11.91,36.69,3.14,9.66,11.62,15.69,21.02,17.98,7.36,1.85,14.47,2.36,21.73,2.94,10.25.77,34.47,1.92,45.02,2.5,15.23.73,30.15,1.76,45.65,1.87,7.81-.16,15.16-.06,23.09-3.96,8.28-4.19,13.88-12.58,15.79-21.51,1.45-6.36.51-14.58-1.01-20.1-2.1-8.28-5.45-15.77-8.49-23.48-5.4-13.15-10.4-26.36-13.97-39.89-7.12-26.67-9.47-54.42-7.29-81.99,0,0,1.03-13.22,1.42-18.16h-40.42c-.35,5.49-.99,15.32-.99,15.32-3.42,47.92,6.28,95.72,25.92,139.37,2.02,5.09,4.98,11.25,6.65,16.86-14.68.41-29.88-.75-44.69-1.13-10.15-.46-34.52-1.21-44.28-1.84-1.52-.1-3.12-.2-4.73-.32,1.16-1.39,2.34-2.78,3.47-4.17,3.22-3.86,6.62-7.97,9.91-12.39,13.52-17.82,22.5-39.46,26.65-61.25,5.14-25.05,3.9-50.79,1.6-75.99h-33.49s1.01,14.64,1.01,14.64c2.25,31.02-.43,63.74-16.6,90.77-5.85,9.97-13.51,18.22-21.09,27.23ZM245.42,551.75c.17-.05.21-.04.12-.02-.03,0-.08.02-.12.02ZM240.17,556.87s0,0,0,0c0,0,0,.01,0,.02-.01,0-.01-.01,0-.02ZM138.97,557.77s.02-.04.03-.06c0,.01,0,.03-.01.04,0,0,0,.01-.02.01Z%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
 <link rel="preload" href="fonts/outfit-regular.woff" as="font" type="font/woff" crossorigin>
@@ -374,6 +375,66 @@ body,.pillar,.figure,.compare-card,.review{transition:background-color .45s ease
 @media(prefers-reduced-motion:reduce){
   .menu-panel,.menu-links a,.menu-foot,.menu-backdrop,.burger svg{transition:none}
 }
+
+/* ---------- Sportif / professionnel ---------- */
+html[data-audience="sportif"] [data-for="pro"],html[data-audience="pro"] [data-for="sportif"]{display:none!important}
+.js [data-for]{animation:audIn .55s var(--ease-out,cubic-bezier(.22,1,.36,1)) both}
+@keyframes audIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+main{transition:opacity .22s ease}
+.aud-out main{opacity:0}
+.audience{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.audience-label{font-size:clamp(16px,1.5vw,19px);font-weight:500;color:var(--soft)}
+.switch{position:relative;display:inline-flex;padding:5px;border-radius:999px;background:var(--veil);border:1px solid var(--line-2);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.switch button{position:relative;z-index:1;border:0;background:none;padding:11px 22px;border-radius:999px;font-size:clamp(15px,1.4vw,17px);font-weight:600;color:var(--soft);transition:color .35s ease}
+.switch button[aria-checked="true"]{color:var(--ink)}
+.switch button:focus-visible{outline-offset:-3px}
+.switch-thumb{position:absolute;z-index:0;top:5px;bottom:5px;left:0;width:var(--tw,0px);transform:translateX(var(--tx,0px));border-radius:999px;background:var(--green);
+  box-shadow:0 6px 20px -6px #1cec8499;transition:transform .55s cubic-bezier(.22,1,.36,1),width .55s cubic-bezier(.22,1,.36,1)}
+.switch.no-anim .switch-thumb{transition:none}
+.audience-line{margin:0;max-width:640px;font-size:clamp(15px,1.3vw,17px);color:var(--soft);min-height:1.5em;background:var(--veil);padding:6px 16px;border-radius:16px}
+.beta-card [data-for="pro"] h2{font-size:clamp(44px,5.6vw,92px)}
+.hero-inner{gap:clamp(16px,3vh,30px)}
+.audience-menu{justify-content:flex-start;gap:12px}
+.audience-menu .switch button{padding:9px 16px;font-size:15px}
+
+/* Tableau de suivi (espace pro) */
+.dash-stage{display:grid;place-items:center;position:relative;min-height:560px}
+.dash-stage::before{content:"";position:absolute;width:min(560px,92%);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#1cec8430,transparent 66%);filter:blur(10px)}
+.dash{position:relative;width:min(520px,100%);background:#0f110f;color:#f2f4f1;border:1px solid #2a2e2b;border-radius:26px;padding:22px;box-shadow:0 40px 80px -30px #000c}
+.dash-top{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid #232624}
+.dash-top svg{height:18px;width:auto;color:#fff}
+.dash-title{font-weight:700;font-size:16px;margin-right:auto}
+.dash-pill{font-size:11px;font-weight:600;padding:5px 10px;border-radius:999px;background:#1cec841f;color:var(--green)}
+.dash-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.dash-kpis div{background:#171a18;border:1px solid #232624;border-radius:14px;padding:12px}
+.dash-kpis b{display:block;font-size:22px;letter-spacing:-.03em}
+.dash-kpis span{font-size:11px;color:#9aa19c}
+.dash-kpis div:nth-child(2) b{color:var(--green)}
+.dash-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.dash-list li{display:grid;grid-template-columns:1.3fr 1fr auto;align-items:center;gap:12px;background:#151816;border:1px solid #222623;border-radius:14px;padding:10px 12px}
+.who{display:grid;grid-template-columns:34px 1fr;column-gap:10px;align-items:center}
+.who i{grid-row:1/3;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#2a2e2b;font-style:normal;font-size:11px;font-weight:700}
+.who b{font-size:13.5px}.who small{font-size:11px;color:#9aa19c}
+.prog em{display:block;height:6px;border-radius:6px;background:#232624;overflow:hidden;position:relative}
+.prog em::after{content:"";position:absolute;inset:0;width:var(--p);background:var(--green);border-radius:6px}
+.prog small{display:block;font-size:10.5px;color:#9aa19c;margin-top:5px}
+.tag{font-size:10.5px;font-weight:600;padding:5px 9px;border-radius:999px;white-space:nowrap}
+.tag.ok{background:#1cec841f;color:var(--green)}
+.tag.mid{background:#defe5a1f;color:var(--lime)}
+.tag.warn{background:#ff7a5a22;color:#ff9b80}
+.feedback{min-height:1.5em;margin:4px 0 0;color:var(--lime);font-weight:500}
+.form .invalid{border-color:#ff9b80!important}
+
+@media(max-width:640px){
+  .audience{gap:10px}
+  .switch button{padding:10px 16px}
+  .dash{padding:16px;border-radius:20px}
+  .dash-list li{grid-template-columns:1fr auto;row-gap:8px}
+  .dash-list .prog{grid-column:1/-1;grid-row:2}
+  .dash-stage{min-height:0;padding-block:10px}
+}
+@media(prefers-reduced-motion:reduce){.js [data-for]{animation:none}.switch-thumb{transition:none}main{transition:none}}
 </style>
 </head>
 <body>
@@ -408,6 +469,13 @@ body,.pillar,.figure,.compare-card,.review{transition:background-color .45s ease
       <a href="#pro"><small>07</small>Professionnels</a>
     </nav>
     <div class="menu-foot">
+      <div class="audience audience-menu"><span class="audience-label">Je suis un</span>
+      <div class="switch" role="radiogroup" aria-label="Je suis un">
+        <span class="switch-thumb" aria-hidden="true"></span>
+        <button type="button" role="radio" aria-checked="true" data-audience="sportif">sportif</button>
+        <button type="button" role="radio" aria-checked="false" data-audience="pro">professionnel</button>
+      </div>
+      </div>
       <a class="btn" href="#beta">Rejoindre la bêta <span class="arrow">↗</span></a>
       <div class="menu-theme"><span>Apparence</span><button class="theme-toggle" type="button" aria-label="Passer en mode clair"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg></button></div>
     </div>
@@ -419,6 +487,15 @@ body,.pillar,.figure,.compare-card,.review{transition:background-color .45s ease
   <div class="hero-inner">
     <h1 class="reveal"><span class="sr-only">Lyftu</span><svg viewBox="0 0 922 322" aria-hidden="true"><use href="#logo"/></svg></h1>
     <p class="slogan reveal" style="--d:2">Le sport, <b>après la pause.</b></p>
+    <div class="audience reveal" style="--d:3">
+      <span class="audience-label">Je suis un</span>
+      <div class="switch" role="radiogroup" aria-label="Je suis un">
+        <span class="switch-thumb" aria-hidden="true"></span>
+        <button type="button" role="radio" aria-checked="true" data-audience="sportif">sportif</button>
+        <button type="button" role="radio" aria-checked="false" data-audience="pro">professionnel</button>
+      </div>
+    </div>
+    <p class="audience-line reveal" style="--d:4"><span data-for="sportif">Retrouvez vos séances et gardez le lien avec votre coach ou votre kiné.</span><span data-for="pro">Suivez vos patients et vos clients, même entre deux séances.</span></p>
   </div>
   <a class="scroll-hint" href="#probleme">Découvrir<i></i></a>
 </header>
@@ -428,15 +505,20 @@ body,.pillar,.figure,.compare-card,.review{transition:background-color .45s ease
     <div class="split">
       <div>
         <p class="kicker reveal">Le problème</p>
-        <h2 class="reveal" style="--d:1">Entre deux séances, on décroche.</h2>
-        <p class="lead reveal" style="--d:2">Votre coach ou votre kiné vous donne un programme. Puis vous rentrez chez vous avec une feuille, une vidéo reçue par message ou quelques notes… et la motivation retombe.</p>
+        <h2 class="reveal" style="--d:1"><span data-for="sportif">Entre deux séances, on décroche.</span><span data-for="pro">Entre deux séances, vous perdez le fil.</span></h2>
+        <p class="lead reveal" style="--d:2"><span data-for="sportif">Votre coach ou votre kiné vous donne un programme. Puis vous rentrez chez vous avec une feuille, une vidéo reçue par message ou quelques notes… et la motivation retombe.</span><span data-for="pro">Vous préparez un programme, vous l'envoyez en PDF ou par message… puis plus rien jusqu'au prochain rendez-vous. Impossible de savoir s'il est vraiment suivi.</span></p>
       </div>
       <div>
         <div class="stat reveal"><span>Jusqu'à</span><strong>70 %</strong><p>des patients ne suivent pas leur programme d'exercices à domicile.</p><small class="source">Source : Essery et al., <i>Disability and Rehabilitation</i>, 2016 (revue systématique).</small></div>
-        <ul class="pains">
+        <ul class="pains" data-for="sportif">
           <li class="reveal" style="--d:1"><div><b>Un programme qui s'éparpille</b>Papier, PDF, captures d'écran : rien n'est au même endroit.</div></li>
           <li class="reveal" style="--d:2"><div><b>Un geste dont on doute</b>Seul chez soi, difficile de savoir si l'on fait bien le mouvement.</div></li>
           <li class="reveal" style="--d:3"><div><b>Un professionnel sans nouvelles</b>Jusqu'au prochain rendez-vous, il ne sait pas comment ça se passe.</div></li>
+        </ul>
+        <ul class="pains" data-for="pro">
+          <li class="reveal" style="--d:1"><div><b>Des programmes dispersés</b>PDF, messages, vidéos : rien n'est centralisé, ni pour vous ni pour vos clients.</div></li>
+          <li class="reveal" style="--d:2"><div><b>Aucune visibilité</b>Vous ne savez pas ce qui a été fait, ni comment ça s'est passé.</div></li>
+          <li class="reveal" style="--d:3"><div><b>Des ajustements trop tardifs</b>Les difficultés se découvrent seulement au rendez-vous suivant.</div></li>
         </ul>
       </div>
     </div>
@@ -444,16 +526,21 @@ body,.pillar,.figure,.compare-card,.review{transition:background-color .45s ease
 
   <section class="promise wrap" id="promesse">
     <p class="kicker reveal">La promesse</p>
-    <h2 class="reveal" style="--d:1">Votre programme dans la poche.<br><em>Votre pro dans la boucle.</em></h2>
-    <div class="pillars">
+    <h2 class="reveal" style="--d:1"><span data-for="sportif">Votre programme dans la poche.<br><em>Votre pro dans la boucle.</em></span><span data-for="pro">Vos programmes chez eux.<br><em>Leurs retours chez vous.</em></span></h2>
+    <div class="pillars" data-for="sportif">
       <div class="pillar reveal" style="--d:1"><span>01</span><h3>Toujours le bon programme</h3><p>Les séances préparées par votre coach ou votre kiné, à jour, sur votre téléphone.</p></div>
       <div class="pillar reveal" style="--d:2"><span>02</span><h3>Le bon geste, chez vous</h3><p>Chaque exercice expliqué pas à pas, avec chrono et compteur de répétitions.</p></div>
       <div class="pillar reveal" style="--d:3"><span>03</span><h3>Un lien qui continue</h3><p>Après chaque séance, votre ressenti arrive chez votre professionnel.</p></div>
     </div>
+    <div class="pillars" data-for="pro">
+      <div class="pillar reveal" style="--d:1"><span>01</span><h3>Créez en quelques minutes</h3><p>Des séances à partir de vos propres exercices, réutilisables d'un client à l'autre.</p></div>
+      <div class="pillar reveal" style="--d:2"><span>02</span><h3>Suivez l'assiduité</h3><p>Séances faites, répétitions, ressenti : tout remonte après chaque séance.</p></div>
+      <div class="pillar reveal" style="--d:3"><span>03</span><h3>Adaptez au bon moment</h3><p>Ajustez le programme dès qu'un client bloque, sans attendre le rendez-vous.</p></div>
+    </div>
   </section>
 
   <section class="solution wrap" id="solution">
-    <div class="split">
+    <div class="split" data-for="sportif">
       <div>
         <p class="kicker reveal">La solution</p>
         <h2 class="reveal" style="--d:1">Lyftu, l'appli de vos séances.</h2>
@@ -468,6 +555,32 @@ body,.pillar,.figure,.compare-card,.review{transition:background-color .45s ease
       </div>
       <div class="device-stage reveal" style="--d:2">
         <div class="device"><div class="screen"><div class="statusbar"><span>9:41</span><span>▴ ▰ ▮</span></div><div class="island"></div><div class="apphead"><svg viewBox="0 0 922 322" aria-label="Lyftu"><use href="#logo"/></svg><span class="avatar">AM</span></div><div class="appbody" id="appbody"></div><nav class="appnav" aria-label="Navigation de la démo"><button data-view="home"><b>⌂</b>Accueil</button><button data-view="exercise"><b>▷</b>Séance</button><button data-view="market"><b>⌕</b>Explorer</button><button data-view="finish"><b>▤</b>Suivi</button></nav><div class="homebar"></div></div></div>
+      </div>
+    </div>
+    <div class="split" data-for="pro">
+      <div>
+        <p class="kicker reveal">La solution</p>
+        <h2 class="reveal" style="--d:1">Lyftu, votre suivi entre deux séances.</h2>
+        <p class="lead reveal" style="--d:2">Un espace pour préparer vos programmes et suivre chaque client, relié à l'application de vos sportifs.</p>
+        <ol class="steps reveal" style="--d:3">
+          <li><span>01</span><div><b>Créez</b>vos séances avec vos propres exercices.</div></li>
+          <li><span>02</span><div><b>Invitez</b>vos clients sur Lyftu en un lien.</div></li>
+          <li><span>03</span><div><b>Suivez</b>leurs retours et adaptez le programme.</div></li>
+        </ol>
+        <a class="btn reveal" style="--d:4" href="#beta">Rejoindre la bêta pro <span class="arrow">↗</span></a>
+        <small class="demo-note">Tableau de suivi de démonstration, données fictives.</small>
+      </div>
+      <div class="dash-stage reveal" style="--d:2">
+        <div class="dash" aria-label="Exemple de tableau de suivi">
+          <div class="dash-top"><svg viewBox="0 0 922 322" aria-hidden="true"><use href="#logo"/></svg><span class="dash-title">Mes clients</span><span class="dash-pill">Cette semaine</span></div>
+          <div class="dash-kpis"><div><b>12</b><span>clients actifs</span></div><div><b>78 %</b><span>séances faites</span></div><div><b>2</b><span>à relancer</span></div></div>
+          <ul class="dash-list">
+            <li><span class="who"><i>AM</i><b>Alex M.</b><small>Genou · reprise course</small></span><span class="prog"><em style="--p:80%"></em><small>4/5 séances</small></span><span class="tag ok">Facile</span></li>
+            <li><span class="who"><i>SL</i><b>Sarah L.</b><small>Épaule · mobilité</small></span><span class="prog"><em style="--p:50%"></em><small>2/4 séances</small></span><span class="tag mid">Gêne légère</span></li>
+            <li><span class="who"><i>HR</i><b>Hugo R.</b><small>Renforcement général</small></span><span class="prog"><em style="--p:100%"></em><small>5/5 séances</small></span><span class="tag ok">Très bien</span></li>
+            <li><span class="who"><i>IT</i><b>Inès T.</b><small>Cheville · proprioception</small></span><span class="prog"><em style="--p:33%"></em><small>1/3 séances</small></span><span class="tag warn">À relancer</span></li>
+          </ul>
+        </div>
       </div>
     </div>
   </section>
@@ -519,7 +632,7 @@ body,.pillar,.figure,.compare-card,.review{transition:background-color .45s ease
   </section>
 
   <section class="pro wrap" id="pro">
-    <div class="split">
+    <div class="split" data-for="sportif">
       <div><p class="kicker reveal">Professionnels</p><h2 class="reveal" style="--d:1">Pour ceux qui accompagnent.</h2></div>
       <div>
         <p class="lead reveal" style="--d:1">Une seule plateforme pour vos programmes et le suivi de vos clients, y compris lorsque vous ne les voyez pas en personne.</p>
@@ -528,20 +641,47 @@ body,.pillar,.figure,.compare-card,.review{transition:background-color .45s ease
           <li class="reveal" style="--d:3">Inviter vos clients sur Lyftu.</li>
           <li class="reveal" style="--d:4">Consulter leurs retours et adapter le programme.</li>
         </ul>
+        <button type="button" class="btn ghost reveal" style="--d:5" data-set-audience="pro" data-goto="#probleme">Voir l'espace professionnel <span class="arrow">↗</span></button>
+      </div>
+    </div>
+    <div class="split" data-for="pro">
+      <div><p class="kicker reveal">Vos sportifs</p><h2 class="reveal" style="--d:1">Et de leur côté&nbsp;?</h2></div>
+      <div>
+        <p class="lead reveal" style="--d:1">Vos clients retrouvent vos séances dans une appli simple, faite pour s'entraîner seul à la maison.</p>
+        <ul class="checks">
+          <li class="reveal" style="--d:2">Le programme que vous avez préparé, toujours à jour.</li>
+          <li class="reveal" style="--d:3">Chaque exercice guidé, avec chrono et répétitions.</li>
+          <li class="reveal" style="--d:4">Leur ressenti envoyé après chaque séance.</li>
+        </ul>
+        <button type="button" class="btn ghost reveal" style="--d:5" data-set-audience="sportif" data-goto="#solution">Voir l'appli sportif <span class="arrow">↗</span></button>
       </div>
     </div>
   </section>
 
   <section class="beta wrap" id="beta">
     <div class="beta-card reveal">
-      <div class="split">
-        <div><p class="kicker">La bêta</p><h2>On reprend&nbsp;?</h2><p class="lead">Découvrez le parcours d'inscription à la future bêta de Lyftu.</p></div>
-        <form class="form" id="form">
+      <div class="split" data-for="sportif">
+        <div><p class="kicker">Bêta sportif</p><h2>On reprend&nbsp;?</h2><p class="lead">Inscrivez-vous à la bêta : vous serez prévenu dès l'ouverture de l'application.</p></div>
+        <form class="form signup" data-kind="sportif" novalidate>
           <div class="name-row"><input type="text" name="prenom" placeholder="Prénom" aria-label="Prénom" autocomplete="given-name" required><input type="text" name="nom" placeholder="Nom" aria-label="Nom" autocomplete="family-name" required></div>
           <input type="email" name="email" autocomplete="email" placeholder="Votre e-mail" aria-label="Adresse e-mail" required>
-          <select aria-label="Votre profil" required><option value="">Votre profil</option><option>Sportif</option><option>Professionnel</option></select>
-          <button class="btn">Tester l'inscription <span class="arrow">↗</span></button>
-          <p id="feedback" role="status"></p>
+          <select name="situation" aria-label="Votre situation" required><option value="">Votre situation</option><option>Je reprends après une blessure</option><option>Je reprends après une pause</option><option>Je suis déjà suivi par un coach ou un kiné</option><option>Autre</option></select>
+          <input type="text" name="code" placeholder="Code de votre professionnel (facultatif)" aria-label="Code de votre professionnel, facultatif" autocomplete="off">
+          <button class="btn">Rejoindre la bêta sportif <span class="arrow">↗</span></button>
+          <p class="feedback" role="status"></p>
+          <small>Prototype : aucune donnée n'est envoyée ni conservée.</small>
+        </form>
+      </div>
+      <div class="split" data-for="pro">
+        <div><p class="kicker">Bêta professionnels</p><h2>On travaille ensemble&nbsp;?</h2><p class="lead">Inscrivez-vous à la bêta pro : accès anticipé et accompagnement à la prise en main.</p></div>
+        <form class="form signup" data-kind="pro" novalidate>
+          <div class="name-row"><input type="text" name="prenom" placeholder="Prénom" aria-label="Prénom" autocomplete="given-name" required><input type="text" name="nom" placeholder="Nom" aria-label="Nom" autocomplete="family-name" required></div>
+          <input type="email" name="email" autocomplete="email" placeholder="E-mail professionnel" aria-label="Adresse e-mail professionnelle" required>
+          <select name="metier" aria-label="Votre métier" required><option value="">Votre métier</option><option>Kinésithérapeute</option><option>Coach sportif</option><option>Préparateur physique</option><option>Enseignant en APA</option><option>Autre</option></select>
+          <div class="name-row"><input type="text" name="structure" placeholder="Cabinet ou structure" aria-label="Cabinet ou structure" autocomplete="organization"><input type="text" name="ville" placeholder="Ville" aria-label="Ville" autocomplete="address-level2"></div>
+          <select name="clients" aria-label="Nombre de clients suivis"><option value="">Clients suivis (facultatif)</option><option>Moins de 10</option><option>10 à 30</option><option>30 à 60</option><option>Plus de 60</option></select>
+          <button class="btn">Rejoindre la bêta pro <span class="arrow">↗</span></button>
+          <p class="feedback" role="status"></p>
           <small>Prototype : aucune donnée n'est envoyée ni conservée.</small>
         </form>
       </div>
@@ -561,6 +701,61 @@ function applyTheme(th){document.documentElement.dataset.theme=th;themeBtns.forE
 applyTheme(document.documentElement.dataset.theme||'dark');
 themeBtns.forEach(b=>b.addEventListener('click',()=>{const th=document.documentElement.dataset.theme==='light'?'dark':'light';applyTheme(th);try{localStorage.setItem('lyftu-theme',th)}catch(e){}}));
 
+/* ---------- Je suis un : sportif / professionnel ---------- */
+const switches=[...document.querySelectorAll('.switch')];
+function placeThumbs(){
+  const a=document.documentElement.dataset.audience;
+  switches.forEach(sw=>{
+    const btn=sw.querySelector('[data-audience="'+a+'"]');if(!btn||!btn.offsetWidth)return;
+    sw.style.setProperty('--tx',(btn.offsetLeft-0)+'px');sw.style.setProperty('--tw',btn.offsetWidth+'px');
+    sw.querySelectorAll('[role=radio]').forEach(b=>{const on=b.dataset.audience===a;b.setAttribute('aria-checked',String(on));b.tabIndex=on?0:-1});
+  });
+}
+function setAudience(a,opts={}){
+  const root=document.documentElement;if(a!=='pro')a='sportif';
+  if(root.dataset.audience===a){placeThumbs();return}
+  try{localStorage.setItem('lyftu-audience',a)}catch(e){}
+  try{const u=new URL(location.href);u.searchParams.set('profil',a);history.replaceState(null,'',u)}catch(e){}
+  const swap=()=>{
+    root.dataset.audience=a;placeThumbs();
+    if(typeof build==='function')requestAnimationFrame(()=>{build()});
+    if(opts.goto){const el=document.querySelector(opts.goto);if(el){const y=el.getBoundingClientRect().top+scrollY;
+      if(typeof smooth!=='undefined'&&smooth){sTarget=Math.max(0,y);sCur=scrollY;sActive=true}else scrollTo({top:y,behavior:reduceMotion?'auto':'smooth'})}}
+  };
+  if(reduceMotion){swap();return}
+  root.classList.add('aud-out');
+  setTimeout(()=>{swap();requestAnimationFrame(()=>root.classList.remove('aud-out'))},230);
+  placeThumbsTo(a);
+}
+function placeThumbsTo(a){ // le curseur vert glisse immédiatement, avant le changement de contenu
+  switches.forEach(sw=>{const btn=sw.querySelector('[data-audience="'+a+'"]');if(!btn||!btn.offsetWidth)return;
+    sw.style.setProperty('--tx',btn.offsetLeft+'px');sw.style.setProperty('--tw',btn.offsetWidth+'px');
+    sw.querySelectorAll('[role=radio]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.audience===a)))});
+}
+switches.forEach(sw=>{
+  sw.classList.add('no-anim');
+  sw.addEventListener('click',e=>{const b=e.target.closest('[data-audience]');if(b)setAudience(b.dataset.audience)});
+  sw.addEventListener('keydown',e=>{
+    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+    e.preventDefault();const a=document.documentElement.dataset.audience==='pro'?'sportif':'pro';setAudience(a);
+    sw.querySelector('[data-audience="'+a+'"]').focus();
+  });
+});
+document.querySelectorAll('[data-set-audience]').forEach(b=>b.addEventListener('click',()=>setAudience(b.dataset.setAudience,{goto:b.dataset.goto})));
+placeThumbs();
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>{placeThumbs();requestAnimationFrame(()=>switches.forEach(sw=>sw.classList.remove('no-anim')))});
+addEventListener('resize',placeThumbs);
+
+/* ---------- Formulaires d'inscription (prototype, rien n'est envoyé) ---------- */
+document.querySelectorAll('form.signup').forEach(f=>f.addEventListener('submit',e=>{
+  e.preventDefault();
+  let ok=true;f.querySelectorAll('[required]').forEach(el=>{const bad=!el.value.trim()||(el.type==='email'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(el.value));el.classList.toggle('invalid',bad);if(bad&&ok){el.focus();ok=false}});
+  const fb=f.querySelector('.feedback');
+  if(!ok){fb.textContent='Merci de compléter les champs indiqués.';return}
+  const prenom=f.prenom.value.trim();
+  fb.textContent=f.dataset.kind==='pro'?'Merci '+prenom+', votre demande d\u2019accès à la bêta pro est enregistrée (démonstration : rien n\u2019est envoyé).':'Merci '+prenom+', vous êtes inscrit à la bêta sportif (démonstration : rien n\u2019est envoyé).';
+}));
+
 /* ---------- Menu burger ---------- */
 const burger=document.getElementById('burger'),menu=document.getElementById('menu');
 let menuOpen=false;
@@ -569,7 +764,7 @@ function setMenu(open){
   menu.classList.toggle('open',open);menu.inert=!open;menu.setAttribute('aria-hidden',String(!open));
   burger.setAttribute('aria-expanded',String(open));burger.setAttribute('aria-label',open?'Fermer le menu':'Ouvrir le menu');
   document.documentElement.classList.toggle('menu-open',open);
-  if(open)setTimeout(()=>menu.querySelector('a').focus({preventScroll:true}),60);
+  if(open){placeThumbs();setTimeout(()=>menu.querySelector('a').focus({preventScroll:true}),60)}
 }
 burger.addEventListener('click',()=>{setMenu(!menuOpen);if(!menuOpen)burger.focus({preventScroll:true})});
 menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setMenu(false)));
@@ -882,7 +1077,7 @@ function render(){if(view==='home'){app.innerHTML='<span class="tag">MARDI 8 DÉ
 else if(view==='exercise'){app.innerHTML='<span class="tag">SÉANCE / 01</span><h3>Extension assise</h3><p class="sub">Exercice fictif pour illustrer le fonctionnement.</p><div class="exercise-art '+(running?'':'paused')+'"><svg viewBox="0 0 240 140" aria-label="Schéma animé de mouvement" role="img"><path d="M64 70H110V76H68V120M108 76V120" fill="none" stroke="#737373" stroke-width="5"/><circle cx="83" cy="22" r="10" fill="#292929"/><path d="M83 37L88 65L111 68M84 45L101 56L119 55" fill="none" stroke="#292929" stroke-width="10" stroke-linecap="round"/><g transform="translate(11 5)"><path class="motion" d="M100 63L102 108L122 108" stroke="var(--accent)" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M123 99Q152 80 153 61" fill="none" stroke="#777" stroke-dasharray="3 4"/><path d="M147 66L153 60L158 67" fill="none" stroke="#777" stroke-width="2"/></svg></div><div class="rep-row"><span>Répétitions (démo)</span><button data-action="minus" aria-label="Retirer une répétition">−</button><b id="count">'+reps+'/10</b><button data-action="plus" aria-label="Ajouter une répétition">+</button></div><div class="bar"><i style="width:'+reps*10+'%"></i></div><div class="timer" id="timer">'+time()+'</div><button class="appbutton secondary" data-action="timer">'+(running?'Pause':'Démarrer le chrono')+'</button><button class="appbutton" data-action="complete">Terminer la séance ↗</button>'}
 else if(view==='finish'){app.innerHTML='<span class="tag">MON SUIVI</span><div class="done">'+(completed?'✓':'↗')+'</div><h3 style="text-align:center">'+(completed?'Séance terminée.':'Votre suivi')+'</h3><p class="sub" style="text-align:center">'+(completed?reps+' répétitions · '+time():'Aucune séance terminée dans cette démo.')+'</p><div class="chart" aria-label="Progression illustrative"><div style="height:20%"></div><div style="height:45%"></div><div style="height:38%"></div><div style="height:62%"></div><div style="height:75%"></div></div><p class="sub">Historique illustratif</p><label class="tag" for="feeling">VOTRE RESSENTI</label><select id="feeling" style="width:100%;padding:10px;margin-top:8px;border:1px solid #ccc;background:white"><option value="">Choisir</option><option>Facile</option><option>Correct</option><option>Difficile</option></select><button class="appbutton" data-action="report">Partager mon bilan</button><p class="sub" id="report"></p>';document.querySelector('#feeling').value=feeling}
 else {app.innerHTML='<span class="tag">EXPLORER</span><h3>Les professionnels</h3><p class="sub">Profils fictifs de démonstration.</p>'+coach+'<div class="coach"><span class="avatar">CB</span><div><b>Camille B.</b><small>Coach sportif · profil fictif</small></div></div><div class="coach"><span class="avatar">SL</span><div><b>Sarah L.</b><small>Kinésithérapeute · profil fictif</small></div></div><button class="appbutton" data-action="invite">J’ai déjà un professionnel</button><p class="sub" id="invite"></p>'}}
-document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go){show(b.dataset.go);return}switch(b.dataset.action){case'plus':reps=Math.min(10,reps+1);render();break;case'minus':reps=Math.max(0,reps-1);render();break;case'timer':if(running){stop()}else{running=true;interval=setInterval(()=>{seconds++;const t=document.querySelector('#timer');if(t)t.textContent=time()},1000)}render();break;case'complete':stop();completed=true;show('finish');break;case'report':feeling=document.querySelector('#feeling').value;document.querySelector('#report').textContent=feeling?'Bilan préparé (démo, aucun envoi).':'Choisissez votre ressenti.';break;case'invite':document.querySelector('#invite').textContent='Dans Lyftu, vous pourrez saisir le code transmis par votre professionnel.';break}});app.addEventListener('change',e=>{if(e.target.id==='feeling')feeling=e.target.value});show('home');document.querySelector('#form').onsubmit=e=>{e.preventDefault();const prenom=e.target.prenom.value.trim();document.querySelector('#feedback').textContent='Merci '+prenom+', parcours de démonstration terminé. Aucune inscription réelle effectuée.'};
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go){show(b.dataset.go);return}switch(b.dataset.action){case'plus':reps=Math.min(10,reps+1);render();break;case'minus':reps=Math.max(0,reps-1);render();break;case'timer':if(running){stop()}else{running=true;interval=setInterval(()=>{seconds++;const t=document.querySelector('#timer');if(t)t.textContent=time()},1000)}render();break;case'complete':stop();completed=true;show('finish');break;case'report':feeling=document.querySelector('#feeling').value;document.querySelector('#report').textContent=feeling?'Bilan préparé (démo, aucun envoi).':'Choisissez votre ressenti.';break;case'invite':document.querySelector('#invite').textContent='Dans Lyftu, vous pourrez saisir le code transmis par votre professionnel.';break}});app.addEventListener('change',e=>{if(e.target.id==='feeling')feeling=e.target.value});show('home');
 
 </script>
 </body>
