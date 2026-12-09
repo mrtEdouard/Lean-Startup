@@ -76,40 +76,29 @@
             <h1>Bonjour <span id="hello-name"></span>.</h1>
             <p class="muted" id="hello-goal"></p>
           </div>
-          <div class="week-ring" aria-label="Séances de la semaine">
-            <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-track" cx="60" cy="60" r="52"/><circle class="ring-value" id="ring-value" cx="60" cy="60" r="52"/></svg>
-            <div><strong id="sessions">0</strong><small>sur <span id="target">0</span> séances</small></div>
-          </div>
         </header>
 
         <article class="next" id="next-session">
           <img class="next-photo" src="assets/img/coach.jpg" alt="">
           <svg class="next-squiggle" aria-hidden="true"><use href="#squiggle"/></svg>
-          <div class="next-body">
-            <p class="label" id="next-status">Séance du jour</p>
-            <h2>Stabilité et reprise d’appuis</h2>
-            <p class="next-meta">3 exercices · environ 20 min · intensité modérée</p>
-            <div class="next-actions">
-              <button class="btn btn--green btn--play" data-start><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Lancer la séance</button>
-              <button class="btn btn--ghost" data-go="activities">Voir le programme</button>
-            </div>
-          </div>
+          <div class="next-body" id="next-body"></div>
           <figure class="next-note">
             <blockquote>« Bonne régularité. Reste à intensité modérée cette semaine. »</blockquote>
             <figcaption><span class="avatar"><img class="face" src="assets/img/jean.png" alt="Jean Dupont"></span><span><b>Jean Dupont</b>Préparateur physique</span></figcaption>
           </figure>
         </article>
 
-        <div class="split">
-          <article class="block">
-            <header class="block-head"><div><p class="label">Activité</p><h2>Les 7 derniers jours</h2></div></header>
-            <div class="chart" id="chart"></div>
-          </article>
-          <article class="block">
-            <header class="block-head"><div><p class="label">Journal</p><h2>Dernières activités</h2></div><button class="link" data-go="activities">Tout voir →</button></header>
-            <div class="activity-list" id="recent"></div>
-          </article>
-        </div>
+        <article class="block wk-home">
+          <header class="block-head"><div><p class="label">Cette semaine</p><h2 id="wk-title"></h2></div><button class="link" data-go="activities">Calendrier →</button></header>
+          <div class="wk-home-body">
+            <div class="week-ring" aria-label="Séances de la semaine">
+              <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-track" cx="60" cy="60" r="52"/><circle class="ring-value" id="ring-value" cx="60" cy="60" r="52"/></svg>
+              <div><strong id="sessions">0</strong><small>sur <span id="target">0</span> séances</small></div>
+            </div>
+            <div class="wk-strip" id="wk-strip"></div>
+          </div>
+          <div class="wk-add"><p>Un match, un footing, une séance en salle ? Note-le : Jean le verra avec ton programme.</p><button class="btn btn--ink" data-add>+ Ajouter une activité</button></div>
+        </article>
       </section>
 
       <section class="view" id="activities">

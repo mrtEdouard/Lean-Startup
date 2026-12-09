@@ -222,7 +222,7 @@ function render() {
   $("#summary-name").textContent = [p.name, p.lastName].filter(Boolean).join(" ");
   $("#summary-goal").textContent = p.goal;
   $("#summary-sports").textContent = p.sports.map(s => sports[s].label).join(", ");
-  renderWeek(); renderChart(); renderRecent(); renderFilters(); renderTimeline(); renderProfile(); prepareForm();
+  renderWeek(); renderFilters(); renderTimeline(); renderProfile(); prepareForm();
 }
 function weekLabel() { const start = new Date(), end = new Date(); start.setDate(start.getDate() - ((start.getDay() + 6) % 7)); end.setTime(start.getTime() + 6 * 864e5); const day = new Intl.DateTimeFormat("fr-FR", { day: "numeric" }).format(start), finish = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" }).format(end); return `${day} au ${finish}` }
 function countUp(el, to, suffix = "") {
@@ -231,20 +231,42 @@ function countUp(el, to, suffix = "") {
   const step = now => { const k = Math.min(1, (now - t0) / 1100), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(to * e).toLocaleString("fr-FR") + suffix; if (k < 1) requestAnimationFrame(step) };
   requestAnimationFrame(step);
 }
+/* Accueil : une seule question, « qu'est-ce que je fais aujourd'hui ? » */
 function renderWeek() {
-  const list = weekActivities(), target = state.profile.frequency, ratio = Math.min(1, list.length / target);
-  $("#sessions").textContent = list.length; $("#target").textContent = target;
+  const today = iso(), mon = weekKey(today), days = Array.from({ length: 7 }, (_, k) => addDays(mon, k));
+  const items = logItems(), doneWeek = items.filter(i => i.date >= mon && i.date <= days[6] && i.date <= today && (!i.p || state.plan[i.p.id]?.done));
+  const target = state.profile.frequency, ratio = Math.min(1, doneWeek.length / target);
+  $("#sessions").textContent = doneWeek.length; $("#target").textContent = target;
   requestAnimationFrame(() => $("#ring-value").style.strokeDashoffset = 326.7 * (1 - ratio));
-  const done = state.plan.s03?.done;
-  $("#next-session").classList.toggle("is-done", !!done);
-  $("#next-status").textContent = done ? "Séance terminée · bilan envoyé à Jean" : "Séance du jour · prévue par Jean";
-  $("#next-session [data-start]").lastChild.textContent = done ? "Refaire la séance" : "Lancer la séance";
-}
-function renderChart() {
-  const format = new Intl.DateTimeFormat("fr-FR", { weekday: "short" }), all = entries();
-  const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); const day = d.toISOString().slice(0, 10); return { label: format.format(d).replace(".", ""), value: all.filter(a => a.date === day).reduce((n, a) => n + a.duration, 0) } });
-  const max = Math.max(60, ...days.map(d => d.value));
-  $("#chart").innerHTML = days.map((d, i) => `<div class="chart-day${i === 6 ? " is-today" : ""}" title="${d.value} minutes"><b>${d.value ? d.value + " min" : ""}</b><div class="chart-bar${d.value ? " has" : ""}" style="height:${Math.max(3, d.value / max * 100)}%;--i:${i}"></div><span>${i === 6 ? "auj." : d.label}</span></div>`).join("");
+  const left = Math.max(0, target - doneWeek.length), mins = doneWeek.reduce((n, i) => n + i.min, 0);
+  $("#wk-title").textContent = left ? `Encore ${left} séance${left > 1 ? "s" : ""} pour ton objectif` : "Objectif de la semaine atteint";
+  $("#wk-strip").innerHTML = days.map(d => {
+    const its = items.filter(i => i.date === d), x = new Date(d + "T12:00:00");
+    return `<button class="wk-d${d === today ? " is-today" : ""}${d < today ? " is-past" : ""}" data-day-go="${d}"><span>${dayFmt.format(x).replace(".", "")}</span><b>${x.getDate()}</b><span class="dots">${its.map(dot).join("")}</span></button>`;
+  }).join("") + `<p class="wk-sum-line"><b>${mins} min</b> cette semaine</p>`;
+
+  // Le bloc du jour change selon la situation.
+  const todayPlan = PLAN.find(p => planDate(p) === today && !state.plan[p.id]?.done);
+  const doneToday = PLAN.find(p => state.plan[p.id]?.done && state.plan[p.id].date === today);
+  const next = PLAN.find(p => planStatus(p) === "upcoming" || (planStatus(p) === "today" && p !== todayPlan));
+  const when = p => { const d = planDate(p), n = Math.round((new Date(d + "T12:00:00") - new Date(today + "T12:00:00")) / 864e5); return n === 1 ? "demain" : longDay.format(new Date(d + "T12:00:00")) };
+  const play = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+  let st, html;
+  if (todayPlan) {
+    st = "today";
+    html = `<p class="label">Séance du jour · prévue par Jean</p><h2>${todayPlan.title}</h2><p class="next-meta">${todayPlan.exercises.length} exercices · environ ${todayPlan.minutes} min · intensité modérée</p>
+      <div class="next-actions">${todayPlan.live ? `<button class="btn btn--green btn--play" data-start>${play}Lancer la séance</button>` : ""}<button class="btn btn--ghost" data-go="activities">Voir le détail</button></div>`;
+  } else if (doneToday) {
+    st = "done";
+    html = `<p class="label">Séance terminée · bilan envoyé à Jean</p><h2>Bien joué, ${safe(state.profile.name)}.</h2><p class="next-meta">${next ? `Prochaine séance : <b>${next.title}</b>, ${when(next)}.` : "Programme terminé."}</p>
+      <div class="next-actions"><button class="btn btn--green" data-wrapped="day">Partager ma journée</button><button class="btn btn--ghost" data-go="activities">Voir le programme</button></div>`;
+  } else {
+    st = "rest";
+    html = `<p class="label">Pas de séance prévue aujourd’hui</p><h2>Jour de repos.</h2><p class="next-meta">${next ? `Prochaine séance avec Jean : <b>${next.title}</b>, ${when(next)}.` : "Ton programme est terminé : demande la suite à Jean."}</p>
+      <div class="next-actions"><button class="btn btn--green" data-add>+ Noter une activité</button><button class="btn btn--ghost" data-go="activities">Voir le programme</button></div>`;
+  }
+  $("#next-session").className = "next is-" + st;
+  $("#next-body").innerHTML = html;
 }
 function metricText(a) { return sports[a.sport].metrics.filter(([k]) => a.metrics?.[k] !== undefined && a.metrics[k] !== "").map(([k, l]) => `${a.metrics[k]} ${l.toLowerCase()}`).join(" · ") }
 function icon(a) { return a.sport === "program" ? '<svg class="squig"><use href="#squiggle-static"/></svg>' : figure(SPORT_FIG[a.sport] || "jack") }
@@ -257,11 +279,6 @@ document.addEventListener("pointerover", e => {
   const r = e.target.closest?.(".activity-row,.post"); if (!r || reduceMotion) return;
   const svg = $("svg.fig", r); if (svg && svg.animationsPaused()) { svg.unpauseAnimations(); r.addEventListener("pointerleave", () => svg.pauseAnimations(), { once: true }) }
 });
-function renderRecent() {
-  const sorted = entries().sort((a, b) => b.date.localeCompare(a.date));
-  $("#recent").innerHTML = sorted.length ? sorted.slice(0, 4).map(a => row(a)).join("") : '<p class="empty">Aucune activité.</p>';
-  idleFigs($("#recent"));
-}
 
 /* Activités : à venir (programme) puis historique (journal + séances réalisées) */
 const dayFmt = new Intl.DateTimeFormat("fr-FR", { weekday: "short" }), monFmt = new Intl.DateTimeFormat("fr-FR", { month: "short" });
@@ -553,6 +570,11 @@ document.addEventListener("keydown", e => {
 function prepareForm() { $("#activity-sport").innerHTML = state.profile.sports.map(s => `<option value="${s}">${sports[s].label}</option>`).join(""); $("#activity-date").value = iso(); renderMetrics() }
 function renderMetrics() { const sport = sports[$("#activity-sport").value]; $("#sport-metrics").innerHTML = sport.metrics.map(([k, l]) => `<label class="field"><span>${l}</span><input type="number" min="0" step="${k === "distance" ? ".1" : "1"}" value="0" data-metric="${k}"></label>`).join("") }
 $$(".add").forEach(b => b.addEventListener("click", () => { prepareForm(); $("#activity-dialog").showModal() }));
+document.addEventListener("click", e => {
+  if (e.target.closest("[data-add]")) { prepareForm(); $("#activity-dialog").showModal(); return }
+  const d = e.target.closest("[data-day-go]"); if (!d) return;
+  selDay = d.dataset.dayGo; selMonth = selDay.slice(0, 7); renderTimeline(); go("activities");
+});
 $$(".close").forEach(b => b.addEventListener("click", () => $("#activity-dialog").close()));
 $("#activity-sport").addEventListener("change", renderMetrics);
 $("#intensity").addEventListener("input", e => $("#intensity-value").value = e.target.value);
