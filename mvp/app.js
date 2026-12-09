@@ -824,8 +824,33 @@ const BADGES = [
   { k: "fast", label: "Répond en moins d’1 h", desc: "Temps de réponse médian sur 30 jours.", goals: s => [["Réponse", "1 h maximum", s.resp <= 60, respTxt(s.resp), "des réponses en moins d’1 h"]] },
   { k: "loyal", label: "Clients fidèles", desc: "Clients qui continuent après le premier mois.", goals: s => [["Continuent", "70 % minimum", s.renew >= 70, s.renew + " %", `${70 - s.renew} points de clients qui continuent`]] },
   { k: "exp", label: "Expérimenté", desc: "Suivis menés jusqu’à l’objectif.", goals: s => [["Suivis menés au bout", "20 minimum", s.done >= 20, s.done, `${20 - s.done} suivis menés au bout`]] },
-  { k: "call", label: "Premier appel offert", desc: "L’appel de lancement de 30 min est gratuit.", goals: s => [["Option", "à activer", !!s.freeCall, s.freeCall ? "activée" : "désactivée", "activer l’option"]] },
+  { k: "call", label: "Premier appel offert", desc: "L’appel de lancement de 30 min est gratuit.", goals: s => [["Option", s.freeCall ? "visible sur ta fiche" : "à activer", !!s.freeCall, s.freeCall ? "activée" : "désactivée", "activer l’option"]] },
 ];
+// Progression pro : des points pour ce qui aide vraiment le client, rien pour le volume.
+const PRO_LEVELS = [
+  { name: "Nouveau", min: 0, perks: ["Commission de 15 %", "Fiche visible dans les résultats"] },
+  { name: "Confirmé", min: 400, perks: ["Commission de 13 %", "Mention « Confirmé » sur ta fiche"] },
+  { name: "Référent", min: 900, perks: ["Commission de 11 %", "Mis en avant dans ta ville"] },
+  { name: "Expert", min: 1600, perks: ["Commission de 9 %", "En tête des résultats", "Accès aux nouveautés en avant-première"] },
+];
+const XP_RULES = [["Bilan lu et commenté sous 48 h", 10], ["Programme ajusté après un bilan", 15], ["Programme créé pour un nouveau client", 20], ["Réponse à un avis", 5], ["Avis de 4 ou 5 étoiles", 30], ["Badge obtenu", 50], ["Suivi mené jusqu’à l’objectif", 100]];
+const XP_BASE = 700; // points cumulés avant ce mois-ci (démo)
+const DEMO_XP = [
+  { d: -1, pts: 10, text: "Bilan de Hugo commenté" }, { d: -2, pts: 15, text: "Programme de Sarah ajusté après son bilan" },
+  { d: -3, pts: 100, text: "Suivi d’Emma mené jusqu’à l’objectif" }, { d: -5, pts: 10, text: "Bilan de Yanis commenté" },
+  { d: -8, pts: 30, text: "Avis 5 étoiles d’Emma" }, { d: -12, pts: 10, text: "Bilan de Thomas commenté" },
+];
+function xpLog() {
+  const k = ME_PRO, mine = (state.reviews?.[k] || []).filter(r => r.stars >= 4).map(r => ({ at: r.at, pts: 30, text: `Avis ${r.stars} étoiles de ${r.who.split(" ")[0]}` }));
+  return [...(state.proLog || []), ...mine, ...DEMO_XP.map(x => ({ ...x, at: Date.now() + x.d * 864e5 }))].sort((a, b) => b.at - a.at);
+}
+function proLevel() {
+  const won = badgesOf(ME_PRO).length, xp = XP_BASE + won * 50 + xpLog().reduce((n, x) => n + x.pts, 0);
+  let i = 0; PRO_LEVELS.forEach((l, j) => { if (xp >= l.min) i = j });
+  return { xp, i, lv: PRO_LEVELS[i], next: PRO_LEVELS[i + 1], won };
+}
+function xpGain(pts, text) { state.proLog = [{ at: Date.now(), pts, text }, ...(state.proLog || [])].slice(0, 50) }
+const nf = n => n.toLocaleString("fr-FR");
 function badgesOf(k) { const s = proStats(k); return BADGES.filter(b => b.goals(s).every(g => g[2])) }
 const badgeIcon = (k, cls = "bdg-i") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${BI[k]}</svg>`;
 const stars = n => `<span class="stars" aria-label="${n} sur 5">${"★★★★★".slice(0, Math.round(n))}<i>${"★★★★★".slice(Math.round(n))}</i></span>`;
@@ -844,11 +869,23 @@ function renderFiche() {
   // Prochain objectif : le badge le plus proche (hors option), Super Pro en priorité à égalité.
   const next = BADGES.filter(b => b.k !== "call").map(b => ({ b, miss: b.goals(s).filter(g => !g[2]) })).filter(x => x.miss.length).sort((a, c) => a.miss.length - c.miss.length)[0];
   const lead = next ? `Il te manque ${next.miss.map(g => g[4]).join(" et ")} pour ${next.b.k === "super" ? "devenir" : "obtenir"} <em>${next.b.label}</em>.` : "Tu as tous les badges. Ils sont recalculés chaque semaine : garde le rythme.";
+  const L = proLevel(), pct = L.next ? Math.round((L.xp - L.lv.min) / (L.next.min - L.lv.min) * 100) : 100, log = xpLog();
+  const month = log.filter(x => Date.now() - x.at < 30 * 864e5).reduce((n, x) => n + x.pts, 0);
   $("#pd-fiche").innerHTML = `
-    <header class="fi-top"><p class="pd-date">Ma fiche marketplace · <button class="linkish" data-pro-open="${k}">voir la version publique</button></p>
-      <h1 class="fi-lead">${lead}</h1>
+    <header class="fi-top"><p class="pd-date">Ta progression · <button class="linkish" data-pro-open="${k}">voir ta fiche publique</button></p>
+      <h1 class="fi-lead">Niveau <em>${L.lv.name}</em>.</h1>
+      <div class="fi-xp"><div class="fi-bar"><i style="width:${pct}%"></i></div>
+        <p><b>${nf(L.xp)} points</b>${L.next ? ` · encore ${nf(L.next.min - L.xp)} pour passer ${L.next.name}` : " · niveau maximum"} · +${month} ce mois-ci</p></div>
       <p class="fi-stats"><span><b>${s.n ? rate(s.rating) : "–"}</b> sur 5, ${s.n} avis</span><span>Réponse en <b>${respTxt(s.resp)}</b></span><span><b>${s.done}</b> suivis menés au bout</span><span><b>${s.renew} %</b> continuent après un mois</span></p></header>
-    <section class="fi-sec"><h2>Badges</h2>
+    <section class="fi-sec"><h2>Niveaux</h2>
+      <ol class="fi-ladder">${PRO_LEVELS.map((l, j) => `<li class="${j === L.i ? "is-now" : j < L.i ? "is-past" : ""}"><span class="fi-ln">${j + 1}</span><b>${l.name}</b><span class="fi-lmin">${nf(l.min)} pts</span><span class="fi-perks">${l.perks.join(" · ")}</span>${j === L.i ? `<em>Toi</em>` : ""}</li>`).join("")}</ol>
+      <p class="fi-note">Les niveaux ne baissent pas. Commissions de démo, à valider avec le modèle économique.</p></section>
+    <section class="fi-sec fi-two">
+      <div><h2>Ce qui rapporte des points</h2><ul class="fi-rules">${XP_RULES.map(([t, p]) => `<li><span>${t}</span><b>+${p}</b></li>`).join("")}</ul>
+        <p class="fi-note">Ne rapportent rien : le nombre de séances prescrites ou de messages envoyés. On récompense le suivi, pas le volume.</p></div>
+      <div><h2>Derniers points</h2><ul class="fi-log">${log.slice(0, 7).map(x => `<li><span>${safe(x.text)}<small>${agoD(x.at)}</small></span><b>+${x.pts}</b></li>`).join("")}</ul></div>
+    </section>
+    <section class="fi-sec"><h2>Badges</h2><p class="fi-next">${lead}</p>
       <ol class="fi-rows">${BADGES.map(b => { const g = b.goals(s), ok = g.filter(x => x[2]).length, won = ok === g.length;
         return `<li class="fi-row${won ? " is-won" : ""}">
           <div class="fi-name">${badgeIcon(b.k)}<div><b>${b.label}</b><small>${b.desc}</small></div></div>
@@ -896,7 +933,8 @@ document.addEventListener("submit", e => {
     notify(`Merci, ton avis est publié sur la fiche de ${PROS[k].first}.`);
   } else if (e.target.matches(".rv-rform")) {
     e.preventDefault(); const t = e.target.querySelector("textarea").value.trim(); if (!t) return;
-    state.replies = state.replies || {}; state.replies[e.target.dataset.id] = t; save(); renderFiche(); notify("Réponse publiée sur ta fiche.");
+    state.replies = state.replies || {}; const first = !state.replies[e.target.dataset.id] && !reviewsOf(ME_PRO).find(r => r.id === e.target.dataset.id)?.reply;
+    state.replies[e.target.dataset.id] = t; if (first) xpGain(5, "Réponse à un avis"); save(); renderFiche(); notify(first ? "Réponse publiée. +5 points" : "Réponse modifiée.");
   }
 });
 $("#rv-dlg").addEventListener("click", e => { if (e.target === $("#rv-dlg")) $("#rv-dlg").close() });
@@ -1249,8 +1287,10 @@ function saveEditor() {
     renderBell(); render();
   }
   try { save() } catch { notify("Stockage plein : retire une photo ou deux."); return }
+  var PE_GAIN = PE.create ? { pts: 20, text: `Programme créé pour ${c.first}` } : { pts: 15, text: `Programme de ${c.first} ajusté` };
   $("#pe-dlg").close(); PE = null; renderProView();
-  notify(`Programme envoyé à ${c.first}.`);
+  const before = proLevel().i; xpGain(PE_GAIN.pts, PE_GAIN.text); save();
+  const after = proLevel(); notify(after.i > before ? `Programme envoyé. Tu passes ${after.lv.name} !` : `Programme envoyé à ${c.first}. +${PE_GAIN.pts} points`);
 }
 document.addEventListener("click", e => {
   if (!PE || !e.target.closest("#pe")) return;
