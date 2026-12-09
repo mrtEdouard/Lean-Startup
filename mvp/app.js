@@ -114,10 +114,25 @@ const PLAN = [
 ];
 // Annuaire de démo : pros fictifs. Le code sert au client qui l'ajoute lui-même ; le lien ?invite=CODE vient du pro.
 const PROS = {
-  jean: { first: "Jean", name: "Jean Dupont", role: "Préparateur physique", img: "jean.png", check: "Carte pro d’éducateur sportif vérifiée", code: "JEAN-7Q2M", quote: "Bonne régularité. Reste à intensité modérée cette semaine." },
-  lea: { first: "Léa", name: "Léa Moreau", role: "Kinésithérapeute", img: "lea.png", check: "Numéro RPPS vérifié", code: "LEA-4K7P", quote: "Garde 10 minutes de mobilité du genou après chaque séance." },
-  sami: { first: "Sami", name: "Sami Benali", role: "Coach football", img: "", check: "Carte pro d’éducateur sportif vérifiée", code: "SAMI-9D3F", quote: "Content de te suivre. On cale ta reprise avec le groupe ?" },
+  jean: { first: "Jean", name: "Jean Dupont", role: "Préparateur physique", kind: "prep", img: "jean.png", code: "JEAN-7Q2M", quote: "Bonne régularité. Reste à intensité modérée cette semaine.",
+    city: "Montpellier", where: "Visio et salle", sports: ["football", "running", "strength"], spec: "Reprise après blessure", price: 59, spots: 2, bio: "J’accompagne les sportifs amateurs qui reprennent après une blessure : on remonte la charge pas à pas, sans brûler les étapes." },
+  lea: { first: "Léa", name: "Léa Moreau", role: "Kinésithérapeute", kind: "kine", img: "lea.png", code: "LEA-4K7P", quote: "Garde 10 minutes de mobilité du genou après chaque séance.",
+    city: "Montpellier", where: "Cabinet et visio", sports: ["football", "running", "tennis"], spec: "Genou, cheville", price: 69, spots: 1, bio: "Kiné du sport. Je prolonge la rééducation du cabinet à la maison, avec des exercices que je peux ajuster entre deux rendez-vous." },
+  sami: { first: "Sami", name: "Sami Benali", role: "Coach football", kind: "coach", img: "", code: "SAMI-9D3F", quote: "Content de te suivre. On cale ta reprise avec le groupe ?",
+    city: "Montpellier", where: "Terrain et visio", sports: ["football"], spec: "Retour au groupe", price: 39, spots: 5, bio: "Coach en club amateur. Je t’aide à revenir au niveau du groupe : appuis, changements de direction, volume de match." },
+  claire: { first: "Claire", name: "Claire Fabre", role: "Kinésithérapeute du sport", kind: "kine", img: "claire.png", code: "CLAIRE-2H6T", quote: "On commence par un bilan en visio, puis je construis ton programme.",
+    city: "Lyon", where: "Visio", sports: ["running", "tennis"], spec: "Tendinites, course à pied", price: 65, spots: 3, bio: "Je suis des coureurs et des joueurs de tennis gênés par une tendinite : on adapte la charge semaine après semaine." },
+  ines: { first: "Inès", name: "Inès Haddad", role: "Préparatrice physique", kind: "prep", img: "ines.png", code: "INES-8R3W", quote: "On pose les bases de force, puis on monte en intensité.",
+    city: "Paris", where: "Visio", sports: ["rugby", "football", "strength"], spec: "Force, prévention des blessures", price: 55, spots: 4, bio: "Préparation physique pour sports de contact. Objectif : être solide sur toute la saison, pas seulement en septembre." },
+  nathalie: { first: "Nathalie", name: "Nathalie Roux", role: "Kinésithérapeute", kind: "kine", img: "nathalie.png", code: "NATH-5K9B", quote: "Chaque bilan compte : écris-moi ce que tu ressens.",
+    city: "Bordeaux", where: "Cabinet et visio", sports: ["football", "rugby", "other"], spec: "Rééducation du genou (LCA)", price: 75, spots: 2, bio: "Spécialisée dans les reprises après ligamentoplastie. Je suis chaque étape jusqu’au retour sur le terrain." },
+  sacha: { first: "Sacha", name: "Sacha Lambert", role: "Coach running", kind: "coach", img: "sacha.png", code: "SACHA-3P7M", quote: "On vise la régularité avant la vitesse.",
+    city: "Nantes", where: "Visio", sports: ["running"], spec: "Du 10 km au semi", price: 35, spots: 6, bio: "Plans de course construits sur ton rythme réel, ajustés chaque semaine d’après tes sorties et ton ressenti." },
+  julie: { first: "Julie", name: "Julie Perrin", role: "Coach musculation", kind: "coach", img: "julie.png", code: "JULIE-6N4D", quote: "Technique d’abord, charges ensuite.",
+    city: "Lille", where: "Visio et salle", sports: ["strength", "other"], spec: "Reprise en douceur, posture", price: 45, spots: 3, bio: "Je reprends avec toi les bases de la musculation, avec des retours sur ta technique à partir de tes notes et vidéos." },
 };
+const KINDS = { all: "Tous", kine: "Kiné", prep: "Préparation physique", coach: "Coach" };
+const CHECKS = { kine: "Numéro RPPS vérifié", prep: "Carte pro d’éducateur sportif vérifiée", coach: "Carte pro d’éducateur sportif vérifiée" };
 const INVITE_DAYS = 7, H = 36e5;
 const RANKS = [["Reprise", 0], ["Rythme", 300], ["Régulier", 700], ["Solide", 1200], ["Élite", 2000]];
 
@@ -197,7 +212,7 @@ $("#onboarding-form").addEventListener("submit", event => {
   delete state.fresh; migrate(); save(); showApp();
   if (state.pendingInvite) { const k = state.pendingInvite; delete state.pendingInvite; receiveInvite(k) }
 });
-function showApp() { $("#onboarding").hidden = true; $("#app").hidden = false; render() }
+function showApp() { $("#onboarding").hidden = true; $("#app").hidden = false; render(); if (state.mode === "pro") go("pro") }
 
 /* ---------- Navigation (délégation) ---------- */
 function go(view) {
@@ -248,7 +263,7 @@ function render() {
   $("#summary-name").textContent = [p.name, p.lastName].filter(Boolean).join(" ");
   $("#summary-goal").textContent = p.goal;
   $("#summary-sports").textContent = p.sports.map(s => sports[s].label).join(", ");
-  renderWeek(); renderFilters(); renderTimeline(); renderProfile(); renderBell(); prepareForm();
+  renderWeek(); renderFilters(); renderTimeline(); renderProfile(); renderBell(); renderMarket(); renderProView(); applyMode(); prepareForm();
   $(".next-note").hidden = state.pros?.jean?.status !== "linked";
 }
 function weekLabel() { const start = new Date(), end = new Date(); start.setDate(start.getDate() - ((start.getDay() + 6) % 7)); end.setTime(start.getTime() + 6 * 864e5); const day = new Intl.DateTimeFormat("fr-FR", { day: "numeric" }).format(start), finish = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" }).format(end); return `${day} au ${finish}` }
@@ -456,11 +471,10 @@ function renderProfile() {
     jean: `<div class="pro-prog"><div class="pro-bar"><i style="--w:${Math.round(done / PLAN.length * 100)}%"></i></div><span><b>${done}/${PLAN.length}</b> séances du programme</span></div>
       ${nxt ? `<p class="pro-next">Prochaine : <b>${nxt.title}</b>, ${when}</p>` : `<p class="pro-next">Programme terminé.</p>`}`,
     lea: `<p class="pro-next">Prochain rendez-vous : <b>bilan du genou au cabinet</b>, ${dateLabel(addDays(iso(), 6))}</p>`,
-    sami: `<p class="pro-next">Sami prépare ton premier programme.</p>`,
   };
   const slides = proKeys().map(k => {
     const x = PROS[k], r = state.pros[k], idb = proId(k, r.status === "linked");
-    if (r.status === "linked") return `<article class="pro-slide">${idb}<blockquote class="pro-quote">« ${x.quote} »</blockquote>${body[k] || ""}
+    if (r.status === "linked") return `<article class="pro-slide">${idb}<blockquote class="pro-quote">« ${x.quote} »</blockquote>${body[k] || `<p class="pro-next">${x.first} prépare ton premier programme.</p>`}
       <div class="pro-actions">${k === "jean" ? `<button class="btn btn--ink btn--sm" data-go="activities">Voir le programme</button>` : ""}<button class="btn btn--ghost-ink btn--sm" data-msg>Écrire à ${x.first}</button></div></article>`;
     if (r.status === "invited") { const left = inviteLeft(r);
       return `<article class="pro-slide is-wait">${idb}<p class="pro-next"><b>${x.first} t’invite à partager ton suivi.</b> Rien n’est partagé tant que tu n’as pas accepté.</p><p class="pro-meta">${left > 0 ? `Invitation valable encore ${left} jour${left > 1 ? "s" : ""}` : "Invitation expirée : demande un nouveau lien."}</p>
@@ -478,7 +492,7 @@ function renderProfile() {
   $("#summary-pros").innerHTML = proKeys().filter(k => state.pros[k].status === "linked").map(k => `${PROS[k].name} · ${PROS[k].role.toLowerCase()}`).join("<br>") || "Aucun pour l’instant";
   const track = $("#pro-card .pro-track");
   track.addEventListener("scroll", () => { const i = Math.round(track.scrollLeft / track.clientWidth); $$("#pro-card .pro-dots i").forEach((d, k) => d.classList.toggle("on", k === i)) }, { passive: true });
-  $("#hl-all-n").textContent = pr.sessions;
+  $$(".hl-all-n").forEach(b => b.textContent = pr.sessions);
   const top = RANKS[RANKS.length - 1][1], at = v => Math.min(100, v / top * 100).toFixed(1) + "%";
   const gap = pr.next ? pr.next[1] - pr.xp : 0, need = Math.ceil(gap / 120);
   $("#xp").innerHTML = `
@@ -616,6 +630,7 @@ document.addEventListener("keydown", e => {
 /* ---------- Pros : invitations, consentement, notifications ---------- */
 // Côté sportif. Le pro invite par lien (?invite=CODE) : le sportif accepte et choisit ce qu'il partage.
 // Le sportif saisit le code d'un pro : la demande part, le pro l'accepte (simulé ici après quelques secondes).
+function proByCode(c) { c = (c || "").trim().toUpperCase(); return Object.keys(PROS).find(k => PROS[k].code === c) || Object.keys(PROS).find(k => c.startsWith(PROS[k].code.split("-")[0] + "-") && c.length >= PROS[k].code.split("-")[0].length + 5) }
 function proKeys() { return Object.keys(state.pros || {}).filter(k => PROS[k]) }
 function proPic(k, cls = "pro-pic") { const x = PROS[k]; return `<span class="${cls}">${x.img ? `<img class="face" src="assets/img/${x.img}" alt="">` : x.name.split(" ").map(w => w[0]).join("")}</span>` }
 const CHECK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 10.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -661,7 +676,7 @@ function openConsent(k, mode) {
   }[mode];
   $("#consent-form").innerHTML = `
     <header class="dialog-head"><div><p class="label">${head}</p><h2 tabindex="-1">${x.name}</h2></div><button type="button" class="icon-btn" data-c="close" aria-label="Fermer">×</button></header>
-    <div class="cs-pro">${proPic(k)}<div><b>${x.role}</b><span class="cs-check">${CHECK}${x.check}</span></div></div>
+    <div class="cs-pro">${proPic(k)}<div><b>${x.role}</b><span class="cs-check">${CHECK}${CHECKS[x.kind]}</span></div></div>
     ${lead}
     <p class="label cs-h">Ce que ${x.first} ${verb}</p>
     <div class="cs-rows">
@@ -713,12 +728,145 @@ document.addEventListener("click", e => {
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#notif-panel").hidden) { toggleBell(false); $("#bell").focus() } });
 document.addEventListener("submit", e => {
   if (e.target.id !== "pro-code-form") return; e.preventDefault();
-  const v = $("#pro-code").value.trim().toUpperCase(), k = Object.keys(PROS).find(p => PROS[p].code === v), err = $("#pro-code-error"), r = k && state.pros[k];
+  const k = proByCode($("#pro-code").value), err = $("#pro-code-error"), r = k && state.pros[k];
   if (!k) { err.textContent = "Code inconnu. Vérifie-le avec ton pro."; return }
   if (r?.status === "linked") { err.textContent = `${PROS[k].name} te suit déjà.`; return }
   if (r?.status === "pending") { err.textContent = `Demande déjà envoyée à ${PROS[k].first}.`; return }
   err.textContent = "";
   if (r?.status === "invited") openConsent(k, "invite"); else openConsent(k, "request");
+});
+
+/* ---------- Marketplace : on choisit un pro qui suit, pas un programme ---------- */
+let mkKind = "all", mkSport = "all";
+function proStatusTag(k) { const r = state.pros?.[k]; return r?.status === "linked" ? `<span class="mk-tag is-on">Te suit déjà</span>` : r?.status === "pending" ? `<span class="mk-tag">Demande envoyée</span>` : r?.status === "invited" ? `<span class="mk-tag">T’a invité</span>` : "" }
+function renderMarket() {
+  $("#mk-kinds").innerHTML = Object.entries(KINDS).map(([k, l]) => `<label><input type="radio" name="mk-kind" value="${k}"${k === mkKind ? " checked" : ""}><span>${l}</span></label>`).join("");
+  const opts = [["all", "Tous les sports"], ...state.profile.sports.map(s => [s, sports[s].label])];
+  $("#mk-sport").innerHTML = opts.map(([v, l]) => `<option value="${v}"${v === mkSport ? " selected" : ""}>${l}</option>`).join("");
+  const list = Object.keys(PROS).filter(k => (mkKind === "all" || PROS[k].kind === mkKind) && (mkSport === "all" || PROS[k].sports.includes(mkSport)));
+  $("#mk-grid").innerHTML = list.map(k => { const x = PROS[k];
+    return `<article class="mk-card"><button class="mk-open" data-pro-open="${k}" aria-label="Voir le profil de ${x.name}"></button>
+      <div class="mk-photo">${x.img ? `<img src="assets/img/${x.img}" alt="">` : `<span class="mk-ini">${x.name.split(" ").map(w => w[0]).join("")}</span>`}${proStatusTag(k)}</div>
+      <div class="mk-body"><p class="mk-role">${x.role}</p><h3>${x.name}</h3><p class="mk-spec">${x.spec}</p>
+      <p class="mk-where">${x.city} · ${x.where}</p>
+      <ul class="mk-sports">${x.sports.map(s => `<li>${sports[s].label}</li>`).join("")}</ul>
+      <div class="mk-foot"><p class="mk-price"><b>${x.price} €</b> / mois</p><span class="mk-spots">${x.spots} place${x.spots > 1 ? "s" : ""}</span></div></div></article>` }).join("")
+    || `<p class="muted">Aucun pro pour ce filtre pour l’instant.</p>`;
+}
+$("#mk-kinds").addEventListener("change", e => { mkKind = e.target.value; renderMarket() });
+$("#mk-sport").addEventListener("change", e => { mkSport = e.target.value; renderMarket() });
+function openProDialog(k) {
+  const x = PROS[k], r = state.pros?.[k];
+  const cta = r?.status === "linked" ? `<button class="btn btn--ghost-ink" data-manage="${k}">${x.first} te suit déjà · Partage</button>`
+    : r?.status === "pending" ? `<p class="pd-wait">Demande envoyée. ${x.first} doit l’accepter.</p>`
+    : r?.status === "invited" ? `<button class="btn btn--ink" data-invite="${k}">Voir l’invitation de ${x.first}</button>`
+    : `<button class="btn btn--green" data-ask="${k}">Demander un suivi</button>`;
+  $("#pro-dialog-body").innerHTML = `
+    <div class="pd-photo">${x.img ? `<img src="assets/img/${x.img}" alt="">` : `<span class="mk-ini">${x.name.split(" ").map(w => w[0]).join("")}</span>`}<button type="button" class="icon-btn" data-pd-close aria-label="Fermer">×</button></div>
+    <div class="pd-body">
+      <p class="label">${x.role} · ${x.city}</p><h2 tabindex="-1">${x.name}</h2>
+      <span class="cs-check">${CHECK}${CHECKS[x.kind]}</span>
+      <p class="pd-bio">${x.bio}</p>
+      <ul class="mk-sports">${x.sports.map(s => `<li>${sports[s].label}</li>`).join("")}<li>${x.where}</li></ul>
+      <p class="label pd-h">Le suivi comprend</p>
+      <ul class="pd-inc"><li>Un programme construit pour toi, mis à jour chaque semaine</li><li>Tes bilans lus après chaque séance (ressenti, notes)</li><li>Des messages avec ${x.first}, réponse sous 48 h</li><li>Un appel de lancement de 30 min</li></ul>
+      <div class="pd-buy"><div><p class="mk-price"><b>${x.price} €</b> / mois</p><small>Sans engagement · ${x.spots} place${x.spots > 1 ? "s" : ""} ce mois-ci</small></div>${cta}</div>
+      <p class="cs-note">Tu ne paies qu’une fois que ${x.first} a accepté ta demande. Le paiement n’est pas actif dans la démo.</p>
+    </div>`;
+  $("#pro-dialog").showModal(); $("#pro-dialog h2").focus();
+}
+document.addEventListener("click", e => {
+  const o = e.target.closest("[data-pro-open]"); if (o) { openProDialog(o.dataset.proOpen); return }
+  if (e.target.closest("[data-pd-close]")) { $("#pro-dialog").close(); return }
+  const a = e.target.closest("[data-ask]"); if (a) { $("#pro-dialog").close(); openConsent(a.dataset.ask, "request"); return }
+  if (e.target.closest("#pro-dialog [data-manage],#pro-dialog [data-invite]")) $("#pro-dialog").close();
+});
+$("#pro-dialog").addEventListener("click", e => { if (e.target === $("#pro-dialog")) $("#pro-dialog").close() });
+
+/* ---------- Espace pro (démo : Jean Dupont) ---------- */
+const ME_PRO = "jean";
+const FAKE_CLIENTS = [
+  { name: "Hugo Lefèvre", goal: "Reprise après entorse", done: 4, total: 8, last: "il y a 2 jours", rpe: 6, note: "Plus aucune douleur en descente.", flag: "" },
+  { name: "Sarah Benoît", goal: "Préparation trail", done: 9, total: 12, last: "il y a 6 jours", rpe: null, note: "", flag: "Séance manquée" },
+];
+function renderProView() {
+  const x = PROS[ME_PRO], link = state.pros?.[ME_PRO], me = state.profile, sh = link?.share || {};
+  $("#pv-role").textContent = x.role.toLowerCase(); $("#pv-name").textContent = x.first;
+  const lastDone = PLAN.filter(p => state.plan[p.id]?.done).sort((a, b) => state.plan[b.id].date.localeCompare(state.plan[a.id].date))[0], r = lastDone && state.plan[lastDone.id];
+  const done = PLAN.filter(p => state.plan[p.id]?.done).length, mon = weekKey(iso());
+  const free = state.activities.filter(a => a.date >= mon).length;
+  const fresh = r && r.date === iso();
+  const camille = link?.status === "linked" ? `<li class="pv-c${fresh ? " is-new" : ""}">
+      <span class="pro-pic">${me.avatar ? `<img class="face" src="${me.avatar}" alt="">` : initials()}</span>
+      <div class="pv-main"><p class="pv-name"><b>${safe([me.name, me.lastName].filter(Boolean).join(" "))}</b>${fresh ? `<span class="mk-tag is-on">Nouveau bilan</span>` : ""}</p><p class="pv-goal">${safe(me.goal)} · programme ${done}/${PLAN.length}</p>
+        ${r ? `<p class="pv-rep">Dernière séance : <b>${lastDone.title}</b>, ${dateLabel(r.date)} · ${r.minutes} min${sh.feel ? ` · ressenti <b>${r.rpe}/10</b>` : ""}</p>${sh.feel && r.note ? `<p class="pv-note">« ${safe(r.note)} »</p>` : ""}` : ""}
+        <p class="pv-share">${sh.feel ? "" : "Ressenti non partagé · "}${sh.free ? `${free} activité${free > 1 ? "s" : ""} libre${free > 1 ? "s" : ""} cette semaine` : "Activités libres non partagées"}</p></div></li>`
+    : `<li class="pv-c is-off"><span class="pro-pic">${initials()}</span><div class="pv-main"><p class="pv-name"><b>${safe(me.name)}</b></p><p class="pv-goal">${link ? "Invitation en attente" : "A arrêté le partage. Tu ne vois plus ses nouvelles séances."}</p></div></li>`;
+  const fakes = FAKE_CLIENTS.map(c => `<li class="pv-c"><span class="pro-pic">${c.name.split(" ").map(w => w[0]).join("")}</span><div class="pv-main"><p class="pv-name"><b>${c.name}</b>${c.flag ? `<span class="mk-tag is-warn">${c.flag}</span>` : ""}</p><p class="pv-goal">${c.goal} · programme ${c.done}/${c.total}</p><p class="pv-rep">Dernière séance ${c.last}${c.rpe ? ` · ressenti <b>${c.rpe}/10</b>` : ""}</p>${c.note ? `<p class="pv-note">« ${c.note} »</p>` : ""}</div></li>`).join("");
+  const inv = (state.proInvites || []).map(i => `<li class="pv-c is-off"><span class="pro-pic">${safe(i.name.slice(0, 2).toUpperCase())}</span><div class="pv-main"><p class="pv-name"><b>${safe(i.name)}</b><span class="mk-tag">Invitation envoyée</span></p><p class="pv-goal">Code ${i.code} · valable encore ${inviteLeft(i)} jours</p></div></li>`).join("");
+  $("#pv-list").innerHTML = camille + fakes + inv;
+  const n = (link?.status === "linked" ? 1 : 0) + FAKE_CLIENTS.length;
+  $("#pv-sum").textContent = `${n} clients suivis · ${fresh ? 1 : 0} nouveau bilan aujourd’hui`;
+  const last = (state.proInvites || [])[0];
+  $("#pv-invite").innerHTML = `<p class="label">Inviter un client</p><h2>Ajoute un client que tu suis déjà.</h2>
+    <form id="pv-form" class="pro-code"><input id="pv-client" placeholder="Prénom du client" required maxlength="40" autocomplete="off"><button class="btn btn--ink btn--sm">Créer le lien</button></form>
+    ${last ? `<div class="pv-link"><p>Lien pour <b>${safe(last.name)}</b></p><code id="pv-url">${location.origin}${location.pathname}?invite=${last.code}</code>
+      <div class="pro-actions"><button class="btn btn--green btn--sm" id="pv-copy">Copier le lien</button>${navigator.share ? `<button class="btn btn--ghost-ink btn--sm" id="pv-share">Envoyer…</button>` : ""}</div>
+      <p class="pro-meta">Ou donne-lui le code <b>${last.code}</b>. Valable ${INVITE_DAYS} jours, une seule fois.</p></div>` : ""}
+    <p class="pro-meta">Ton client crée son compte, puis choisit ce que tu verras : séances, ressenti, activités libres. Tu ne vois rien avant son accord.</p>`;
+}
+document.addEventListener("submit", e => {
+  if (e.target.id !== "pv-form") return; e.preventDefault();
+  const name = $("#pv-client").value.trim(); if (!name) return;
+  const code = PROS[ME_PRO].code.split("-")[0] + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+  state.proInvites = [{ name, code, at: Date.now() }, ...(state.proInvites || [])]; save(); renderProView(); notify(`Lien créé pour ${name}.`);
+});
+document.addEventListener("click", e => {
+  if (e.target.closest("#pv-copy")) { const u = $("#pv-url").textContent; (navigator.clipboard?.writeText(u) || Promise.reject()).then(() => notify("Lien copié."), () => notify(u)) }
+  if (e.target.closest("#pv-share")) navigator.share({ title: "Lyftu", text: `${PROS[ME_PRO].first} t’invite à suivre ton programme sur Lyftu`, url: $("#pv-url").textContent }).catch(() => {});
+});
+
+/* ---------- Compte : menu, changement de compte, déconnexion ---------- */
+function applyMode() {
+  const pro = state.mode === "pro";
+  document.body.classList.toggle("is-pro", pro);
+  const pic = $("#me-pic");
+  if (pro) { pic.style.backgroundImage = `url(assets/img/${PROS[ME_PRO].img})`; pic.textContent = "" } else paintPic(pic);
+  const me = state.profile, who = pro ? PROS[ME_PRO].name : [me.name, me.lastName].filter(Boolean).join(" ");
+  $("#me-menu").innerHTML = `
+    <div class="menu-who"><b>${safe(who)}</b><span>${pro ? "Compte pro" : "Compte sportif"}</span></div>
+    ${pro ? "" : `<button class="menu-it" data-view="profile">Mon profil</button>`}
+    <p class="menu-h">Changer de compte</p>
+    <button class="menu-it${pro ? "" : " is-on"}" data-mode="athlete" role="menuitemradio" aria-checked="${!pro}"><span>Compte sportif<small>${safe([me.name, me.lastName].filter(Boolean).join(" "))}</small></span></button>
+    <button class="menu-it${pro ? " is-on" : ""}" data-mode="pro" role="menuitemradio" aria-checked="${pro}"><span>Compte pro<small>${PROS[ME_PRO].name}</small></span></button>
+    <button class="menu-it menu-out" data-logout>Se déconnecter</button>`;
+}
+function toggleMenu(force) { const m = $("#me-menu"), show = force ?? m.hidden; m.hidden = !show; $("#me-btn").setAttribute("aria-expanded", show) }
+function setMode(mode) { state.mode = mode; save(); render(); go(mode === "pro" ? "pro" : "dashboard"); notify(mode === "pro" ? `Espace pro de ${PROS[ME_PRO].name}.` : "Retour à ton compte sportif.") }
+function showAuth() { $("#app").hidden = true; $("#onboarding").hidden = true; $("#auth").hidden = false; scrollTo(0, 0) }
+document.addEventListener("click", e => {
+  if (e.target.closest("#me-btn")) { toggleMenu(); return }
+  const md = e.target.closest("[data-mode]"); if (md) { toggleMenu(false); if (md.dataset.mode !== (state.mode || "athlete")) setMode(md.dataset.mode); return }
+  if (e.target.closest("[data-logout]")) { toggleMenu(false); state.loggedOut = true; save(); showAuth(); return }
+  if (e.target.closest("#me-menu [data-view]")) { toggleMenu(false); return }
+  if (!e.target.closest("#me-menu")) toggleMenu(false);
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#me-menu").hidden) { toggleMenu(false); $("#me-btn").focus() } });
+$$("[data-auth]").forEach(b => b.addEventListener("click", () => {
+  const up = b.dataset.auth === "up";
+  $$("[data-auth]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", x === b) });
+  $("#login-form").hidden = up; $("#signup-form").hidden = !up;
+}));
+$("#login-form").addEventListener("submit", e => {
+  e.preventDefault(); const as = e.target.querySelector("[name=as]:checked").value;
+  delete state.loggedOut; state.mode = as;
+  if (!state.profile) state = { ...demoState(), mode: as };
+  delete state.fresh; migrate(); save(); $("#auth").hidden = true; showApp(); go(as === "pro" ? "pro" : "dashboard");
+});
+$("#signup-form").addEventListener("submit", e => {
+  e.preventDefault(); const as = e.target.querySelector("[name=as]:checked").value;
+  if (as === "pro") { state = { ...demoState(), mode: "pro" }; migrate(); save(); $("#auth").hidden = true; showApp(); go("pro"); notify("L’inscription pro ouvre avec la bêta : voici l’espace pro de démo."); return }
+  state = { profile: null, activities: [], fresh: true }; save(); $("#auth").hidden = true; $("#onboarding").hidden = false;
 });
 
 /* ---------- Ajout manuel ---------- */
@@ -896,9 +1044,10 @@ document.addEventListener("keydown", e => {
 
 // Lien d'invitation envoyé par un pro : ?invite=CODE
 const inviteCode = new URLSearchParams(location.search).get("invite");
-const invited = inviteCode && Object.keys(PROS).find(k => PROS[k].code === inviteCode.toUpperCase());
+const invited = inviteCode && proByCode(inviteCode);
 if (inviteCode) history.replaceState(null, "", location.pathname + location.hash);
-if (state.fresh) {
+if (state.loggedOut) showAuth();
+else if (state.fresh) {
   $("#onboarding").hidden = false;
   if (invited) { state.pendingInvite = invited; save(); const x = PROS[invited]; $("#onb-invite").innerHTML = `${proPic(invited)}<p><b>${x.name}</b>, ${x.role.toLowerCase()}, t’invite sur Lyftu. Crée ton espace, puis choisis ce que ${x.first} pourra voir.</p>`; $("#onb-invite").hidden = false }
 } else {
