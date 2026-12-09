@@ -283,23 +283,68 @@ function toggleShare(key) {
   item.shared = !item.shared; save(); renderTimeline(); renderProfile();
   notify(item.shared ? "Séance visible sur ton profil." : "Séance retirée de ton profil.");
 }
-function renderTimeline() {
-  let items = [
-    ...state.activities.filter(a => a.sport !== "program").map(a => ({ date: a.date, a })),
-    ...PLAN.map(p => ({ date: state.plan[p.id]?.done ? state.plan[p.id].date : planDate(p), p })),
+/* Journal par semaine : une bulle par séance, taille = durée ; prévu en contour, réalisé plein */
+let selDay = null;
+const longDay = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+function logItems() {
+  return [
+    ...state.activities.filter(a => a.sport !== "program").map(a => ({ date: a.date, a, min: a.duration })),
+    ...PLAN.map(p => { const r = state.plan[p.id]; return { date: r?.done ? r.date : planDate(p), p, min: r?.done ? r.minutes : p.minutes } }),
   ];
-  if (filter === "plan") items = items.filter(i => i.p);
-  else if (filter !== "all") items = items.filter(i => i.a && i.a.sport === filter);
-  const upcoming = i => i.p && ["today", "upcoming"].includes(planStatus(i.p));
-  const li = i => `<li class="tl-item${i.p ? " is-plan" : ""}">${tlDate(i.date)}${i.p ? planCard(i.p) : `<div class="tl-card is-log">${row(i.a, true)}${shareBtn("log", i.a.id, !!i.a.shared)}</div>`}</li>`;
-  const up = items.filter(upcoming).sort((x, y) => x.date.localeCompare(y.date));
-  const past = items.filter(i => !upcoming(i)).sort((x, y) => y.date.localeCompare(x.date));
-  $("#timeline").innerHTML =
-    (up.length ? `<div class="tl-col tl-col--up"><h2 class="tl-head">À venir</h2><ol class="tl">${up.map(li).join("")}</ol></div>` : "") +
-    (past.length ? `<div class="tl-col"><h2 class="tl-head">Historique</h2><ol class="tl">${past.map(li).join("")}</ol></div>` : "") ||
-    '<p class="empty">Aucune activité pour ce filtre.</p>';
-  idleFigs($("#timeline")); freeze($("#timeline"));
 }
+function matches(i) { return filter === "all" || (filter === "plan" ? !!i.p : i.a?.sport === filter) }
+function bubble(i) {
+  const st = i.p ? planStatus(i.p) : "free", size = Math.round(16 + Math.min(i.min, 90) / 90 * 30);
+  const name = i.p ? i.p.title : sports[i.a.sport].label;
+  return `<span class="bub is-${st}${matches(i) ? "" : " is-dim"}" style="--s:${size}px" title="${safe(name)} · ${i.min} min"></span>`;
+}
+function renderTimeline() {
+  const items = logItems(), today = iso();
+  if (!selDay) selDay = today;
+  const dates = items.map(i => i.date).concat(today).sort();
+  const weeks = []; for (let w = weekKey(dates[0]); w <= weekKey(dates[dates.length - 1]); w = addDays(w, 7)) weeks.push(w);
+  const head = ["L", "M", "M", "J", "V", "S", "D"].map(d => `<span>${d}</span>`).join("");
+  const rows = weeks.map(w => {
+    const days = Array.from({ length: 7 }, (_, k) => addDays(w, k));
+    const inWeek = items.filter(i => i.date >= w && i.date <= days[6]);
+    const doneMin = inWeek.filter(i => !i.p || state.plan[i.p.id]?.done).reduce((n, i) => n + i.min, 0);
+    const plan = inWeek.filter(i => i.p), planDone = plan.filter(i => state.plan[i.p.id]?.done).length;
+    const now = w === weekKey(today), future = w > weekKey(today);
+    const label = `${new Date(w + "T12:00:00").getDate()} – ${dateLabel(days[6])}`;
+    const cells = days.map(d => {
+      const its = items.filter(i => i.date === d);
+      return `<button class="cell${d === today ? " is-today" : ""}${d === selDay ? " is-sel" : ""}${d > today ? " is-future" : ""}" data-day="${d}" aria-label="${longDay.format(new Date(d + "T12:00:00"))}">${its.map(bubble).join("")}</button>`;
+    }).join("");
+    return `<div class="wk${now ? " is-now" : ""}${future ? " is-future" : ""}">
+      <div class="wk-label"><b>${now ? "Cette semaine" : future ? "À venir" : label}</b><small>${now || future ? label : ""}</small></div>
+      <div class="wk-days">${cells}</div>
+      <div class="wk-sum">${future ? `<b>${plan.length}</b><small>séance${plan.length > 1 ? "s" : ""} prévue${plan.length > 1 ? "s" : ""}</small>` : `<b>${doneMin}<i>min</i></b><small>${plan.length ? `programme ${planDone}/${plan.length}` : "hors programme"}</small>`}</div>
+    </div>`;
+  }).join("");
+  $("#timeline").innerHTML = `
+    <div class="log-wrap">
+      <div class="log">
+        <div class="log-legend"><span><i class="bub is-free"></i>Activité libre</span><span><i class="bub is-done"></i>Séance faite</span><span><i class="bub is-upcoming"></i>Prévue par Jean</span><span><i class="bub is-missed"></i>Manquée</span><span class="log-size">Taille = durée</span></div>
+        <div class="wk wk--head"><div class="wk-label"></div><div class="wk-days">${head}</div><div class="wk-sum"></div></div>
+        ${rows}
+      </div>
+      <aside class="day" id="day"></aside>
+    </div>`;
+  renderDay();
+}
+function renderDay() {
+  const its = logItems().filter(i => i.date === selDay).sort((x, y) => (x.p ? 0 : 1) - (y.p ? 0 : 1));
+  const d = new Date(selDay + "T12:00:00"), rel = selDay === iso() ? "Aujourd’hui" : selDay === iso(-1) ? "Hier" : selDay === iso(1) ? "Demain" : "";
+  const cards = its.map(i => i.p ? planCard(i.p) : `<div class="tl-card is-log">${row(i.a, true)}${shareBtn("log", i.a.id, !!i.a.shared)}</div>`).join("");
+  $("#day").innerHTML = `<p class="label">${rel || "&nbsp;"}</p><h2 class="day-title">${longDay.format(d)}</h2>
+    ${cards || `<p class="day-empty">${selDay > iso() ? "Rien de prévu ce jour-là." : "Pas d’activité ce jour-là."}</p>`}`;
+  idleFigs($("#day")); freeze($("#day"));
+}
+document.addEventListener("click", e => {
+  const c = e.target.closest("#timeline .cell"); if (!c) return;
+  selDay = c.dataset.day; $$("#timeline .cell").forEach(x => x.classList.toggle("is-sel", x === c)); renderDay();
+  if (matchMedia("(max-width:999px)").matches) $("#day").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+});
 function renderFilters() {
   const options = [["all", "Tout"], ["plan", "Programme de Jean"], ...state.profile.sports.map(s => [s, sports[s].label])];
   $("#filters").innerHTML = options.map(([k, l]) => `<button class="filter ${filter === k ? "active" : ""}" data-filter="${k}">${l}</button>`).join("");

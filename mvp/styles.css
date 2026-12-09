@@ -633,3 +633,68 @@ dialog form{padding:clamp(22px,4vw,40px)}
   .tl-card.is-log .share{margin-left:60px}
 }
 @media (min-width:1000px){.pf-main .ig-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* ---------- Journal par semaine ---------- */
+#activities .filters{margin-bottom:22px}
+.log-wrap{display:grid;gap:clamp(28px,4vw,56px);align-items:start}
+.log{--lab:150px;--sum:110px}
+.log-legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-bottom:18px;font-size:.78rem;color:var(--muted)}
+.log-legend span{display:inline-flex;align-items:center;gap:8px}
+.log-legend .bub{--s:12px}
+.log-size{margin-left:auto;font-style:italic}
+.wk{display:grid;grid-template-columns:var(--lab) minmax(0,1fr) var(--sum);align-items:center;border-top:1px solid var(--line)}
+.wk--head{border-top:0}
+.wk--head .wk-days span{display:grid;place-items:center;height:26px;font-size:.7rem;font-weight:600;letter-spacing:.1em;color:var(--muted)}
+.wk-label{display:grid;gap:2px;padding-right:12px}
+.wk-label b{font-size:.9rem;font-weight:600}
+.wk-label small{font-size:.72rem;color:var(--muted)}
+.wk-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.wk-sum{display:grid;justify-items:end;gap:2px;text-align:right}
+.wk-sum b{font-size:1.35rem;font-weight:700;letter-spacing:-.03em;line-height:1}
+.wk-sum b i{font-style:normal;font-size:.72rem;font-weight:500;color:var(--muted);margin-left:3px;letter-spacing:0}
+.wk-sum small{font-size:.72rem;color:var(--muted)}
+.wk.is-now{border-radius:12px;background:var(--white);border-color:transparent;padding:0 14px;margin:0 -14px}
+.wk.is-now+.wk{border-top-color:transparent}
+.wk.is-future .wk-sum b{color:var(--green-deep)}
+.cell{position:relative;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:3px;height:74px;padding:0;border:0;background:none;cursor:pointer;border-radius:10px;transition:background .2s}
+.cell:hover{background:rgba(23,23,23,.04)}
+.cell.is-today::after{content:"";position:absolute;left:50%;bottom:6px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--ink)}
+.cell.is-sel{background:var(--ink)}
+.cell.is-sel .bub.is-free{background:var(--white)}
+.cell.is-sel .bub.is-missed{box-shadow:inset 0 0 0 2px rgba(255,255,255,.4)}
+.cell.is-sel.is-today::after{background:var(--green)}
+.bub{display:inline-block;width:var(--s);height:var(--s);border-radius:50%;flex:none;transition:transform .35s var(--ease),opacity .25s}
+.cell:hover .bub{transform:scale(1.08)}
+.bub.is-free{background:var(--ink)}
+.bub.is-done{background:var(--green)}
+.bub.is-upcoming,.bub.is-today{box-shadow:inset 0 0 0 2px var(--green-deep);background:transparent}
+.bub.is-today{background:var(--green);box-shadow:0 0 0 4px rgba(28,236,132,.28);animation:bub-pulse 2.4s var(--ease) infinite}
+@keyframes bub-pulse{50%{box-shadow:0 0 0 8px rgba(28,236,132,.12)}}
+.bub.is-missed{background:repeating-linear-gradient(135deg,transparent 0 3px,rgba(23,23,23,.25) 3px 4.5px);box-shadow:inset 0 0 0 2px rgba(23,23,23,.3)}
+.bub.is-dim{opacity:.15}
+.day{display:grid;gap:12px;align-content:start}
+.day .label{margin:0}
+.day-title{margin:0 0 6px;font-size:clamp(1.7rem,2.6vw,2.3rem);font-weight:700;letter-spacing:-.04em;line-height:1}
+.day-title::first-letter{text-transform:uppercase}
+.day-empty{margin:0;padding:22px;border:1px dashed var(--line-strong);border-radius:12px;color:var(--muted)}
+.day .tl-card.is-log .share{margin-left:80px}
+@media (min-width:1000px){
+  .log-wrap{grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr)}
+  .day{position:sticky;top:calc(76px + clamp(20px,4vh,48px))}
+  .day .tl-card .exercises{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  .log-legend{font-size:.7rem;gap:6px 14px}
+  .log-size{margin-left:0}
+  .wk{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"lab sum" "days days";padding:12px 0 4px;row-gap:4px}
+  .wk--head{grid-template-areas:"days days";padding:0}
+  .wk--head .wk-label,.wk--head .wk-sum{display:none}
+  .wk-label{grid-area:lab;grid-auto-flow:column;justify-content:start;align-items:baseline;gap:8px}
+  .wk-sum{grid-area:sum;grid-auto-flow:column;align-items:baseline;gap:8px}
+  .wk-sum b{font-size:1rem}
+  .wk-days{grid-area:days}
+  .wk.is-now{padding:12px 10px 4px;margin:0 -10px}
+  .cell{height:56px}
+  .bub{width:calc(var(--s) * .78);height:calc(var(--s) * .78)}
+  .day .tl-card.is-log .share{margin-left:60px}
+}
