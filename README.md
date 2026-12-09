@@ -4,7 +4,7 @@ Landing page interactive de Lyftu, une plateforme de suivi sportif entre profess
 
 ## Aperçu
 
-La page suit le parcours : hero vidéo → problème → promesse → solution (démo interactive de l'application) → marché, concurrence et avis → vidéo → professionnels → inscription fictive à la bêta.
+La page suit le parcours : hero → problème → promesse → solution (démo interactive de l'application) → marché, concurrence et avis → professionnels → inscription fictive à la bêta.
 
 Les témoignages de la section « avis » sont des exemples à remplacer par les verbatims des entretiens.
 

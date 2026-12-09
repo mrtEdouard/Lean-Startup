@@ -193,9 +193,6 @@ h3{font-family:var(--body);font-weight:600}
 .sample{position:absolute;top:18px;right:18px;font-size:10px;font-weight:700;letter-spacing:.12em;border:1px dashed #8b928d;color:#6b726d;padding:3px 8px;border-radius:999px}
 .reviews-note{font-size:12px;color:var(--dim);margin:16px 4px 0}
 
-/* Vidéo */
-.film iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:var(--radius);background:#000;display:block}
-.film .head-row{margin-bottom:34px}
 
 /* Pros */
 .checks{list-style:none;margin:30px 0 0;padding:0}
@@ -359,7 +356,7 @@ body,.pillar,.figure,.compare-card,.review{transition:background-color .45s ease
 .menu.open .menu-links a:nth-child(1){transition-delay:.12s,.12s,0s}.menu.open .menu-links a:nth-child(2){transition-delay:.16s,.16s,0s}
 .menu.open .menu-links a:nth-child(3){transition-delay:.2s,.2s,0s}.menu.open .menu-links a:nth-child(4){transition-delay:.24s,.24s,0s}
 .menu.open .menu-links a:nth-child(5){transition-delay:.28s,.28s,0s}.menu.open .menu-links a:nth-child(6){transition-delay:.32s,.32s,0s}
-.menu.open .menu-links a:nth-child(7){transition-delay:.36s,.36s,0s}.menu.open .menu-links a:nth-child(8){transition-delay:.4s,.4s,0s}
+.menu.open .menu-links a:nth-child(7){transition-delay:.36s,.36s,0s}
 .menu-foot{position:relative;display:grid;gap:22px;justify-items:start;margin-top:auto;padding-top:24px;border-top:1px solid var(--line);
   opacity:0;transform:translate3d(28px,0,0);transition:opacity .35s ease,transform .5s var(--ease-out)}
 .menu.open .menu-foot{opacity:1;transform:none;transition-delay:.42s}
@@ -408,8 +405,7 @@ body,.pillar,.figure,.compare-card,.review{transition:background-color .45s ease
       <a href="#preuves"><small>04</small>Le marché</a>
       <a href="#concurrents"><small>05</small>La concurrence</a>
       <a href="#avis"><small>06</small>Les avis</a>
-      <a href="#video"><small>07</small>En vidéo</a>
-      <a href="#pro"><small>08</small>Professionnels</a>
+      <a href="#pro"><small>07</small>Professionnels</a>
     </nav>
     <div class="menu-foot">
       <a class="btn" href="#beta">Rejoindre la bêta <span class="arrow">↗</span></a>
@@ -522,11 +518,6 @@ body,.pillar,.figure,.compare-card,.review{transition:background-color .45s ease
     <p class="reviews-note">Témoignages d'exemple, à remplacer par les verbatims des entretiens.</p>
   </section>
 
-  <section class="film wrap" id="video">
-    <div class="head-row"><div><p class="kicker reveal">En vidéo</p><h2 class="reveal" style="--d:1">Lyftu en mouvement.</h2></div></div>
-    <iframe class="reveal" style="--d:1" data-src="https://www.youtube-nocookie.com/embed/k7alqZDGF68?autoplay=1&amp;mute=1&amp;loop=1&amp;playlist=k7alqZDGF68&amp;playsinline=1&amp;rel=0" title="Vidéo de présentation Lyftu" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-  </section>
-
   <section class="pro wrap" id="pro">
     <div class="split">
       <div><p class="kicker reveal">Professionnels</p><h2 class="reveal" style="--d:1">Pour ceux qui accompagnent.</h2></div>
@@ -600,12 +591,6 @@ if('IntersectionObserver' in window&&!reduceMotion){
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15,rootMargin:'0px 0px -6% 0px'});
   reveals.forEach(r=>io.observe(r));
 }else reveals.forEach(r=>r.classList.add('in'));
-
-/* ---------- Vidéo YouTube chargée seulement quand elle est visible ---------- */
-const player=document.querySelector('.film iframe');
-if('IntersectionObserver' in window){
-  new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!player.src)player.src=player.dataset.src;else if(!e.isIntersecting&&player.hasAttribute('src'))player.removeAttribute('src')}),{threshold:.25}).observe(player);
-}else player.src=player.dataset.src;
 
 /* ---------- Le trait (plan de travail 13) qui parcourt toute la page ---------- */
 const DA=[[60,392],[62,364],[73,339],[93,319],[118,306],[145,299],[173,297],[200,302],[226,314],[246,334],[260,358],[270,384],[276,411],[280,439],[281,467],[280,496],[276,523],[271,551],[263,578],[253,604],[241,630],[227,654],[212,678],[195,700],[176,721],[153,736],[125,736],[103,719],[88,695],[80,669],[78,641],[82,613],[90,586],[101,560],[114,535],[128,510],[142,487],[158,463],[174,440],[190,417],[206,394],[223,371],[240,349],[258,327],[276,305],[294,284],[313,264],[333,244],[355,226],[377,209],[401,193],[426,180],[452,170],[480,166],[506,175],[523,197],[532,223],[535,251],[532,279],[525,306],[515,332],[503,358],[490,383],[478,408],[467,434],[459,461],[455,489],[457,517],[467,544],[486,563],[513,567],[540,559],[565,546],[587,528],[607,508],[624,486],[639,462],[653,438],[668,414],[682,389],[697,366],[714,343],[732,322],[754,305],[780,293],[808,290],[835,295],[859,311],[871,335],[873,363],[868,391],[860,418],[850,444],[838,470],[825,494],[811,519],[798,544],[786,569],[776,596],[770,623],[766,651],[766,679],[770,707],[780,733],[798,754],[825,763],[825,763]];
