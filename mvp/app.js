@@ -275,7 +275,7 @@ function planCard(p) {
       ? `<button class="btn btn--green btn--play btn--sm" data-start><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Lancer</button>`
       : `<span class="pill pill--${st}">${{ missed: "Non réalisée", today: "Aujourd’hui", upcoming: "Prévue" }[st]}</span>`;
   const note = r?.note ? `<p class="tl-note">« ${safe(r.note)} »</p>` : "";
-  return `<details class="tl-card is-plan is-${st}"${st === "today" ? " open" : ""}><summary><div class="activity-icon" aria-hidden="true"><svg class="squig"><use href="#squiggle-static"/></svg></div><div class="tl-body"><p class="tl-kicker">${sessionLabel(p)} · prévue par Jean Dupont</p><h3>${p.title}</h3><p>${n} exercice${n > 1 ? "s" : ""} · environ ${p.minutes} min</p>${note}</div>${right}</summary><ul class="exercises">${p.exercises.map(([name, fig, dose]) => `<li class="exercise"><div class="ex-fig">${figure(fig)}</div><div><h3>${name}</h3></div><span class="dose">${dose}</span></li>`).join("")}</ul></details>`;
+  return `<details class="tl-card is-plan is-${st}"${st === "today" ? " open" : ""}><summary><div class="activity-icon" aria-hidden="true"><svg class="squig"><use href="#squiggle-static"/></svg></div><div class="tl-body"><p class="tl-kicker">${sessionLabel(p)} · prévue par Jean Dupont</p><h3>${p.title}</h3><p>${n} exercice${n > 1 ? "s" : ""} · environ ${p.minutes} min</p>${note}</div>${right}</summary><ul class="exercises">${p.exercises.map(([name, fig, dose]) => `<li class="exercise">${exMedia(fig, name)}<div><h3>${name}</h3></div><span class="dose">${dose}</span></li>`).join("")}</ul></details>`;
 }
 function shareBtn(kind, id, on) { return `<button class="share${on ? " is-on" : ""}" data-share="${kind}:${id}" aria-pressed="${on}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${on ? "M12 5c-5 0-9 4.5-10 7 1 2.5 5 7 10 7s9-4.5 10-7c-1-2.5-5-7-10-7Zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8Z" : "M17 11V8A5 5 0 0 0 7 8v3H5v10h14V11h-2ZM9 8a3 3 0 0 1 6 0v3H9V8Z"}"/></svg>${on ? "Public" : "Privé"}</button>` }
 function toggleShare(key) {
@@ -301,6 +301,9 @@ function dot(i) {
 }
 let selMonth = null;
 const monthFmt = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" });
+// Photos d'exemple : free-exercise-db (domaine public), bilan terrain = photo du coach.
+const EX_IMG = { jack: "ex/echauffement.jpg", lunge: "ex/fentes.jpg", shuffle: "ex/appuis.jpg", running: "ex/course.jpg", football: "coach.jpg" };
+function exMedia(fig, name) { return EX_IMG[fig] ? `<div class="ex-fig has-photo"><img src="assets/img/${EX_IMG[fig]}" alt="${safe(name)}" loading="lazy"></div>` : `<div class="ex-fig">${figure(fig)}</div>` }
 function renderTimeline() {
   const items = logItems(), today = iso();
   if (!selDay) selDay = today;
