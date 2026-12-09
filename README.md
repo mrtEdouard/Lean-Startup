@@ -4,9 +4,11 @@ Landing page interactive de Lyftu, une plateforme de suivi sportif entre profess
 
 ## Aperçu
 
-La page suit le parcours : hero vidéo → problème → promesse → solution (démo interactive de l'application) → marché, concurrence et avis → vidéo → professionnels → inscription fictive à la bêta.
+La page suit le parcours : hero → problème → promesse → solution (démo interactive de l'application) → marché, concurrence et avis → professionnels → inscription fictive à la bêta.
 
 Les témoignages de la section « avis » sont des exemples à remplacer par les verbatims des entretiens.
+
+Deux parcours : dans le hero, le sélecteur « Je suis un sportif / professionnel » adapte le problème, la promesse, la solution (démo de l'appli ou tableau de suivi pro) et le formulaire d'inscription. Le choix est mémorisé et partageable par lien (`?profil=pro` ou `?profil=sportif`).
 
 Site public : [lyftu.edouardmouret.fr](https://lyftu.edouardmouret.fr)
 
@@ -32,7 +34,7 @@ Le MVP est disponible sur `http://localhost:4200/`. Le build de production se g�
 
 ### Landing page
 
-Le projet est une page statique dans `landing-page/`. Servez ce dossier avec un serveur HTTP local (par exemple `python3 -m http.server` depuis `landing-page/`) pour que la vidéo du hero se charge.
+Le projet est une page statique dans `landing-page/`. Servez ce dossier avec un serveur HTTP local (par exemple `python3 -m http.server` depuis `landing-page/`) pour que les polices et les scripts se chargent correctement.
 
 ## Direction artistique
 
