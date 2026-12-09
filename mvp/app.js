@@ -131,6 +131,15 @@ const PROS = {
   julie: { headline: "Coach musculation à Lille : on reprend les bases en douceur, la technique d’abord, les charges ensuite.", first: "Julie", name: "Julie Perrin", role: "Coach musculation", kind: "coach", img: "julie.png", code: "JULIE-6N4D", quote: "Technique d’abord, charges ensuite.",
     city: "Lille", where: "Visio et salle", sports: ["strength", "other"], spec: "Reprise en douceur, posture", price: 45, spots: 3, bio: "Je reprends avec toi les bases de la musculation, avec des retours sur ta technique à partir de tes notes et vidéos." },
 };
+function proContact(k) {
+  const i = Object.keys(PROS).indexOf(k), x = PROS[k], slug = x.name.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, ".");
+  return { phone: `06 39 98 ${String(12 + i * 7).padStart(2, "0")} ${String(30 + i * 5).padStart(2, "0")}`, email: `${slug}@example.com` };
+}
+function contactHtml(k) {
+  const c = proContact(k), x = PROS[k];
+  return `<div class="ct"><p class="ct-h">Coordonnées de ${x.first}</p><p class="ct-line"><span>${c.phone}</span><span>${c.email}</span></p>
+    <div class="ct-acts"><a class="btn btn--ink btn--sm" href="tel:${c.phone.replace(/\s/g, "")}">Appeler</a><a class="btn btn--ghost-ink btn--sm" href="mailto:${c.email}?subject=${encodeURIComponent("Suivi Lyftu")}">Écrire un e-mail</a></div></div>`;
+}
 const KINDS = { all: "Tous", kine: "Kiné", prep: "Préparation physique", coach: "Coach" };
 const CHECKS = { kine: "Numéro RPPS vérifié", prep: "Carte pro d’éducateur sportif vérifiée", coach: "Carte pro d’éducateur sportif vérifiée" };
 const INVITE_DAYS = 7, H = 36e5;
@@ -209,7 +218,8 @@ $("#onboarding-form").addEventListener("submit", event => {
   const selected = $$("#sport-choices input:checked").map(i => i.value);
   if (!selected.length) { $("#sport-error").textContent = "Choisissez au moins un sport."; return }
   state.profile = { name: $("#name").value.trim(), lastName: $("#lastname").value.trim(), sports: selected, goal: $("#goal").value, frequency: Number($("#frequency").value) };
-  state.activities = seed(selected[0]); state.planStart = iso(); state.plan = demoPlan(); delete state.planOverride; if (state.progs) delete state.progs.camille;
+  state.activities = seed(selected[0]); state.planStart = iso(); state.plan = {}; state.planOverride = []; delete state.liveId; if (state.progs) delete state.progs.camille;
+  state.pros = {}; state.notifs = []; state.prosSeeded = true; state.newcomer = true;
   delete state.fresh; migrate(); save(); showApp();
   if (state.pendingInvite) { const k = state.pendingInvite; delete state.pendingInvite; receiveInvite(k) }
 });
@@ -301,10 +311,20 @@ function renderWeek() {
     html = `<p class="label">${sessionLabel(next)} · ${when} · prévue par Jean</p><h2>${next.title}</h2><p class="next-meta">${next.exercises.length} exercice${next.exercises.length > 1 ? "s" : ""} · environ ${next.minutes} min</p>
       <div class="next-preview">${next.exercises.map(([nm, f, ds, , sp]) => `<div>${exMedia(f, nm, sp?.img)}<span>${safe(nm)}</span><b>${ds}</b></div>`).join("")}</div>
       <div class="next-actions"><button class="btn btn--green btn--play" ${next.live ? "data-start" : `data-soon="${next.id}"`}>${play}Lancer la séance</button></div>`;
+  } else if (!PLAN.length) {
+    const ks = proKeys(), off = ks.find(k => state.pros[k].status === "offer"), rq = ks.find(k => state.pros[k].status === "requested");
+    st = "rest";
+    if (off) { const o = state.pros[off].offer; html = `<p class="label">Offre reçue</p><h2>${PROS[off].first} t’a préparé ton programme.</h2><p class="next-meta">${o.sessions.length} séances · ${o.price} € par mois · sans engagement</p><div class="next-actions"><button class="btn btn--green" data-offer="${off}">Voir l’offre</button></div>` }
+    else if (rq) html = `<p class="label">Demande envoyée</p><h2>En attente de l’offre de ${PROS[rq].first}.</h2><p class="next-meta">Appelle ou écris à ${PROS[rq].first} pour convenir du suivi et du prix. Son offre arrivera ici.</p>${contactHtml(rq)}`;
+    else html = `<p class="label">Pas encore de programme</p><h2>Trouve le pro qui va te suivre, ${safe(state.profile.name)}.</h2><p class="next-meta">Kiné, préparateur physique ou coach : il construit ton programme et l’ajuste chaque semaine d’après tes bilans.</p><div class="next-actions"><button class="btn btn--green" data-go="market">Trouver un pro</button></div>`;
   } else {
     st = "rest";
     html = `<p class="label">Programme terminé</p><h2>Bien joué, ${safe(state.profile.name)}.</h2><p class="next-meta">Jean prépare la suite de ton programme.</p>`;
   }
+  // Mot du pro : masqué sans pro ; à l'arrivée, son message d'offre plutôt qu'un bilan de semaine.
+  const jl = state.pros?.jean, fresh = jl?.paid && dayDiff(jl.since, iso()) < 7;
+  $("#next-note").hidden = jl?.status !== "linked";
+  $("#next-quote").textContent = `« ${fresh ? (state.progs?.camille && jl.paid ? "Bienvenue ! On démarre tranquille : dis-moi après chaque séance comment tu t’es senti." : PROS.jean.quote) : PROS.jean.quote} »`;
   $("#next-session").className = "next is-" + st;
   $("#next-body").innerHTML = html;
 }
@@ -482,6 +502,8 @@ function renderProfile() {
     if (r.status === "invited") { const left = inviteLeft(r);
       return `<article class="pro-slide is-wait">${idb}<p class="pro-next"><b>${x.first} t’invite à partager ton suivi.</b> Rien n’est partagé tant que tu n’as pas accepté.</p><p class="pro-meta">${left > 0 ? `Invitation valable encore ${left} jour${left > 1 ? "s" : ""}` : "Invitation expirée : demande un nouveau lien."}</p>
       ${left > 0 ? `<div class="pro-actions"><button class="btn btn--ink btn--sm" data-invite="${k}">Voir l’invitation</button></div>` : ""}</article>` }
+    if (r.status === "requested") return `<article class="pro-slide is-wait">${idb}<p class="pro-next"><b>Demande envoyée ${ago(r.at)}.</b> Contacte ${x.first} pour convenir du suivi et du prix. Son offre apparaîtra ici.</p>${contactHtml(k)}</article>`;
+    if (r.status === "offer") return `<article class="pro-slide is-offer">${idb}<p class="pro-next"><b>${x.first} t’a envoyé une offre.</b> ${r.offer.sessions.length} séances · ${r.offer.price} € par mois.</p><div class="pro-actions"><button class="btn btn--green btn--sm" data-offer="${k}">Voir l’offre</button></div>${contactHtml(k)}</article>`;
     return `<article class="pro-slide is-wait">${idb}<p class="pro-next"><b>Demande envoyée.</b> ${x.first} doit l’accepter avant de voir tes séances.</p><p class="pro-meta">Envoyée ${ago(r.at)}</p></article>`;
   });
   slides.push(`<article class="pro-slide pro-add"><p class="pro-next"><b>Ton coach ou ton kiné t’a donné un code ?</b></p>
@@ -643,20 +665,22 @@ function ago(t) { const m = Math.round((Date.now() - t) / 6e4); if (m < 1) retur
 function notifPush(n) { state.notifs = state.notifs || []; state.notifs.unshift({ id: id(), at: Date.now(), ...n }) }
 function dropInvite(k) { state.notifs = (state.notifs || []).filter(n => !(n.kind === "invite" && n.pro === k)) }
 
+const isOpenNotif = n => (n.kind === "invite" && state.pros[n.pro]?.status === "invited") || (n.kind === "offer" && state.pros[n.pro]?.status === "offer");
 function renderBell() {
-  const ns = state.notifs || [], open = ns.filter(n => n.kind === "invite" && state.pros[n.pro]?.status === "invited"), unread = ns.filter(n => n.kind === "info" && !n.read).length + open.length;
+  const ns = state.notifs || [], open = ns.filter(isOpenNotif), unread = ns.filter(n => n.kind === "info" && !n.read).length + open.length;
   $("#bell-n").textContent = unread || ""; $("#bell-n").hidden = !unread;
   $("#bell").setAttribute("aria-label", unread ? `Notifications, ${unread} non lue${unread > 1 ? "s" : ""}` : "Notifications");
-  $("#notif-list").innerHTML = ns.filter(n => n.kind === "info" || state.pros[n.pro]?.status === "invited").map(n => {
-    const x = PROS[n.pro], fresh = n.kind === "invite" || !n.read;
-    const text = n.kind === "invite" ? `<b>${x.name}</b>, ${x.role.toLowerCase()}, veut suivre tes séances.` : safe(n.text);
-    return `<li class="nf${fresh ? " is-new" : ""}">${proPic(n.pro, "nf-pic")}<div><p>${text}</p><span>${ago(n.at)}</span>${n.kind === "invite" ? `<div class="nf-actions"><button class="btn btn--ink btn--sm" data-invite="${n.pro}">Voir l’invitation</button></div>` : ""}</div></li>`;
+  $("#notif-list").innerHTML = ns.filter(n => n.kind === "info" || isOpenNotif(n)).map(n => {
+    const x = PROS[n.pro], fresh = n.kind !== "info" || !n.read;
+    const text = n.kind === "invite" ? `<b>${x.name}</b>, ${x.role.toLowerCase()}, veut suivre tes séances.` : n.kind === "offer" ? `<b>${x.name}</b> t’a envoyé son offre de suivi.` : safe(n.text);
+    const act = n.kind === "invite" ? `<button class="btn btn--ink btn--sm" data-invite="${n.pro}">Voir l’invitation</button>` : n.kind === "offer" ? `<button class="btn btn--green btn--sm" data-offer="${n.pro}">Voir l’offre</button>` : "";
+    return `<li class="nf${fresh ? " is-new" : ""}">${proPic(n.pro, "nf-pic")}<div><p>${text}</p><span>${ago(n.at)}</span>${act ? `<div class="nf-actions">${act}</div>` : ""}</div></li>`;
   }).join("") || `<li class="nf-empty">Rien de nouveau.</li>`;
 }
 function toggleBell(force) {
   const panel = $("#notif-panel"), show = force ?? panel.hidden;
   panel.hidden = !show; $("#bell").setAttribute("aria-expanded", show);
-  if (show) { renderBell(); (state.notifs || []).forEach(n => n.read = true); save(); const c = $("#bell-n"); const inv = (state.notifs || []).filter(n => n.kind === "invite" && state.pros[n.pro]?.status === "invited").length; c.textContent = inv || ""; c.hidden = !inv }
+  if (show) { renderBell(); (state.notifs || []).forEach(n => n.read = true); save(); const c = $("#bell-n"); const inv = (state.notifs || []).filter(isOpenNotif).length; c.textContent = inv || ""; c.hidden = !inv }
 }
 
 function consentRow(key, title, sub, on, locked) {
@@ -668,7 +692,7 @@ function openConsent(k, mode) {
   const head = { invite: "Invitation", request: "Demande de suivi", manage: "Partage" }[mode];
   const lead = ({
     invite: () => `<p class="cs-lead"><b>${x.first} veut suivre tes séances sur Lyftu.</b> Choisis ce que ${x.first} pourra voir. Rien n’est partagé avant ton accord.</p><p class="pro-meta">Invitation reçue ${ago(r.at)} · valable encore ${inviteLeft(r)} jours</p>`,
-    request: () => `<p class="cs-lead"><b>Tu demandes à ${x.first} de te suivre.</b> ${x.first} doit accepter. Choisis dès maintenant ce que tu partageras.</p>`,
+    request: () => `<p class="cs-lead"><b>Présente-toi à ${x.first}.</b> Tu recevras ses coordonnées pour en parler ensemble, puis ${x.first} t’enverra une offre dans l’app.</p>`,
     manage: () => `<p class="cs-lead"><b>${x.first} te suit depuis le ${new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" }).format(new Date(r.since + "T12:00:00"))}.</b> Tu peux changer ce que tu partages quand tu veux.</p>`,
   })[mode]();
   const verb = mode === "manage" ? "voit" : "verra";
@@ -681,6 +705,7 @@ function openConsent(k, mode) {
     <header class="dialog-head"><div><p class="label">${head}</p><h2 tabindex="-1">${x.name}</h2></div><button type="button" class="icon-btn" data-c="close" aria-label="Fermer">×</button></header>
     <div class="cs-pro">${proPic(k)}<div><b>${x.role}</b><span class="cs-check">${CHECK}${CHECKS[x.kind]}</span></div></div>
     ${lead}
+    ${mode === "request" ? reqFields(x) : ""}
     <p class="label cs-h">Ce que ${x.first} ${verb}</p>
     <div class="cs-rows">
       ${consentRow("plan", "Tes séances", "Exercices faits, durée, date. Nécessaire au suivi.", true, true)}
@@ -693,6 +718,16 @@ function openConsent(k, mode) {
   $("#consent-form").dataset.pro = k;
   $("#consent").showModal(); $("#consent-form h2").focus();
 }
+function reqFields(x) {
+  const p = state.profile;
+  return `<div class="rq">
+    <label class="pe-f"><span>Sport</span><select name="rq-sport">${p.sports.map(k => `<option value="${k}">${sports[k].label}</option>`).join("")}</select></label>
+    <label class="pe-f"><span>Séances par semaine</span><select name="rq-freq">${[1, 2, 3, 4, 5].map(n => `<option${n === Math.min(5, p.frequency || 3) ? " selected" : ""}>${n}</option>`).join("")}</select></label>
+    <label class="pe-f rq-wide"><span>Ton objectif</span><input name="rq-goal" value="${safe(p.goal || "")}" maxlength="80" placeholder="Ex. courir un 10 km en mars"></label>
+    <fieldset class="rq-when rq-wide"><legend>Disponibilités</legend>${["Matin", "Midi", "Soir", "Week-end"].map(w => `<label><input type="checkbox" name="rq-when" value="${w}"><span>${w}</span></label>`).join("")}</fieldset>
+    <label class="pe-f rq-wide"><span>Message (optionnel)</span><textarea name="rq-msg" maxlength="400" placeholder="Ton niveau, ce que tu attends du suivi…"></textarea>
+      <small>Pas de détails médicaux ici : tu en parleras directement avec ${x.first}.</small></label></div>`;
+}
 function readShare() { const f = $("#consent-form"); return { feel: !!f.feel?.checked, free: !!f.free?.checked, peers: !!f.peers?.checked } }
 $("#consent-form").addEventListener("click", e => {
   const b = e.target.closest("[data-c]"); if (!b) return; e.preventDefault();
@@ -700,14 +735,19 @@ $("#consent-form").addEventListener("click", e => {
   if (c === "close") { $("#consent").close(); return }
   if (c === "accept") { state.pros[k] = { status: "linked", since: iso(), share: readShare() }; dropInvite(k); notifPush({ kind: "info", pro: k, text: `Tu partages maintenant ton suivi avec ${x.first}.`, read: true }); notify(`${x.name} te suit maintenant.`) }
   if (c === "refuse") { delete state.pros[k]; dropInvite(k); notify(`Invitation refusée. ${x.first} ne voit rien.`) }
-  if (c === "send") { state.pros[k] = { status: "pending", at: Date.now(), share: readShare() }; notify(`Demande envoyée à ${x.first}.`); setTimeout(settle, 5000) }
+  if (c === "send") {
+    const f = $("#consent-form"), goal = f["rq-goal"].value.trim();
+    if (!goal) { f["rq-goal"].focus(); f["rq-goal"].setAttribute("aria-invalid", "true"); return }
+    state.pros[k] = { status: "requested", at: Date.now(), share: readShare(), req: { sport: f["rq-sport"].value, freq: +f["rq-freq"].value, goal, when: $$("[name=rq-when]:checked", f).map(i => i.value), msg: f["rq-msg"].value.trim() } };
+    notify(`Demande envoyée. Les coordonnées de ${x.first} sont dans ton profil.`);
+  }
   if (c === "save") { state.pros[k].share = readShare(); notify("Partage mis à jour.") }
   if (c === "stop") {
     if (!confirm(`Arrêter le partage avec ${x.name} ? ${x.first} ne verra plus tes nouvelles séances.`)) return;
     delete state.pros[k]; notifPush({ kind: "info", pro: k, text: `Tu as arrêté le partage avec ${x.first}.`, read: true }); notify(`Partage arrêté avec ${x.first}.`);
   }
   save(); $("#consent").close(); render();
-  if (c === "accept") showPro(k);
+  if (c === "accept" || c === "send") showPro(k);
 });
 // Démo : le pro accepte la demande au bout de quelques secondes.
 function settle() {
@@ -741,7 +781,7 @@ document.addEventListener("submit", e => {
 
 /* ---------- Marketplace : on choisit un pro qui suit, pas un programme ---------- */
 let mkKind = "all", mkSport = "all";
-function proStatusTag(k) { const r = state.pros?.[k]; return r?.status === "linked" ? `<span class="mk-tag is-on">Te suit déjà</span>` : r?.status === "pending" ? `<span class="mk-tag">Demande envoyée</span>` : r?.status === "invited" ? `<span class="mk-tag">T’a invité</span>` : "" }
+function proStatusTag(k) { const r = state.pros?.[k]; return r?.status === "linked" ? `<span class="mk-tag is-on">Te suit déjà</span>` : r?.status === "offer" ? `<span class="mk-tag is-on">Offre reçue</span>` : ["pending", "requested"].includes(r?.status) ? `<span class="mk-tag">Demande envoyée</span>` : r?.status === "invited" ? `<span class="mk-tag">T’a invité</span>` : "" }
 function renderMarket() {
   $("#mk-kinds").innerHTML = Object.entries(KINDS).map(([k, l]) => `<label><input type="radio" name="mk-kind" value="${k}"${k === mkKind ? " checked" : ""}><span>${l}</span></label>`).join("");
   const opts = [["all", "Tous les sports"], ...state.profile.sports.map(s => [s, sports[s].label])];
@@ -897,6 +937,48 @@ function renderFiche() {
     <section class="fi-sec"><h2>Avis reçus <span class="fi-count">${rv.length}</span></h2><p class="fi-note fi-note--top">Seuls les sportifs suivis depuis au moins 2 semaines peuvent noter. Ta réponse est publique.</p>
       <ul class="rv-list">${rv.map(r => reviewHtml(r, k, true)).join("")}</ul></section>`;
 }
+function openOffer(k, step = "offer") {
+  const x = PROS[k], r = state.pros[k], o = r?.offer; if (!o) return;
+  const n = o.sessions.length, d0 = o.sessions[0].date, d1 = o.sessions[n - 1].date, weeks = Math.max(1, Math.ceil((dayDiff(d0, d1) + 1) / 7)), avg = Math.round(o.sessions.reduce((a, s) => a + s.min, 0) / n);
+  const head = `<header class="dialog-head"><div><p class="label">${step === "pay" ? "Paiement" : "Offre de suivi"}</p><h2 tabindex="-1">${step === "pay" ? "Confirme ton abonnement" : `Ton programme avec ${x.first}`}</h2></div><button type="button" class="icon-btn" data-of-close aria-label="Fermer">×</button></header>`;
+  $("#offer-body").innerHTML = step === "pay" ? head + `
+    <div class="of-sum"><div><span>Suivi avec ${x.name}</span><b>${o.price},00 €</b></div><div><span>Engagement</span><b>Aucun, résiliable chaque mois</b></div><div class="of-tot"><span>À payer aujourd’hui</span><b>${o.price},00 €</b></div></div>
+    <p class="of-demo">Démo : le paiement est simulé, aucune carte n’est demandée.</p>
+    <footer class="dialog-actions"><button type="button" class="btn btn--ghost-ink" data-of-back>Retour</button><button type="button" class="btn btn--green" data-of-confirm="${k}">Confirmer le paiement</button></footer>`
+  : head + `
+    <div class="cs-pro">${proPic(k)}<div><b>${x.name}</b><span>${x.role}</span></div></div>
+    <p class="of-price"><b>${o.price} €</b> par mois <span>· sans engagement</span></p>
+    <dl class="of-dl"><div><dt>Programme</dt><dd>${n} séances sur ${weeks} semaine${weeks > 1 ? "s" : ""}</dd></div><div><dt>Par séance</dt><dd>≈ ${avg} min</dd></div>
+      <div><dt>Début</dt><dd>${new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" }).format(new Date(d0 + "T12:00:00"))}</dd></div><div><dt>Suivi</dt><dd>Bilans lus, programme ajusté chaque semaine</dd></div></dl>
+    ${o.note ? `<blockquote class="rq-msg">« ${safe(o.note)} »<cite>${x.first}</cite></blockquote>` : ""}
+    <ol class="of-list">${o.sessions.slice(0, 4).map((s, i) => `<li><span>${String(i + 1).padStart(2, "0")}</span><b>${safe(s.title)}</b><small>${dateLabel(s.date)} · ≈ ${s.min} min</small></li>`).join("")}${n > 4 ? `<li class="of-more">et ${n - 4} autre${n > 5 ? "s" : ""} séance${n > 5 ? "s" : ""}</li>` : ""}</ol>
+    <footer class="dialog-actions"><button type="button" class="btn btn--ghost-ink" data-of-no="${k}">Refuser</button><button type="button" class="btn btn--green" data-of-pay="${k}">Payer ${o.price} € et commencer</button></footer>`;
+  if (!$("#offer-dlg").open) $("#offer-dlg").showModal();
+  $("#offer-dlg h2").focus();
+}
+function payOffer(k) {
+  const r = state.pros[k], o = r.offer, x = PROS[k];
+  const sess = o.sessions.map((s, i) => ({ ...s, id: "s" + String(i + 1).padStart(2, "0"), done: false }));
+  state.plan = {}; state.planStart = iso(); state.liveId = "s01"; state.planOverride = sess;
+  state.progs = state.progs || {}; state.progs.camille = { sessions: sess, updated: Date.now(), goal: o.goal };
+  if (o.goal) state.profile.goal = o.goal;
+  state.pros[k] = { status: "linked", since: iso(), share: r.share, req: r.req, paid: { price: o.price, at: Date.now() } };
+  resetPlan();
+  notifPush({ kind: "info", pro: k, text: `Paiement confirmé. Ton programme avec ${x.first} est débloqué.`, read: true });
+  save(); $("#offer-dlg").close(); render(); go("dashboard");
+  notify(`C’est parti ! Ta première séance avec ${x.first} est prête.`);
+}
+document.addEventListener("click", e => {
+  const of = e.target.closest("[data-offer]"); if (of) { toggleBell(false); openOffer(of.dataset.offer); return }
+  if (e.target.closest("[data-of-close]")) { $("#offer-dlg").close(); return }
+  const pay = e.target.closest("[data-of-pay]"); if (pay) { openOffer(pay.dataset.ofPay, "pay"); return }
+  if (e.target.closest("[data-of-back]")) { openOffer(Object.keys(state.pros).find(k => state.pros[k].status === "offer")); return }
+  const ok = e.target.closest("[data-of-confirm]"); if (ok) { payOffer(ok.dataset.ofConfirm); return }
+  const no = e.target.closest("[data-of-no]"); if (no) {
+    const k = no.dataset.ofNo; if (!confirm(`Refuser l’offre de ${PROS[k].first} ? Tu pourras en rediscuter avec ${PROS[k].first}.`)) return;
+    state.pros[k].status = "requested"; delete state.pros[k].offer; save(); $("#offer-dlg").close(); render(); notify(`Offre refusée. ${PROS[k].first} peut t’en proposer une autre.`);
+  }
+});
 function openReview(k) {
   const x = PROS[k];
   $("#rv-body").innerHTML = `<form id="rv-form" data-k="${k}"><header class="dialog-head"><div><p class="label">Ton avis sur ${x.name}</p><h2 tabindex="-1">Comment se passe ton suivi ?</h2></div><button type="button" class="icon-btn" data-rv-close aria-label="Fermer">×</button></header>
@@ -948,6 +1030,8 @@ function openProDialog(k) {
   const cta = state.mode === "pro" && k === ME_PRO ? `<p class="pd-wait">C’est ta fiche publique, telle que les sportifs la voient.</p>`
     : r?.status === "linked" ? `<button class="btn btn--ghost-ink" data-manage="${k}">${x.first} te suit déjà · Partage</button>`
     : r?.status === "pending" ? `<p class="pd-wait">Demande envoyée. ${x.first} doit l’accepter.</p>`
+    : r?.status === "requested" ? `<p class="pd-wait">Demande envoyée. En attente de l’offre de ${x.first}.</p>${contactHtml(k)}`
+    : r?.status === "offer" ? `<button class="btn btn--green" data-offer="${k}">Voir l’offre de ${x.first}</button>`
     : r?.status === "invited" ? `<button class="btn btn--ink" data-invite="${k}">Voir l’invitation de ${x.first}</button>`
     : `<button class="btn btn--green" data-ask="${k}">Demander un suivi</button>`;
   const pic = k === "jean" ? "assets/img/portrait/jean.png" : x.img ? `assets/img/${x.img}` : "";
@@ -984,7 +1068,7 @@ document.addEventListener("click", e => {
   const o = e.target.closest("[data-pro-open]"); if (o) { openProDialog(o.dataset.proOpen); return }
   if (e.target.closest("[data-pd-close]")) { $("#pro-dialog").close(); return }
   const a = e.target.closest("[data-ask]"); if (a) { $("#pro-dialog").close(); openConsent(a.dataset.ask, "request"); return }
-  if (e.target.closest("#pro-dialog [data-manage],#pro-dialog [data-invite]")) $("#pro-dialog").close();
+  if (e.target.closest("#pro-dialog [data-manage],#pro-dialog [data-invite],#pro-dialog [data-offer]")) $("#pro-dialog").close();
 });
 $("#pro-dialog").addEventListener("click", e => { if (e.target === $("#pro-dialog")) $("#pro-dialog").close() });
 
@@ -1008,6 +1092,8 @@ const FAKE_CLIENTS = [
     ev: [{ d: -5, s: "done" }, { d: -2, s: "missed" }, { d: 1, s: "plan" }],
     hist: [{ d: -5, title: "Vitesse et déplacements", min: 40, rpe: 6, note: "" }], share: { feel: false, free: false } },
 ];
+FAKE_CLIENTS.push({ key: "nora", name: "Nora Petit", face: "", goal: "Courir mon premier 10 km", sport: "running", done: 0, total: 0, ev: [], hist: [], share: { feel: true, free: true },
+  req: { h: -5, sport: "running", freq: 3, goal: "Courir mon premier 10 km", when: ["Soir", "Week-end"], msg: "Je cours 2 fois par semaine depuis septembre, environ 5 km. J’aimerais un plan pour le 10 km de Montpellier en mars." } });
 FAKE_CLIENTS.push({ key: "lucas", name: "Lucas Girard", face: "", goal: "Reprendre la musculation", sport: "strength", done: 0, total: 0, ev: [], hist: [], share: { feel: true, free: true } });
 const DAYS1 = ["L", "M", "M", "J", "V", "S", "D"];
 let pdStatus = "all", pdSport = "all", pdQuery = "", pdPage = 0, pdOpen = null;
@@ -1024,8 +1110,12 @@ function proClients() {
     const done = PLAN.filter(p => state.plan[p.id]?.done).sort((a, b) => state.plan[b.id].date.localeCompare(state.plan[a.id].date));
     const hist = done.slice(0, 3).map(p => { const r = state.plan[p.id]; return { date: r.date, title: p.title, min: r.minutes, rpe: sh.feel ? r.rpe : null, note: sh.feel ? r.note : "", sets: r.sets, setsPlanned: r.setsPlanned } });
     list.push({ key: "camille", name: [me.name, me.lastName].filter(Boolean).join(" "), face: me.avatar, goal: me.goal, sport: me.sports[0], done: done.length, total: PLAN.length, week, hist, share: sh });
+  } else if (["requested", "offer"].includes(link?.status)) {
+    list.push({ key: "camille", name: [me.name, me.lastName].filter(Boolean).join(" "), face: me.avatar, goal: link.req?.goal || me.goal, sport: link.req?.sport || me.sports[0], done: 0, total: 0, week: wk.map(() => ""), hist: [], share: link.share || {}, req: { ...link.req, at: link.at }, offer: link.offer });
   }
   FAKE_CLIENTS.forEach(c => {
+    if (state.fakeDeclined?.[c.key]) return;
+    if (c.req) { list.push({ ...c, week: wk.map(() => ""), req: { ...c.req, at: Date.now() + c.req.h * H }, offer: state.fakeOffers?.[c.key] }); return }
     const pg = state.progs?.[c.key], x = { ...c, week: wk.map(d => c.ev.find(e => addDays(today, e.d) === d)?.s || ""), hist: c.hist.map(h => ({ ...h, rpe: c.share.feel ? h.rpe : null, note: c.share.feel ? h.note : "", date: addDays(today, h.d) })) };
     // Programme enregistré par le pro : il remplace le compteur et les séances prévues de la semaine.
     if (pg) { x.total = pg.sessions.length; x.done = pg.sessions.filter(s => s.done).length; x.goal = pg.goal || x.goal; x.week = x.week.map((w, k) => w || (wk[k] > today && pg.sessions.some(s => !s.done && s.date === wk[k]) ? "plan" : "")) }
@@ -1034,13 +1124,13 @@ function proClients() {
   list.forEach(c => {
     c.first = c.name.split(" ")[0]; c.fresh = c.hist[0]?.date === today; c.missed = c.week.includes("missed"); c.rpe = c.hist[0]?.rpe ?? null;
     c.wDone = c.week.filter(x => x === "done").length; c.wDue = c.week.filter(x => x === "done" || x === "missed").length;
-    c.status = !c.total ? "noprog" : c.fresh ? "new" : c.missed ? "miss" : c.rpe >= 8 ? "hot" : c.done >= c.total ? "end" : "ok";
+    c.status = c.req ? (c.offer ? "offer" : "request") : !c.total ? "noprog" : c.fresh ? "new" : c.missed ? "miss" : c.rpe >= 8 ? "hot" : c.done >= c.total ? "end" : "ok";
   });
-  const rank = { noprog: 0, new: 1, miss: 2, hot: 3, end: 4, ok: 5 };
+  const rank = { request: 0, noprog: 1, new: 2, miss: 3, hot: 4, end: 5, offer: 6, ok: 7 };
   return list.sort((a, b) => rank[a.status] - rank[b.status]);
 }
-const STATUS = { noprog: ["Programme à créer", "is-todo"], new: ["Nouveau bilan", "is-on"], miss: ["Séance manquée", "is-warn"], hot: ["Effort élevé", "is-hot"], end: ["Programme fini", "is-end"], ok: ["À jour", ""] };
-const isTodo = c => c.status !== "ok";
+const STATUS = { request: ["Nouvelle demande", "is-on"], offer: ["Offre envoyée", "is-todo"], noprog: ["Programme à créer", "is-todo"], new: ["Nouveau bilan", "is-on"], miss: ["Séance manquée", "is-warn"], hot: ["Effort élevé", "is-hot"], end: ["Programme fini", "is-end"], ok: ["À jour", ""] };
+const isTodo = c => !["ok", "offer"].includes(c.status);
 function avatar(c, cls = "pd-av") { return `<span class="${cls}">${c.face ? `<img class="face" src="${c.face}" alt="">` : safe(c.name.split(" ").map(w => w[0]).join("").slice(0, 2))}</span>` }
 function rpeCell(r) { return r == null ? `<span class="pd-muted">Non partagé</span>` : `<span class="pd-rpe is-${r >= 8 ? "hot" : r >= 7 ? "warm" : "ok"}"><b>${r}</b>/10</span>` }
 function weekCell(w) { const ti = (new Date().getDay() + 6) % 7; return `<span class="pd-week">${w.map((x, k) => `<i class="${x ? "is-" + x : ""}${k === ti ? " is-today" : ""}" title="${DAYS1[k]}"></i>`).join("")}</span>` }
@@ -1051,7 +1141,7 @@ function renderProView() {
   $("#pv-date").textContent = today.charAt(0).toUpperCase() + today.slice(1);
   const todo = clients.filter(isTodo), due = clients.reduce((n, c) => n + c.wDue, 0), dn = clients.reduce((n, c) => n + c.wDone, 0), rp = clients.filter(c => c.rpe != null);
   $("#pv-kpis").innerHTML = [
-    ["Clients suivis", clients.length, `${invites.length} invitation${invites.length > 1 ? "s" : ""} en attente`],
+    ["Clients suivis", clients.filter(c => !c.req).length, (() => { const r = clients.filter(c => c.req && !c.offer).length; return `${r} demande${r > 1 ? "s" : ""} · ${invites.length} invitation${invites.length > 1 ? "s" : ""}` })()],
     ["Séances faites cette semaine", due ? Math.round(dn / due * 100) + " %" : "–", `${dn} sur ${due} prévues à ce jour`],
     ["À traiter", todo.length, `${clients.filter(c => c.fresh).length} bilan${clients.filter(c => c.fresh).length > 1 ? "s" : ""} reçu${clients.filter(c => c.fresh).length > 1 ? "s" : ""} aujourd’hui`],
     ["Ressenti moyen", rp.length ? (rp.reduce((n, c) => n + c.rpe, 0) / rp.length).toFixed(1).replace(".", ",") + "/10" : "–", "dernière séance de chaque client"],
@@ -1073,10 +1163,10 @@ function renderProView() {
     return `<tr data-client="${c.key}" tabindex="0">
       <td><div class="pd-cl">${avatar(c)}<div><b>${safe(c.name)}</b><span>${safe(c.goal)}</span></div></div></td>
       <td><span class="mk-tag ${cls}">${lbl}</span></td>
-      <td>${c.total ? `<div class="pd-prog"><span class="pro-bar"><i style="--w:${Math.round(c.done / c.total * 100)}%"></i></span><span>${c.done}/${c.total}</span></div>` : `<span class="pd-muted">Aucun</span>`}</td>
+      <td>${c.req ? `<span class="pd-muted">${c.offer ? `${c.offer.sessions.length} séances · ${c.offer.price} €/mois` : "À construire"}</span>` : c.total ? `<div class="pd-prog"><span class="pro-bar"><i style="--w:${Math.round(c.done / c.total * 100)}%"></i></span><span>${c.done}/${c.total}</span></div>` : `<span class="pd-muted">Aucun</span>`}</td>
       <td>${weekCell(c.week)}</td>
-      <td>${h ? `<b class="pd-last">${h.title}</b><span class="pd-muted">${h.date === iso() ? "aujourd’hui" : dateLabel(h.date)} · ${h.min} min</span>` : `<span class="pd-muted">–</span>`}</td>
-      <td>${rpeCell(c.rpe)}</td>
+      <td>${c.req ? `<b class="pd-last">${c.offer ? "Offre envoyée" : "Demande reçue"}</b><span class="pd-muted">${ago(c.offer ? c.offer.at : c.req.at)}</span>` : h ? `<b class="pd-last">${h.title}</b><span class="pd-muted">${h.date === iso() ? "aujourd’hui" : dateLabel(h.date)} · ${h.min} min</span>` : `<span class="pd-muted">–</span>`}</td>
+      <td>${c.req ? `<span class="pd-muted">–</span>` : rpeCell(c.rpe)}</td>
       <td><span class="pd-chev" aria-hidden="true"></span></td></tr>` })()
     : `<tr class="is-invite">
       <td><div class="pd-cl">${avatar({ name: i.name })}<div><b>${safe(i.name)}</b><span>Code ${i.code}</span></div></div></td>
@@ -1144,11 +1234,15 @@ function progOf(c) {
 }
 function openEditor(key, mode) {
   const c = proClients().find(x => x.key === key); if (!c) return;
-  const cur = progOf(c), create = mode === "new" || !cur;
+  const cur = progOf(c), create = mode === "new" || mode === "offer" || !cur;
   PE = { key, c, create, step: create ? "setup" : "edit", sel: 0, tpl: tplFor(c.sport), freq: 3, start: addDays(iso(), 1), goal: c.goal || "",
     keep: create && cur ? cur.sessions.filter(s => s.done) : [], before: cur ? JSON.parse(JSON.stringify(cur.sessions)) : [],
     draft: create ? [] : JSON.parse(JSON.stringify(cur.sessions)), note: "" };
   if (!create) PE.sel = Math.max(0, PE.draft.findIndex(s => !s.done));
+  if (mode === "offer") {
+    Object.assign(PE, { offer: true, keep: [], before: [], price: c.offer?.price ?? PROS[ME_PRO].price, freq: c.req?.freq || 3, tpl: tplFor(c.req?.sport || c.sport), goal: c.req?.goal || c.goal });
+    if (c.offer) Object.assign(PE, { step: "edit", draft: JSON.parse(JSON.stringify(c.offer.sessions)), note: c.offer.note || "" });
+  }
   renderEditor(); $("#pe-dlg").showModal(); $("#pe-dlg h2")?.focus();
 }
 function buildFromTemplate() {
@@ -1164,15 +1258,16 @@ function sessTag(s) {
 }
 function renderEditor() {
   const { c } = PE, first = c.first, pic = avatar(c, "pe-av");
-  const head = `<header class="pe-head">${pic}<div><p class="label">${PE.create ? (PE.keep.length ? "Nouveau cycle" : "Nouveau programme") : "Ajuster le programme"}</p><h2 tabindex="-1">${safe(c.name)}</h2></div>
+  const head = `<header class="pe-head">${pic}<div><p class="label">${PE.offer ? "Offre de suivi" : PE.create ? (PE.keep.length ? "Nouveau cycle" : "Nouveau programme") : "Ajuster le programme"}</p><h2 tabindex="-1">${safe(c.name)}</h2></div>
     <button type="button" class="icon-btn pe-x" data-pe-close aria-label="Fermer">×</button></header>`;
   if (PE.step === "setup") {
     $("#pe").innerHTML = head + `<div class="pe-setup">
-      <p class="pe-lead">${PE.keep.length ? `${safe(first)} a terminé ses ${PE.keep.length} séances. Prépare la suite.` : `${safe(first)} n’a pas encore de programme. Choisis une base, tu ajusteras chaque séance ensuite.`}</p>
+      <p class="pe-lead">${PE.offer ? `Prépare le programme que tu proposes à ${safe(first)}, au prix convenu ensemble. ${safe(first)} le verra dans son app et paiera pour commencer.` : PE.keep.length ? `${safe(first)} a terminé ses ${PE.keep.length} séances. Prépare la suite.` : `${safe(first)} n’a pas encore de programme. Choisis une base, tu ajusteras chaque séance ensuite.`}</p>
       <label class="pe-f pe-wide"><span>Objectif</span><input id="pe-goal" value="${safe(PE.goal)}" maxlength="80"></label>
       <fieldset class="pe-tpls"><legend>Point de départ</legend>${Object.entries(TPL).map(([k, t]) => `<label class="pe-tpl"><input type="radio" name="pe-tpl" value="${k}"${k === PE.tpl ? " checked" : ""}><b>${t.label}</b><span>${t.desc}</span><small>${k === "vide" ? "1 séance" : `${t.s.length} séances types`}</small></label>`).join("")}</fieldset>
       <div class="pe-row"><label class="pe-f"><span>Première séance</span><input type="date" id="pe-start" value="${PE.start}" min="${iso()}"></label>
-      <label class="pe-f"><span>Séances par semaine</span><select id="pe-freq">${[1, 2, 3, 4, 5].map(n => `<option${n === PE.freq ? " selected" : ""}>${n}</option>`).join("")}</select></label></div>
+      <label class="pe-f"><span>Séances par semaine</span><select id="pe-freq">${[1, 2, 3, 4, 5].map(n => `<option${n === PE.freq ? " selected" : ""}>${n}</option>`).join("")}</select></label>
+      ${PE.offer ? `<label class="pe-f"><span>Prix convenu</span><span class="pe-unit"><input type="number" id="pe-price" value="${PE.price}" min="0" max="999"><i>€ / mois</i></span></label>` : ""}</div>
     </div><footer class="pe-foot"><span class="pd-muted">Rien n’est envoyé à ${safe(first)} tant que tu n’as pas validé.</span><button class="btn btn--ink" data-pe-build>Construire les séances <span aria-hidden="true">→</span></button></footer>`;
     return;
   }
@@ -1211,7 +1306,8 @@ function renderEditor() {
     </section></div>
     <footer class="pe-foot"><label class="pe-note"><span class="sr">Message</span><input id="pe-note" value="${safe(PE.note)}" maxlength="140" placeholder="Un mot pour ${safe(first)} avec cette mise à jour (optionnel)"></label>
       <span class="pe-ch">${ch.length ? ch.join(" · ") : "Aucun changement"}</span>
-      <button class="btn btn--green" data-pe-save${ch.length || PE.create ? "" : " disabled"}>Envoyer à ${safe(first)}</button></footer>`;
+      ${PE.offer ? `<label class="pe-pricef"><span class="pe-unit"><input type="number" id="pe-price" value="${PE.price}" min="0" max="999" aria-label="Prix par mois"><i>€ / mois</i></span></label>` : ""}
+      <button class="btn btn--green" data-pe-save${ch.length || PE.create ? "" : " disabled"}>${PE.offer ? "Envoyer l’offre" : "Envoyer"} à ${safe(first)}</button></footer>`;
 }
 function changes() {
   if (PE.create) return [`${PE.draft.length} séance${PE.draft.length > 1 ? "s" : ""}`];
@@ -1261,11 +1357,24 @@ function resetPlan() {
   if (state.planOverride) applyPlan(state.planOverride);
 }
 function applyPlan(list) {
-  PLAN.splice(0, PLAN.length, ...list.map((s, k) => ({ id: s.id, n: k + 1, offset: dayDiff(state.planStart, s.date), minutes: s.min, title: s.title, exercises: s.ex.map(exCopy), ...(s.id === "s03" ? { live: true } : {}) })));
-  const live = list.find(s => s.id === "s03");
+  PLAN.splice(0, PLAN.length, ...list.map((s, k) => ({ id: s.id, n: k + 1, offset: dayDiff(state.planStart, s.date), minutes: s.min, title: s.title, exercises: s.ex.map(exCopy), ...(s.id === (state.liveId || "s03") ? { live: true } : {}) })));
+  const live = list.find(s => s.id === (state.liveId || "s03"));
   if (live && !live.done) { SESSION.title = live.title; SESSION.exercises = live.ex.map(toPlayer) }
 }
 // Photo d'exercice : réduite à 640 px (JPEG) pour tenir dans le stockage local de la démo.
+function sendOffer() {
+  const { c } = PE, sess = [...PE.draft].sort((a, b) => a.date.localeCompare(b.date)).map(x => ({ ...x, min: sessMinutes(x.ex) }));
+  if (!sess.length) { notify("Ajoute au moins une séance."); return }
+  const offer = { price: PE.price, sessions: sess, note: PE.note.trim(), at: Date.now(), goal: PE.goal };
+  if (c.key === "camille") {
+    Object.assign(state.pros[ME_PRO], { status: "offer", offer });
+    state.notifs = (state.notifs || []).filter(n => !(n.kind === "offer" && n.pro === ME_PRO)); notifPush({ kind: "offer", pro: ME_PRO });
+  } else { state.fakeOffers = state.fakeOffers || {}; state.fakeOffers[c.key] = offer }
+  xpGain(20, `Programme créé pour ${c.first}`);
+  try { save() } catch { notify("Stockage plein : retire une photo ou deux."); return }
+  $("#pe-dlg").close(); PE = null; renderProView(); renderBell();
+  notify(`Offre envoyée à ${c.first} : ${offer.price} € par mois. +20 points`);
+}
 function shrink(file) {
   return createImageBitmap(file).then(bm => {
     const k = Math.min(1, 640 / Math.max(bm.width, bm.height)), c = document.createElement("canvas");
@@ -1278,6 +1387,7 @@ function estRefresh(s) {
   $$("#pe [data-pe-est]").forEach(el => { const e = s.ex[+el.dataset.peEst]; if (e) el.textContent = "≈ " + dur(Math.round(exSeconds(specOf(e)) / 15) * 15) });
 }
 function saveEditor() {
+  if (PE.offer) return sendOffer();
   const { c } = PE, sessions = [...PE.keep, ...PE.draft].sort((a, b) => a.date.localeCompare(b.date)), ch = changes();
   sessions.forEach(x => { if (!x.done) x.min = sessMinutes(x.ex) });
   state.progs = state.progs || {};
@@ -1320,6 +1430,7 @@ document.addEventListener("input", e => {
   const s = PE.draft[PE.sel], t = e.target;
   if (t.id === "pe-note") { PE.note = t.value; return }
   if (t.id === "pe-goal") { PE.goal = t.value; return }
+  if (t.id === "pe-price") { PE.price = Math.max(0, Math.round(+t.value) || 0); return }
   if (PE.step === "edit" && s) {
     if (t.id === "pe-title") s.title = t.value;
     else if (t.dataset.peEx) s.ex[+t.dataset.peEx][+t.dataset.f] = t.value;
@@ -1349,6 +1460,7 @@ function openDrawer(key, clients = proClients()) {
   const c = clients.find(x => x.key === key); if (!c) { closeDrawer(); return }
   pdOpen = key; const [lbl, cls] = STATUS[c.status];
   const pic = c.face === `assets/img/${c.key}.png` && PORTRAITS.includes(c.key) ? `assets/img/portrait/${c.key}.png` : c.face;
+  if (c.req) { requestDrawer(c, pic, lbl, cls); return }
   const mon = weekKey(iso()), ti = (new Date().getDay() + 6) % 7;
   const prev = c.hist[1]?.rpe, h0 = c.hist[0];
   const rpeBars = c.rpe == null ? `<b class="pdx-off">${c.hist.length ? "Non partagé" : "–"}</b>` : `<b class="pdx-rpe is-${c.rpe >= 8 ? "hot" : c.rpe >= 7 ? "warm" : "ok"}">${c.rpe}<small>/10</small></b><span class="pdx-sub">effort perçu${prev != null ? ` · ${prev} avant` : ""}</span>`;
@@ -1378,6 +1490,28 @@ function openDrawer(key, clients = proClients()) {
   $("#pd-drawer").hidden = false; $("#pd-scrim").hidden = false;
   $$("#pv-rows tr").forEach(r => r.classList.toggle("is-sel", r.dataset.client === key));
 }
+function requestDrawer(c, pic, lbl, cls) {
+  const r = c.req, o = c.offer, f = c.first;
+  $("#pd-drawer").innerHTML = `
+    <div class="pdx-hero"><figure class="pdx-pic">${pic ? `<img src="${pic}" alt="">` : `<span class="pdx-ini">${safe(c.name.split(" ").map(w => w[0]).join("").slice(0, 2))}</span>`}</figure>
+      <button class="pdx-close" data-pd-close aria-label="Fermer">×</button>
+      <div class="pdx-id"><span class="mk-tag ${cls}">${lbl}</span><h2>${safe(c.name)}</h2><p>${safe(r.goal || c.goal)}</p></div></div>
+    <div class="pdx-body">
+      <section class="pdx-sec"><h3>Sa demande <small class="pd-muted">reçue ${ago(r.at)} via la marketplace</small></h3>
+        <dl class="rq-dl"><div><dt>Sport</dt><dd>${sports[r.sport]?.label || "–"}</dd></div><div><dt>Rythme souhaité</dt><dd>${r.freq} séance${r.freq > 1 ? "s" : ""} par semaine</dd></div>
+          <div><dt>Disponibilités</dt><dd>${r.when?.length ? r.when.join(", ") : "Non précisées"}</dd></div><div><dt>Partagera</dt><dd>${["Séances", c.share.feel && "ressenti", c.share.free && "activités libres"].filter(Boolean).join(", ")}</dd></div></dl>
+        ${r.msg ? `<blockquote class="rq-msg">${safe(r.msg)}</blockquote>` : ""}</section>
+      <section class="pdx-sec"><h3>La suite</h3><ol class="rq-steps">
+        <li class="is-done"><b>${f} a tes coordonnées</b><span>${f} va t’appeler ou t’écrire.</span></li>
+        <li class="${o ? "is-done" : "is-now"}"><b>Convenez du suivi et du prix</b><span>Par téléphone ou en visio.</span></li>
+        <li class="${o ? "is-done" : ""}"><b>Prépare son programme et envoie l’offre</b><span>${o ? `Envoyée ${ago(o.at)} : ${o.sessions.length} séances, ${o.price} € par mois.` : `${f} la verra dans son app.`}</span></li>
+        <li class="${o ? "is-now" : ""}"><b>${f} paie et commence</b><span>Le suivi démarre au paiement.</span></li></ol></section>
+    </div>
+    <footer class="pdx-foot">${o ? `<button class="btn btn--ghost-ink" data-pe-open="${c.key}" data-pe-mode="offer">Modifier l’offre</button>`
+      : `<button class="btn btn--green" data-pe-open="${c.key}" data-pe-mode="offer">Préparer l’offre</button><button class="btn btn--ghost-ink" data-rq-no="${c.key}">Refuser</button>`}</footer>`;
+  $("#pd-drawer").hidden = false; $("#pd-scrim").hidden = false;
+  $$("#pv-rows tr").forEach(t => t.classList.toggle("is-sel", t.dataset.client === c.key));
+}
 function closeDrawer() { pdOpen = null; $("#pd-drawer").hidden = true; $("#pd-scrim").hidden = true; $$("#pv-rows tr.is-sel").forEach(r => r.classList.remove("is-sel")) }
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-toast]"); if (t) { e.preventDefault(); notify(t.dataset.toast); return }
@@ -1385,6 +1519,12 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-pd-home]")) { pdTab("dash"); pdStatus = "all"; pdSport = "all"; pdQuery = ""; pdPage = 0; $("#pv-search").value = ""; renderProView(); scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" }); return }
   const row = e.target.closest("tr[data-client]"); if (row) { openDrawer(row.dataset.client); return }
   const po = e.target.closest("[data-pe-open]"); if (po) { openEditor(po.dataset.peOpen, po.dataset.peMode); return }
+  const no = e.target.closest("[data-rq-no]"); if (no) {
+    const k = no.dataset.rqNo, c = proClients().find(x => x.key === k); if (!confirm(`Refuser la demande de ${c.first} ?`)) return;
+    if (k === "camille") { delete state.pros[ME_PRO]; notifPush({ kind: "info", pro: ME_PRO, text: `${PROS[ME_PRO].first} ne peut pas te suivre pour le moment. Tu peux contacter un autre pro.` }) }
+    else { state.fakeDeclined = state.fakeDeclined || {}; state.fakeDeclined[k] = true }
+    save(); closeDrawer(); renderProView(); notify(`Demande de ${c.first} refusée.`); return;
+  }
   if (e.target.closest("[data-pd-close],#pd-scrim")) { closeDrawer(); return }
   if (e.target.closest("[data-pv-invite]")) { $("#pv-invite-dlg").showModal(); $("#pv-client")?.focus(); return }
   if (e.target.closest("[data-pv-invite-close]")) $("#pv-invite-dlg").close();
@@ -1597,7 +1737,7 @@ function renderEnd() {
 function sendReport(e) {
   e.preventDefault(); if (!P.rpe) return;
   const note = $("#pl-note").value.trim();
-  state.plan.s03 = { done: true, date: iso(), time: nowHM(), minutes: Math.max(1, Math.round(P.elapsed / 60)), rpe: P.rpe, note, sets: P.sets, setsPlanned: SESSION.exercises.reduce((n, x) => n + x.sets, 0), log: P.log };
+  state.plan[state.liveId || "s03"] = { done: true, date: iso(), time: nowHM(), minutes: Math.max(1, Math.round(P.elapsed / 60)), rpe: P.rpe, note, sets: P.sets, setsPlanned: SESSION.exercises.reduce((n, x) => n + x.sets, 0), log: P.log };
   save(); render();
   P.sent = true; renderEnd();
 }
