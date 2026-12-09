@@ -183,7 +183,6 @@ function go(view) {
 }
 document.addEventListener("click", e => {
   const w = e.target.closest("[data-wrapped]"); if (w) { openStory(w.dataset.wrapped); return }
-  const sh = e.target.closest("[data-share]"); if (sh) { e.preventDefault(); toggleShare(sh.dataset.share); return }
   const t = e.target.closest("[data-view],[data-go],[data-start]");
   if (!t || t.closest("#player,#story")) return;
   if (t.dataset.start !== undefined) { e.preventDefault(); openPlayer(e) }
@@ -277,14 +276,6 @@ function planCard(p) {
   const note = r?.note ? `<p class="tl-note">« ${safe(r.note)} »</p>` : "";
   return `<details class="tl-card is-plan is-${st}"${st === "today" ? " open" : ""}><summary><div class="activity-icon" aria-hidden="true"><svg class="squig"><use href="#squiggle-static"/></svg></div><div class="tl-body"><p class="tl-kicker">${sessionLabel(p)} · prévue par Jean Dupont</p><h3>${p.title}</h3><p>${n} exercice${n > 1 ? "s" : ""} · environ ${p.minutes} min</p>${note}</div>${right}</summary><ul class="exercises">${p.exercises.map(([name, fig, dose]) => `<li class="exercise">${exMedia(fig, name)}<div><h3>${name}</h3></div><span class="dose">${dose}</span></li>`).join("")}</ul></details>`;
 }
-function shareBtn(kind, id, on) { return `<button class="share${on ? " is-on" : ""}" data-share="${kind}:${id}" aria-pressed="${on}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${on ? "M12 5c-5 0-9 4.5-10 7 1 2.5 5 7 10 7s9-4.5 10-7c-1-2.5-5-7-10-7Zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8Z" : "M17 11V8A5 5 0 0 0 7 8v3H5v10h14V11h-2ZM9 8a3 3 0 0 1 6 0v3H9V8Z"}"/></svg>${on ? "Public" : "Privé"}</button>` }
-function toggleShare(key) {
-  const [kind, id] = key.split(":");
-  // Seules les activités libres se partagent : le programme d'un pro est un contenu acheté.
-  const item = kind === "log" && state.activities.find(a => a.id === id); if (!item) return;
-  item.shared = !item.shared; save(); renderTimeline(); renderProfile();
-  notify(item.shared ? "Séance visible sur ton profil." : "Séance retirée de ton profil.");
-}
 /* Calendrier mensuel : un petit rond par séance, couleur selon la légende */
 let selDay = null;
 const longDay = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" });
@@ -336,7 +327,7 @@ function renderTimeline() {
 function renderDay() {
   const its = logItems().filter(i => i.date === selDay).sort((x, y) => (x.p ? 0 : 1) - (y.p ? 0 : 1));
   const d = new Date(selDay + "T12:00:00"), rel = selDay === iso() ? "Aujourd’hui" : selDay === iso(-1) ? "Hier" : selDay === iso(1) ? "Demain" : "";
-  const cards = its.map(i => i.p ? planCard(i.p) : `<div class="tl-card is-log">${row(i.a, true)}${shareBtn("log", i.a.id, !!i.a.shared)}</div>`).join("");
+  const cards = its.map(i => i.p ? planCard(i.p) : `<div class="tl-card is-log">${row(i.a, true)}</div>`).join("");
   $("#day").innerHTML = `<p class="label">${rel || "&nbsp;"}</p><h2 class="day-title">${longDay.format(d)}</h2>
     ${cards || `<p class="day-empty">${selDay > iso() ? "Rien de prévu ce jour-là." : "Pas d’activité ce jour-là."}</p>`}`;
   idleFigs($("#day")); freeze($("#day"));
@@ -445,9 +436,7 @@ function renderProfile() {
       ${RANKS.map(([n, min], i) => `<span class="course-stop${pr.xp >= min ? " is-on" : ""}${i % 2 ? " is-up" : ""}${i === RANKS.length - 1 ? " is-end" : ""}" style="--x:${at(min)}"><b>${n}</b><small>${min} XP</small></span>`).join("")}
       <span class="course-me" style="--x:${at(pr.xp)}"><em>Toi</em></span>
     </div>`;
-  const list = entries().filter(a => a.shared && a.sport !== "program").sort((a, b) => b.date.localeCompare(a.date));
-  $("#ig-grid").innerHTML = list.length ? list.map(postCard).join("") : `<p class="empty ig-empty">Aucune activité partagée pour l’instant. Dans <button class="link" data-go="activities">Activités</button>, passe un match ou une sortie en « Public » pour le montrer ici.</p>`;
-  idleFigs($("#ig-grid"));
+
 }
 document.addEventListener("click", e => { if (e.target.closest("#pro-msg")) notify("La messagerie avec ton pro arrive dans une prochaine version.") });
 $("#avatar-input").addEventListener("change", e => {
@@ -462,26 +451,82 @@ $("#avatar-input").addEventListener("change", e => {
 });
 
 /* Wrapped : récap en story plein écran */
-function wrappedSlides(scope) {
-  const list = scope === "week" ? weekActivities() : entries(), count = list.length, freq = state.profile.frequency;
-  const minutes = list.reduce((n, a) => n + a.duration, 0), load = list.reduce((n, a) => n + a.duration * a.intensity, 0);
-  const bySport = {}; list.forEach(a => bySport[a.sport] = (bySport[a.sport] || 0) + a.duration);
+function wrapDay() {
+  // Aujourd'hui s'il y a eu une séance, sinon le dernier jour actif.
+  const done = entries().map(a => a.date).filter(d => d <= iso()).sort();
+  return done.includes(iso()) ? iso() : done[done.length - 1] || iso();
+}
+function wrapData(scope) {
+  const day = scope === "day" ? wrapDay() : null;
+  const list = scope === "day" ? entries().filter(a => a.date === day) : scope === "week" ? weekActivities() : entries();
+  const minutes = list.reduce((n, a) => n + a.duration, 0), bySport = {};
+  list.forEach(a => bySport[a.sport] = (bySport[a.sport] || 0) + a.duration);
   const top = Object.entries(bySport).sort((a, b) => b[1] - a[1])[0];
   const longest = [...list].sort((a, b) => b.duration - a.duration)[0];
+  return { scope, day, list, count: list.length, minutes, top, longest, freq: state.profile.frequency, pr: progress() };
+}
+function sportName(k) { return k === "program" ? "Renforcement" : sports[k].label }
+function wrappedSlides(scope) {
+  const d = wrapData(scope), { list, count, minutes, top, longest, freq } = d;
   const avg = count ? (list.reduce((n, a) => n + a.intensity, 0) / count).toFixed(1).replace(".", ",") : "–";
-  const prog = list.filter(a => a.sport === "program").length, pr = progress();
   const s = n => n > 1 ? "s" : "";
+  const title = { day: d.day === iso() ? "Ta journée" : "Ta dernière séance", week: "Ta semaine", all: "Depuis le début" }[scope];
+  const kick = scope === "day" ? longDay.format(new Date(d.day + "T12:00:00")) : scope === "week" ? "Semaine du " + weekLabel() : "Ton parcours";
   return [
-    { theme: "ink", html: `<p class="st-kick">${scope === "week" ? "Semaine du " + weekLabel() : "Ton parcours"}</p><h2>${scope === "week" ? "Ta semaine" : "Depuis le début"}<br>sur Lyftu.</h2><svg class="st-squig"><use href="#squiggle"/></svg>` },
+    { theme: "ink", html: `<p class="st-kick">${kick}</p><h2>${title}<br>sur Lyftu.</h2><svg class="st-squig"><use href="#squiggle"/></svg>` },
     { theme: "green", html: `<p class="st-kick">Tu as bougé</p><strong class="st-big" data-count="${minutes}">${minutes}</strong><p class="st-unit">minutes</p><p class="st-foot">en ${count} séance${s(count)}${scope === "week" ? ", sur 7 jours" : ""}.</p>` },
-    top && { theme: "paper", html: `<p class="st-kick">Ton sport n°1</p><div class="st-fig">${top[0] === "program" ? '<svg class="squig"><use href="#squiggle-static"/></svg>' : figure(SPORT_FIG[top[0]] || "jack")}</div><h2>${top[0] === "program" ? "Ton programme" : sports[top[0]].label}</h2><p class="st-foot">${top[1]} minutes au total.</p>` },
-    scope === "week"
-      ? { theme: "lime", html: `<p class="st-kick">Objectif de la semaine</p><strong class="st-big" data-count="${Math.min(100, Math.round(count / freq * 100))}" data-suffix=" %">0</strong><p class="st-foot">${count} séance${s(count)} sur ${freq} visée${s(freq)}.</p>` }
-      : { theme: "lime", html: `<p class="st-kick">Avec Jean</p><strong class="st-big" data-count="${prog}">${prog}</strong><p class="st-unit">séance${s(prog)} du programme</p><p class="st-foot">réalisée${s(prog)} et partagée${s(prog)} avec ton préparateur.</p>` },
-    longest && { theme: "ink", html: `<p class="st-kick">Ta plus longue séance</p><strong class="st-big" data-count="${longest.duration}" data-suffix=" min">0</strong><p class="st-foot">${safe(label(longest))} · ${dateLabel(longest.date)}</p>` },
-    count && { theme: "green", html: `<p class="st-kick">Effort ressenti moyen</p><strong class="st-big">${avg}<small>/10</small></strong><p class="st-foot">Charge totale : ${load.toLocaleString("fr-FR")}. Jean s’en sert pour doser la suite.</p>` },
-    { theme: "ink", html: `<p class="st-kick">Ton rang</p><h2 class="st-rank">${pr.rank}</h2><p class="st-foot">${pr.xp} XP${pr.next ? ` · encore ${pr.next[1] - pr.xp} XP avant ${pr.next[0]}` : ""}</p><button class="btn btn--green st-cta" data-story="close">Continuer</button>` },
+    top && { theme: "paper", html: `<p class="st-kick">${scope === "day" ? "Au programme" : "Ton sport n°1"}</p><div class="st-fig">${top[0] === "program" ? '<svg class="squig"><use href="#squiggle-static"/></svg>' : figure(SPORT_FIG[top[0]] || "jack")}</div><h2>${top[0] === "program" ? "Ton programme" : sports[top[0]].label}</h2><p class="st-foot">${top[1]} minutes${scope === "day" ? "" : " au total"}.</p>` },
+    scope === "week" && { theme: "lime", html: `<p class="st-kick">Objectif de la semaine</p><strong class="st-big" data-count="${Math.min(100, Math.round(count / freq * 100))}" data-suffix=" %">0</strong><p class="st-foot">${count} séance${s(count)} sur ${freq} visée${s(freq)}.</p>` },
+    scope !== "day" && longest && { theme: "ink", html: `<p class="st-kick">Ta plus longue séance</p><strong class="st-big" data-count="${longest.duration}" data-suffix=" min">0</strong><p class="st-foot">${safe(label(longest))} · ${dateLabel(longest.date)}</p>` },
+    count && { theme: "green", html: `<p class="st-kick">Effort ressenti moyen</p><strong class="st-big">${avg}<small>/10</small></strong><p class="st-foot">Ça reste entre toi et Jean : ce chiffre n’apparaît pas sur l’image partagée.</p>` },
+    { theme: "ink", share: scope, html: `<div class="st-share"><div class="st-share-text"><p class="st-kick">À partager</p><h2>Défie<br>tes potes.</h2><p class="st-foot">Une image au format story, avec tes minutes, tes séances et ton rang. Ni ressenti, ni notes, ni infos sur ton suivi.</p><div class="st-actions"><button class="btn btn--green" data-story="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l4 4h-3v8h-2V7H8l4-4Zm-7 9h2v7h10v-7h2v9H5v-9Z"/></svg>Partager en story</button><button class="btn btn--ghost" data-story="close">Fermer</button></div></div><div class="st-card"><img alt="Aperçu de la story à partager"></div></div>` },
   ].filter(Boolean);
+}
+
+/* Image story 1080 × 1920 dessinée sur un canvas */
+function svgImage(id, color) {
+  const sym = document.getElementById(id), vb = sym.getAttribute("viewBox");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" color="${color}" fill="${color}">${sym.innerHTML}</svg>`;
+  return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg) });
+}
+async function storyCard(scope) {
+  const d = wrapData(scope), W = 1080, H = 1920, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d");
+  await Promise.all(["700 100px Outfit", "500 40px Outfit", "300 40px Outfit"].map(f => document.fonts.load(f)));
+  const [logo, squig] = await Promise.all([svgImage("logo", "#fffefb"), svgImage("squiggle-static", "#1cec84")]);
+  g.fillStyle = "#171717"; g.fillRect(0, 0, W, H);
+  g.drawImage(squig, 470, 1660, 760, 760 * 680 / 950);
+  g.drawImage(logo, 90, 110, 300, 300 * 318 / 922);
+  const font = (w, px) => g.font = `${w} ${px}px Outfit, sans-serif`;
+  g.textBaseline = "alphabetic";
+  const when = scope === "day" ? longDay.format(new Date(d.day + "T12:00:00")) : scope === "week" ? "Semaine du " + weekLabel() : "Depuis le début";
+  font(500, 34); g.fillStyle = "rgba(255,254,251,.6)"; g.textAlign = "right"; g.fillText(when, W - 90, 165); g.textAlign = "left";
+  font(600, 44); g.fillStyle = "#defe5a"; g.letterSpacing = "8px";
+  g.fillText({ day: d.day === iso() ? "MA JOURNÉE" : "MA SÉANCE", week: "MA SEMAINE", all: "MON PARCOURS" }[scope], 90, 470);
+  g.letterSpacing = "-14px"; font(700, 380); g.fillStyle = "#fffefb"; g.fillText(String(d.minutes), 74, 820);
+  g.letterSpacing = "-1px"; font(600, 84); g.fillText("minutes", 90, 930);
+  const rows = [
+    ["Séances", String(d.count)],
+    d.top && [scope === "day" ? "Sport" : "Sport n°1", sportName(d.top[0])],
+    scope === "week" ? ["Objectif", Math.min(100, Math.round(d.count / d.freq * 100)) + " %"] : ["Rang", d.pr.rank],
+  ].filter(Boolean);
+  rows.forEach(([k, v], i) => {
+    const y = 1060 + i * 118;
+    g.fillStyle = "rgba(255,254,251,.16)"; g.fillRect(90, y, W - 180, 2);
+    g.letterSpacing = "0px"; font(300, 40); g.fillStyle = "rgba(255,254,251,.65)"; g.fillText(k, 90, y + 74);
+    font(600, 52); g.fillStyle = "#fffefb"; g.textAlign = "right"; g.fillText(v, W - 90, y + 76); g.textAlign = "left";
+  });
+  g.letterSpacing = "-4px"; font(700, 150); g.fillStyle = "#1cec84"; g.fillText("À ton tour.", 84, 1560);
+  g.letterSpacing = "0px"; font(500, 34); g.fillStyle = "rgba(255,254,251,.55)"; g.fillText("lyftu.edouardmouret.fr", 90, 1830);
+  return c;
+}
+async function shareStory(scope) {
+  const c = await storyCard(scope), blob = await new Promise(r => c.toBlob(r, "image/png"));
+  const file = new File([blob], `lyftu-${{ day: "journee", week: "semaine", all: "parcours" }[scope]}.png`, { type: "image/png" });
+  if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: "Ma séance Lyftu" }) } catch (e) { } return }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  notify("Image téléchargée : ajoute-la en story depuis ton téléphone.");
 }
 const story = $("#story");
 let ST = null;
@@ -494,10 +539,11 @@ function showSlide(i) {
   story.innerHTML = `<div class="st-bars">${ST.slides.map((_, k) => `<i class="${k < ST.i ? "done" : k === ST.i ? "now" : ""}"></i>`).join("")}</div><button class="pl-btn st-close" data-story="close" aria-label="Fermer">×</button><button class="st-nav st-prev" data-story="prev" aria-label="Précédent"></button><button class="st-nav st-next" data-story="next" aria-label="Suivant"></button><div class="st-slide">${sl.html}</div>`;
   $$("[data-count]", story).forEach(el => countUp(el, Number(el.dataset.count), el.dataset.suffix || ""));
   freeze(story);
-  clearTimeout(ST.t); if (!reduceMotion) ST.t = setTimeout(() => showSlide(ST.i + 1), 5200);
+  if (sl.share) storyCard(sl.share).then(c => { const im = $(".st-card img", story); if (im) im.src = c.toDataURL("image/png") });
+  clearTimeout(ST.t); if (!reduceMotion && !sl.share) ST.t = setTimeout(() => showSlide(ST.i + 1), 5200);
 }
 function closeStory() { if (!ST) return; clearTimeout(ST.t); ST = null; story.hidden = true; story.innerHTML = ""; document.body.classList.remove("is-playing") }
-story.addEventListener("click", e => { const b = e.target.closest("[data-story]"); if (!b || !ST) return; const a = b.dataset.story; if (a === "close") closeStory(); else showSlide(ST.i + (a === "next" ? 1 : -1)) });
+story.addEventListener("click", e => { const b = e.target.closest("[data-story]"); if (!b || !ST) return; const a = b.dataset.story; if (a === "share") { shareStory(ST.slides[ST.i].share); return } if (a === "close") closeStory(); else showSlide(ST.i + (a === "next" ? 1 : -1)) });
 document.addEventListener("keydown", e => {
   if (!ST) return;
   if (e.key === "Escape") closeStory(); else if (e.key === "ArrowRight") showSlide(ST.i + 1); else if (e.key === "ArrowLeft") showSlide(ST.i - 1);
