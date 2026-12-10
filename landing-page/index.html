@@ -945,7 +945,7 @@ function build(){
   total=acc;heroLen=CUM[heroIdx];
   tpath.removeAttribute('pathLength');tpath.removeAttribute('stroke-dasharray');tpath.removeAttribute('stroke-dashoffset');
   writePath();
-  if(reduceMotion){curLen=total;introDone=true}
+  if(reduceMotion&&!introDone){curLen=heroLen;introDone=true}
   paint();
 }
 /* Le trait n'est plus dessiné par pointillés (stroke-dasharray, ignoré par Safari sur un tracé
@@ -1057,10 +1057,11 @@ function tick(now){
     const p=Math.min(1,(now-introStart)/INTRO_MS);
     curLen=heroLen*easeInOut(p);
     if(p>=1)introDone=true;
-  }else if(!reduceMotion){
+  }else{
+    // « Réduire les animations » : pas d'intro ni d'inertie, mais le trait suit quand même le scroll
     const target=Math.max(heroLen,lenForY(scrollY+innerHeight*.72));
-    curLen+=(target-curLen)*(1-Math.exp(-dt/.18));
-    if(Math.abs(target-curLen)<.3)curLen=target;
+    if(reduceMotion)curLen=target;
+    else{curLen+=(target-curLen)*(1-Math.exp(-dt/.18));if(Math.abs(target-curLen)<.3)curLen=target}
   }
   // déformation du trait par la souris : un léger bombement large et doux, sans rebond.
   // La cible est lissée le long du trait puis bornée par la courbure locale : le trait reste continu.
