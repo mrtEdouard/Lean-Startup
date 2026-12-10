@@ -67,7 +67,7 @@ footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--ink);font-siz
 
   <p class="kicker">Mémo technique</p>
   <h1>Ce qu’il faut construire, et avec quoi.</h1>
-  <p class="lead">Lyftu relie des sportifs en reprise à des professionnels vérifiés et garde le pro dans la boucle entre deux rendez-vous. Pour la V1&nbsp;: une PWA sur un VPS OVH à 7,21 € HT/mois, 41,83 € HT pour tester sur 4 mois, et aucune donnée de santé réelle tant que l’hébergement HDS n’est pas en place. Le MVP prototypé est en ligne sur <a href="/mvp/">lyftu.edouardmouret.fr/mvp</a>.</p>
+  <p class="lead">Lyftu relie des sportifs qui veulent progresser à des professionnels vérifiés et garde le pro dans la boucle entre deux rendez-vous. Pour la V1&nbsp;: une PWA sur un VPS OVH à 7,21 € HT/mois, 115,51 € HT pour toute la première année, et aucune donnée de santé collectée tant que l’hébergement HDS n’est pas en place. Le MVP prototypé est en ligne sur <a href="/mvp/">lyftu.edouardmouret.fr/mvp</a>.</p>
 
   <section>
     <h2><span>01</span>Objectifs</h2>
@@ -98,8 +98,8 @@ footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--ink);font-siz
       <tbody>
         <tr><td>Supports</td><td>PWA&nbsp;: accessible dès le premier jour depuis le navigateur, sans installation obligatoire, sur iOS, Android, Windows et macOS. Mobile d’abord pour le sportif, ordinateur pour le tableau de bord du pro.</td></tr>
         <tr><td>Langues</td><td>Français uniquement au lancement.</td></tr>
-        <tr><td>Paiement</td><td>Stripe, en mode test pendant le MVP et la bêta. Paiement réel seulement après validation contractuelle, sécurité et conformité.</td></tr>
-        <tr><td>Comptes</td><td>Sportif et pro. Pro vérifié avant d’apparaître&nbsp;: BPJEPS ou carte pro d’éducateur sportif, numéro ADELI pour les ostéopathes.</td></tr>
+        <tr><td>Paiement</td><td>Stripe, en mode test pendant le MVP et la bêta (aucun frais). Paiement réel seulement après validation contractuelle, sécurité et conformité&nbsp;; ses frais sont détaillés en partie 05.</td></tr>
+        <tr><td>Comptes</td><td>Sportif et pro. Pro vérifié avant d’apparaître&nbsp;: diplôme (BPJEPS, licence STAPS ou équivalent) et carte professionnelle d’éducateur sportif pour les coachs&nbsp;; numéro RPPS ou ADELI pour les ostéopathes et les diététiciens, vérifié dans l’annuaire santé.</td></tr>
         <tr><td>Notifications</td><td>Dans l’app&nbsp;; e-mails transactionnels via Brevo (offre gratuite, 300 envois/jour).</td></tr>
         <tr><td>Géolocalisation</td><td>Recherche par ville, sans suivi de position.</td></tr>
         <tr><td>Hors connexion</td><td>Séance en cache dans la PWA pour s’entraîner en salle sans réseau.</td></tr>
@@ -143,7 +143,7 @@ footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--ink);font-siz
       <div class="table"><table>
         <thead><tr><th>Offre</th><th>Prix HT/mois</th><th>Verdict</th></tr></thead>
         <tbody>
-          <tr><td>OVH VPS 1</td><td>3,81 €</td><td>Trop juste pour API + base.</td></tr>
+          <tr><td>OVH VPS 1</td><td>3,81 €</td><td>Trop juste pour API + base (2 vCPU / 4 Go).</td></tr>
           <tr><td>o2switch Grow</td><td>7,00 €</td><td>Mutualisé&nbsp;: moins adapté à une API et une base qu’on contrôle.</td></tr>
           <tr><td>OVH VPS 2</td><td>7,21 €</td><td class="pick">Retenu&nbsp;: 4 vCPU / 8 Go.</td></tr>
           <tr><td>OVH VPS 3</td><td>10,40 €</td><td>Marge non nécessaire en an 1.</td></tr>
@@ -156,14 +156,14 @@ footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--ink);font-siz
       <ul>
         <li><strong>Collecte</strong>&nbsp;: profil (sport, objectif, ville), demandes, séances, ressenti, avis. Paiements chez Stripe&nbsp;: aucune donnée de carte chez Lyftu.</li>
         <li><strong>Stockage</strong>&nbsp;: base relationnelle sur le VPS&nbsp;; vidéos et justificatifs dans un stockage objet.</li>
-        <li><strong>Open data</strong>&nbsp;: annuaire santé de l’État (RPPS / ADELI) pour vérifier les ostéopathes.</li>
-        <li><strong>Santé</strong>&nbsp;: la bêta n’utilise que des données fictives. Avant toute donnée de santé réelle&nbsp;: RGPD, habilitations, chiffrement, sauvegardes, audit, vérification du périmètre HDS (Hébergement de Données de Santé) et devis dédié. Provision indicative 300 à 600 € HT/mois, hors budget MVP.</li>
+        <li><strong>Open data</strong>&nbsp;: annuaire santé de l’État (RPPS / ADELI) pour vérifier les ostéopathes et les diététiciens.</li>
+        <li><strong>Santé</strong>&nbsp;: la bêta ne collecte aucune donnée de santé. Les testeurs sont réels, mais l’app n’a ni champ douleur ni champ blessure, le ressenti se limite à l’effort perçu (de 1 à 10) et les échanges avec le pro portent sur l’entraînement, sans notes cliniques. Avant toute donnée de santé réelle&nbsp;: RGPD, habilitations, chiffrement, sauvegardes, audit, vérification du périmètre HDS (Hébergement de Données de Santé) et devis dédié. Provision indicative 300 à 600 € HT/mois, hors budget MVP.</li>
       </ul>
 
       <h3>API et sécurité</h3>
       <ul>
         <li><strong>À créer</strong>&nbsp;: l’API de Lyftu (comptes, demandes, offres, séances, bilans), servie depuis le VPS.</li>
-        <li><strong>Existantes</strong>&nbsp;: Stripe (paiement, reversement aux pros, abonnements), Brevo (e-mails), annuaire santé.</li>
+        <li><strong>Existantes</strong>&nbsp;: Stripe (paiement&nbsp;; reversement aux pros via Stripe Connect&nbsp;; abonnements via Stripe Billing), Brevo (e-mails), annuaire santé.</li>
         <li><strong>Sécurité</strong>&nbsp;: HTTPS, pare-feu, scan OWASP ZAP et tests internes.</li>
       </ul>
     </div>
@@ -172,19 +172,29 @@ footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--ink);font-siz
   <section>
     <h2><span>05</span>Budget et planning</h2>
     <div>
-      <p><strong>41,83 € HT pour tester</strong> le MVP et la bêta sur 4 mois, temps de travail exclu. 0 € de licences supplémentaires.</p>
+      <p><strong>115,51 € HT pour la première année</strong> (développement, bêta puis lancement), temps de travail exclu. 0 € de licences supplémentaires, 0 € de frais Stripe pendant le test.</p>
       <div class="table"><table>
         <thead><tr><th>Poste</th><th>Calcul</th><th>Montant HT</th></tr></thead>
         <tbody>
-          <tr><td>VPS 2</td><td>4 × 7,21 €</td><td>28,84 €</td></tr>
-          <tr><td>Stockage</td><td>4 × 2 €</td><td>8,00 €</td></tr>
+          <tr><td>VPS 2</td><td>12 × 7,21 €</td><td>86,52 €</td></tr>
+          <tr><td>Stockage</td><td>12 × 2 €</td><td>24,00 €</td></tr>
           <tr><td>Domaine .fr</td><td>1 an</td><td>4,99 €</td></tr>
-          <tr><td>Total</td><td></td><td><strong>41,83 €</strong></td></tr>
+          <tr><td>Total</td><td></td><td><strong>115,51 €</strong></td></tr>
           <tr><td>Réserve imprévus</td><td>non dépensée si inutile</td><td>50,00 €</td></tr>
-          <tr><td>Enveloppe avec réserve</td><td></td><td><strong>91,83 €</strong></td></tr>
+          <tr><td>Enveloppe avec réserve</td><td></td><td><strong>165,51 €</strong></td></tr>
         </tbody>
       </table></div>
-      <p>Hors audit externe, marketing et données de santé. Travail valorisé, non déboursé&nbsp;: 60 jours × 350 € = 21 000 €.</p>
+      <p>Hors audit externe, marketing, données de santé et frais Stripe. Travail valorisé, non déboursé&nbsp;: 80 jours (16 semaines à temps plein) × 350&nbsp;€ = 28&nbsp;000&nbsp;€.</p>
+      <h3>Frais Stripe au passage au paiement réel</h3>
+      <div class="table"><table>
+        <thead><tr><th>Poste</th><th>Tarif Stripe</th></tr></thead>
+        <tbody>
+          <tr><td>Carte européenne standard</td><td>1,5 % + 0,25 € par paiement</td></tr>
+          <tr><td>Abonnements des pros</td><td>Stripe Billing&nbsp;: 0,7 % du montant</td></tr>
+          <tr><td>Reversement aux pros</td><td>Stripe Connect&nbsp;: 2 € par pro payé dans le mois, 0,25&nbsp;% du montant reversé et 0,10 € par virement</td></tr>
+        </tbody>
+      </table></div>
+      <p>Exemples&nbsp;: un abonnement Classic payé en une fois (360 € TTC) coûte environ 8,17 € de frais, soit 2,3 %. Un suivi de 100 € vendu par un pro coûte environ 2,10 € de frais, pris sur les 10 € de commission de Lyftu. Avec 50 pros payés chaque mois (scénario médian), la part fixe de Stripe Connect s’élève à 100 €/mois.</p>
       <h3>16 semaines, un développeur à temps plein</h3>
       <div class="gantt" role="img" aria-label="Planning sur 16 semaines">
         <div class="g-row"><span>Conception</span><i style="--s:1;--e:2"></i></div>
@@ -195,7 +205,7 @@ footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--ink);font-siz
         <div class="g-row"><span>Bêta fermée</span><i class="hl" style="--s:13;--e:17"></i></div>
         <div class="g-axis"><span></span><div><b style="--s:1">S1</b><b style="--s:4">S4</b><b style="--s:8">S8</b><b style="--s:12">S12</b><b style="--s:16">S16</b></div></div>
       </div>
-      <p>Bêta fermée&nbsp;: 110 testeurs (100 sportifs, 10 pros) pendant 4 semaines, données fictives uniquement. S1 prise en main, S2 séances, S3 suivi, S4 bilan.</p>
+      <p>Bêta fermée&nbsp;: 110 testeurs (100 sportifs, 10 pros) pendant 4 semaines, sans aucune donnée de santé. S1 prise en main, S2 séances, S3 suivi, S4 bilan.</p>
     </div>
   </section>
 
@@ -205,21 +215,21 @@ footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--ink);font-siz
       <p>Seuils fixés avant la bêta, pas des résultats obtenus&nbsp;:</p>
       <div class="kpis">
         <div><b>95 %</b><span>parcours réussis</span></div>
-        <div><b>80 %</b><span>satisfaction</span></div>
+        <div><b>80 %</b><span>testeurs satisfaits (4/5 ou plus)</span></div>
         <div><b>0</b><span>faille critique</span></div>
       </div>
-      <p>Et&nbsp;: 50 % des sportifs et 60 % des pros encore actifs en semaine 4&nbsp;; API p95 ≤ 600 ms&nbsp;; disponibilité ≥ 99,5 %&nbsp;; erreurs serveur &lt; 1 %.</p>
+      <p>Et&nbsp;: 50 % des sportifs et 60 % des pros encore actifs en semaine 4&nbsp;; 40 % des offres envoyées acceptées et payées (en mode test)&nbsp;; 60 % des sportifs prêts à payer, d’après le questionnaire de fin de bêta&nbsp;; API p95 ≤ 600 ms&nbsp;; disponibilité ≥ 99,5 %&nbsp;; erreurs serveur &lt; 1 %.</p>
       <ul>
         <li><strong>Si ça fonctionne</strong>&nbsp;: lancer le suivi sportif après contrôles&nbsp;; paiement réel après validation contractuelle, sécurité et conformité.</li>
         <li><strong>Bug ou charge</strong>&nbsp;: corriger et retester (50 à 300 € de plus).</li>
         <li><strong>Faible usage</strong>&nbsp;: revoir le parcours (100 à 500 €).</li>
-        <li><strong>Refus de payer</strong>&nbsp;: tester un autre modèle, puis décider du pivot.</li>
+        <li><strong>Faible intention d’achat</strong>&nbsp;: peu d’offres acceptées ou peu de sportifs prêts à payer. Tester un autre prix ou un autre modèle, puis décider du pivot.</li>
       </ul>
-      <div class="concl"><p><strong>Conclusion.</strong> PWA, VPS OVH 2 (4 vCPU / 8 Go), stockage OVH Public Cloud, Stripe pour l’argent, Brevo pour les e-mails&nbsp;: 41,83 € HT pour 4 mois de test. Données fictives jusqu’à la mise en place d’un hébergement HDS, budgété à part.</p></div>
+      <div class="concl"><p><strong>Conclusion.</strong> PWA, VPS OVH 2 (4 vCPU / 8 Go), stockage OVH Public Cloud, Stripe pour l’argent, Brevo pour les e-mails&nbsp;: 115,51 € HT pour la première année. Aucune donnée de santé jusqu’à la mise en place d’un hébergement HDS, budgété à part. Les frais Stripe ne s’appliqueront qu’au passage au paiement réel.</p></div>
     </div>
   </section>
 
-  <footer><span>Lyftu&nbsp;· Mémo technique</span><span>Sources&nbsp;: ovhcloud.com, o2switch.fr, brevo.com, zaproxy.org&nbsp;· prix relevés en décembre 2026, à reconfirmer</span></footer>
+  <footer><span>Lyftu&nbsp;· Mémo technique</span><span>Sources&nbsp;: ovhcloud.com, o2switch.fr, stripe.com, brevo.com, zaproxy.org&nbsp;· prix relevés en décembre 2026, à reconfirmer</span></footer>
 </main>
 </body>
 </html>
