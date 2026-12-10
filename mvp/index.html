@@ -29,15 +29,13 @@
         <label class="field"><span>Email</span><input type="email" required autocomplete="email" placeholder="camille@exemple.fr"></label>
         <label class="field"><span>Mot de passe</span><input type="password" required minlength="6" autocomplete="current-password"></label>
         <button class="btn btn--green btn--wide">Se connecter <span aria-hidden="true">→</span></button>
-        <p class="auth-note">Démo : n’importe quel email fonctionne. Rien n’est envoyé ni enregistré.</p>
       </form>
       <form id="signup-form" class="auth-form" hidden>
         <h1>Bienvenue.</h1>
-        <fieldset><legend>Je suis</legend><div class="chips"><label><input type="radio" name="as" value="athlete" checked><span>Sportif</span></label><label><input type="radio" name="as" value="pro"><span>Pro (coach, kiné…)</span></label></div></fieldset>
+        <fieldset><legend>Je suis</legend><div class="chips"><label><input type="radio" name="as" value="athlete" checked><span>Sportif</span></label><label><input type="radio" name="as" value="pro"><span>Pro (coach, ostéo…)</span></label></div></fieldset>
         <label class="field"><span>Email</span><input type="email" required autocomplete="email" placeholder="camille@exemple.fr"></label>
         <label class="field"><span>Mot de passe</span><input type="password" required minlength="6" autocomplete="new-password"></label>
         <button class="btn btn--green btn--wide">Créer mon compte <span aria-hidden="true">→</span></button>
-        <p class="auth-note">Démo : rien n’est envoyé ni enregistré.</p>
       </form>
     </div>
   </section>
@@ -196,7 +194,7 @@
                 <div><dt>Sports</dt><dd id="summary-sports"></dd></div>
                 <div><dt>Professionnels liés</dt><dd id="summary-pros"></dd></div>
               </dl>
-              <button class="btn btn--ghost-ink" id="reset" data-reset>Réinitialiser les données de démonstration</button>
+              <button class="btn btn--ghost-ink" id="reset" data-reset>Réinitialiser mes données</button>
             </details>
           </div>
         </div>
@@ -209,8 +207,14 @@
           <div class="chips mk-kinds" id="mk-kinds" role="radiogroup" aria-label="Spécialité"></div>
           <label class="mk-sport">Sport <select id="mk-sport"></select></label>
         </div>
-        <p class="mk-note">Prix de test : on mesure l’intérêt avant d’ouvrir le paiement.</p>
+        <div class="mk-meta"><p><b id="mk-count"></b> · triés par pertinence <button class="fi-i" data-mk-rank aria-expanded="false" aria-controls="mk-rank" aria-label="Comment est établi le classement">i</button></p></div>
+        <div class="mk-rank" id="mk-rank" hidden>
+          <p><b>Comment est établi le classement ?</b></p>
+          <p>Les pros sont triés selon leur correspondance avec tes sports, leur note moyenne (pondérée par le nombre d’avis) et leur temps de réponse.</p>
+          <p>Les profils marqués <span class="mk-spon mk-spon--inline">Sponsorisé</span> ont payé pour être mis en avant. Ils apparaissent en tête de la première page, deux au maximum, en rotation. Leur note et leurs avis ne sont pas modifiés.</p>
+        </div>
         <div class="mk-grid" id="mk-grid"></div>
+        <nav class="pd-pager mk-pager" id="mk-pager" aria-label="Pages de résultats"></nav>
       </section>
 
       <section class="view" id="pro">
@@ -219,8 +223,9 @@
             <div class="pd-me" id="pd-me"></div>
             <nav>
               <button class="is-on" data-pd-home><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/></svg>Tableau de bord</button>
-              <button data-pd-tab="fiche"><svg viewBox="0 0 24 24"><path d="M5 9h14l-1 11H6z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/></svg>Ma fiche marketplace</button>
-              <button data-toast="Les réglages pro arrivent dans une prochaine version."><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Réglages</button>
+              <button data-pd-tab="fiche"><svg viewBox="0 0 24 24"><path d="M5 9h14l-1 11H6z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/></svg>Ma fiche<span class="pd-long"> marketplace</span></button>
+              <button data-pd-tab="wallet"><svg viewBox="0 0 24 24"><path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a1 1 0 0 1-1-1z"/><path d="M4 7V6a2 2 0 0 1 2-2h10v3"/><path d="M16 13.5h4"/></svg>Porte-monnaie</button>
+              <button data-ps-open><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Réglages</button>
             </nav>
           </aside>
           <div class="pd-main">
@@ -249,6 +254,7 @@
             </section>
            </div>
            <div id="pd-fiche" hidden></div>
+           <div id="pd-wallet" hidden></div>
           </div>
         </div>
         <div class="pd-scrim" id="pd-scrim" hidden></div>
@@ -297,6 +303,7 @@
   <dialog id="pv-invite-dlg" aria-label="Inviter un client"><div class="pv-invite" id="pv-invite"></div></dialog>
   <dialog id="pe-dlg" class="pe-dlg" aria-label="Programme du client"><div class="pe" id="pe"></div></dialog>
   <dialog id="offer-dlg" aria-label="Offre de suivi"><div id="offer-body" class="of"></div></dialog>
+  <dialog id="ps-dlg" class="ps-dlg" aria-label="Modifier mon profil"><div id="ps-body"></div></dialog>
   <dialog id="rv-dlg" aria-label="Laisser un avis"><div id="rv-body"></div></dialog>
   <dialog id="pro-dialog" aria-label="Profil du pro"><div id="pro-dialog-body"></div></dialog>
   <dialog id="consent" aria-label="Partage avec un professionnel"><form id="consent-form"></form></dialog>
