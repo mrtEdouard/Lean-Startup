@@ -32,7 +32,7 @@
       </form>
       <form id="signup-form" class="auth-form" hidden>
         <h1>Bienvenue.</h1>
-        <fieldset><legend>Je suis</legend><div class="chips"><label><input type="radio" name="as" value="athlete" checked><span>Sportif</span></label><label><input type="radio" name="as" value="pro"><span>Pro (coach, kiné…)</span></label></div></fieldset>
+        <fieldset><legend>Je suis</legend><div class="chips"><label><input type="radio" name="as" value="athlete" checked><span>Sportif</span></label><label><input type="radio" name="as" value="pro"><span>Pro (coach, ostéo…)</span></label></div></fieldset>
         <label class="field"><span>Email</span><input type="email" required autocomplete="email" placeholder="camille@exemple.fr"></label>
         <label class="field"><span>Mot de passe</span><input type="password" required minlength="6" autocomplete="new-password"></label>
         <button class="btn btn--green btn--wide">Créer mon compte <span aria-hidden="true">→</span></button>
@@ -223,7 +223,8 @@
             <div class="pd-me" id="pd-me"></div>
             <nav>
               <button class="is-on" data-pd-home><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/></svg>Tableau de bord</button>
-              <button data-pd-tab="fiche"><svg viewBox="0 0 24 24"><path d="M5 9h14l-1 11H6z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/></svg>Ma fiche marketplace</button>
+              <button data-pd-tab="fiche"><svg viewBox="0 0 24 24"><path d="M5 9h14l-1 11H6z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/></svg>Ma fiche<span class="pd-long"> marketplace</span></button>
+              <button data-pd-tab="wallet"><svg viewBox="0 0 24 24"><path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a1 1 0 0 1-1-1z"/><path d="M4 7V6a2 2 0 0 1 2-2h10v3"/><path d="M16 13.5h4"/></svg>Porte-monnaie</button>
               <button data-ps-open><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Réglages</button>
             </nav>
           </aside>
@@ -253,6 +254,7 @@
             </section>
            </div>
            <div id="pd-fiche" hidden></div>
+           <div id="pd-wallet" hidden></div>
           </div>
         </div>
         <div class="pd-scrim" id="pd-scrim" hidden></div>

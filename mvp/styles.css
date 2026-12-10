@@ -1803,25 +1803,25 @@ html[data-theme=dark] .theme-toggle .sun{opacity:0;transform:rotate(-90deg) scal
 [data-theme="dark"] .mk-spon--inline{background:none;border:1px solid var(--line-strong)}
 
 /* ---------- Ma fiche : en-tête façon profil Instagram + stats clients ---------- */
-.ig{display:grid;grid-template-columns:auto 1fr;gap:20px clamp(28px,5vw,72px);max-width:900px;padding-bottom:28px;border-bottom:1px solid var(--line-strong)}
-.ig-pic{align-self:start;width:clamp(110px,13vw,150px);height:auto;aspect-ratio:1;padding:4px;border-radius:50%;background:var(--green)}
-.ig-pic img{display:block;width:100%;height:auto;aspect-ratio:1;box-sizing:border-box;border-radius:50%;border:3px solid var(--paper);object-fit:cover;object-position:50% 18%}
-.ig-main{align-self:center;min-width:0}
-.ig-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
-.ig-row h1{margin:0;font-size:clamp(1.4rem,2.4vw,1.8rem);letter-spacing:-.02em}
-.ig-btn{min-height:36px;padding:0 16px;font-size:.85rem}
-.ig-counts{display:flex;gap:clamp(18px,3vw,36px);margin:16px 0 0;padding:0;list-style:none;font-size:.95rem;color:var(--muted)}
-.ig-counts b{color:var(--ink);font-weight:700}
-.ig-bio{margin-top:14px;font-size:.92rem;line-height:1.45}
-.ig-bio p{margin:0}.ig-bio p+p{margin-top:2px}
-.ig-where{color:var(--muted)}
-.ig-hl{grid-column:1/-1;display:flex;gap:clamp(14px,2.4vw,28px);margin:10px 0 0;padding:0;list-style:none;overflow-x:auto}
-.ig-hl li{display:flex;flex-direction:column;align-items:center;gap:6px;width:82px;flex:none;text-align:center}
-.ig-hl span{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;border:1px dashed var(--line-strong);color:var(--muted)}
-.ig-hl .bdg-i{width:24px;height:24px;padding:0;background:none}
-.ig-hl small{font-size:.72rem;line-height:1.25;color:var(--muted)}
-.ig-hl li.is-won span{border:2px solid var(--ink);color:var(--ink)}
-.ig-hl li.is-won small{color:var(--ink);font-weight:600}
+#pd-fiche .ig{display:grid;grid-template-columns:auto 1fr;gap:20px clamp(28px,5vw,72px);max-width:900px;padding-bottom:28px;border-bottom:1px solid var(--line-strong)}
+#pd-fiche .ig-pp{align-self:start;width:clamp(110px,13vw,150px);height:auto;aspect-ratio:1;padding:4px;border-radius:50%;background:var(--green)}
+#pd-fiche .ig-pp img{display:block;width:100%;height:auto;aspect-ratio:1;box-sizing:border-box;border-radius:50%;border:3px solid var(--paper);object-fit:cover;object-position:50% 18%}
+#pd-fiche .ig-main{align-self:center;min-width:0}
+#pd-fiche .ig-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+#pd-fiche .ig-row h1{margin:0;font-size:clamp(1.4rem,2.4vw,1.8rem);letter-spacing:-.02em}
+#pd-fiche .ig-btn{min-height:36px;padding:0 16px;font-size:.85rem}
+#pd-fiche .ig-counts{display:flex;gap:clamp(18px,3vw,36px);margin:16px 0 0;padding:0;list-style:none;font-size:.95rem;color:var(--muted)}
+#pd-fiche .ig-counts b{color:var(--ink);font-weight:700}
+#pd-fiche .ig-bio{margin-top:14px;font-size:.92rem;line-height:1.45}
+#pd-fiche .ig-bio p{margin:0}#pd-fiche .ig-bio p+p{margin-top:2px}
+#pd-fiche .ig-where{color:var(--muted)}
+#pd-fiche .ig-hl{grid-column:1/-1;display:flex;gap:clamp(14px,2.4vw,28px);margin:10px 0 0;padding:0;list-style:none;overflow-x:auto}
+#pd-fiche .ig-hl li{display:flex;flex-direction:column;align-items:center;gap:6px;width:82px;flex:none;text-align:center}
+#pd-fiche .ig-hl span{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;border:1px dashed var(--line-strong);color:var(--muted)}
+#pd-fiche .ig-hl .bdg-i{width:24px;height:24px;padding:0;background:none}
+#pd-fiche .ig-hl small{font-size:.72rem;line-height:1.25;color:var(--muted)}
+#pd-fiche .ig-hl li.is-won span{border:2px solid var(--ink);color:var(--ink)}
+#pd-fiche .ig-hl li.is-won small{color:var(--ink);font-weight:600}
 .fi-lv{margin:4px 0 0;font-size:clamp(1.4rem,2.4vw,1.9rem);font-weight:700;letter-spacing:-.02em}
 .fi-lv em{font-style:normal;box-shadow:inset 0 -.32em 0 var(--green)}
 .fi-xp{margin-top:14px}
@@ -1833,9 +1833,9 @@ html[data-theme=dark] .theme-toggle .sun{opacity:0;transform:rotate(-90deg) scal
 .fi-kpi dd small{font-size:.45em;font-weight:500;color:var(--muted);letter-spacing:0}
 .fi-kpi p{margin:6px 0 0;font-size:.8rem;color:var(--muted)}
 @media (max-width:760px){
-  .ig{grid-template-columns:auto 1fr;gap:16px}
-  .ig-pic{width:88px}
-  .ig-counts{gap:16px;font-size:.85rem}
+  #pd-fiche .ig{grid-template-columns:auto 1fr;gap:16px}
+  #pd-fiche .ig-pp{width:88px}
+  #pd-fiche .ig-counts{gap:16px;font-size:.85rem}
 
   .fi-kpi{grid-template-columns:1fr 1fr}
   .fi-kpi div:nth-child(3){padding-left:0;border-left:0}
@@ -1852,9 +1852,9 @@ html[data-theme=dark] .theme-toggle .sun{opacity:0;transform:rotate(-90deg) scal
 .fi-panel .fi-kpi{margin-top:0}
 .fi-panel .fi-lv{margin-top:0}
 .fi-panel > .fi-next{margin:22px 0 4px}
-.ig{border-bottom:0;padding-bottom:8px}
-.ig-hl button{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer}
-.ig-hl button:hover span{border-color:var(--ink)}
+#pd-fiche .ig{border-bottom:0;padding-bottom:8px}
+#pd-fiche .ig-hl button{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer}
+#pd-fiche .ig-hl button:hover span{border-color:var(--ink)}
 .fi-more{margin-top:14px;border-top:1px solid var(--line)}
 .fi-more:last-child{border-bottom:1px solid var(--line)}
 .fi-more summary{display:flex;justify-content:space-between;align-items:center;padding:16px 0;font-weight:600;cursor:pointer;list-style:none}
@@ -1888,4 +1888,79 @@ html[data-theme=dark] .theme-toggle .sun{opacity:0;transform:rotate(-90deg) scal
 .ps-switch{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .ps-err{margin:0;min-height:0;font-size:.85rem;color:#b42318}
 .ps-err:empty{display:none}
-.ig-row .ig-btn+.ig-btn{margin-left:-8px}
+#pd-fiche .ig-row .ig-btn+.ig-btn{margin-left:-8px}
+
+/* ---------- Fiche publique : badges en pastilles, nom au clic ---------- */
+.pf-bdgs{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 0;padding:0;list-style:none}
+.pf-bdgs li{position:relative}
+.pf-bdgs button{display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid var(--line-strong);border-radius:50%;background:var(--white);color:var(--ink);cursor:pointer;transition:border-color .15s,transform .15s}
+.pf-bdgs button:hover{border-color:var(--ink);transform:translateY(-1px)}
+.pf-bdgs .bdg-i{width:18px;height:18px;padding:0;background:none;fill:currentColor}
+.pf-bdgs li.is-super button{background:var(--ink);border-color:var(--ink);color:var(--green)}
+.pf-tip{position:absolute;bottom:calc(100% + 8px);left:50%;z-index:5;padding:6px 10px;border-radius:8px;background:var(--ink);color:var(--white);font-size:.78rem;font-weight:600;white-space:nowrap;transform:translate(-50%,4px);opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
+.pf-tip::after{content:"";position:absolute;top:100%;left:50%;margin-left:-5px;border:5px solid transparent;border-top-color:var(--ink)}
+.pf-bdgs li.is-open .pf-tip{opacity:1;transform:translate(-50%,0)}
+@media (hover:hover){.pf-bdgs li:hover .pf-tip{opacity:1;transform:translate(-50%,0)}}
+
+/* ---------- Panel pro sur mobile : clients en cartes, plus de débordement horizontal ---------- */
+#pro-view,#pd-dash,#pd-fiche,.pd-scroll{min-width:0;max-width:100%}
+#pv-invite-dlg{max-width:calc(100vw - 24px);overflow-x:hidden}
+#pv-invite-dlg .pv-link code{overflow-wrap:anywhere}
+@media (max-width:700px){
+  .pd-scroll{overflow-x:visible}
+  .pd-table{display:block;min-width:0}
+  .pd-table thead{display:none}
+  .pd-table tbody{display:block}
+  .pd-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px;height:auto;padding:14px 16px;border-top:1px solid var(--line)}
+  .pd-table td{display:block;padding:0;border:0;min-width:0}
+  .pd-table tbody tr[data-client] td:nth-child(1){grid-column:1;grid-row:1}
+  .pd-table tbody tr[data-client] td:nth-child(2){grid-column:2;grid-row:1;justify-self:end}
+  .pd-table tbody tr[data-client] td:nth-child(3){grid-column:1/-1}
+  .pd-table tbody tr[data-client] td:nth-child(4),.pd-table tbody tr[data-client] td:nth-child(7){display:none}
+  .pd-table tbody tr[data-client] td:nth-child(5){grid-column:1;display:flex;gap:6px;align-items:baseline;font-size:.8rem}
+  .pd-table tbody tr[data-client] td:nth-child(6){grid-column:2;justify-self:end;font-size:.8rem}
+  .pd-table tr.pd-blank{display:none}
+  .pd-table tr.is-invite td{grid-column:1/-1}
+  .pd-table .mk-tag{white-space:nowrap}
+  .pd-foot{flex-wrap:wrap;gap:10px}
+}
+
+/* ---------- Porte-monnaie pro ---------- */
+.wl-top{max-width:720px;padding-bottom:26px;border-bottom:1px solid var(--line-strong)}
+.wl-top .pd-date{margin:0 0 10px}
+.wl-bal{margin:0;font-size:clamp(2.6rem,6vw,4.2rem);font-weight:700;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.wl-sub{margin:6px 0 0;color:var(--muted)}
+.wl-pend{margin:14px 0 0;font-size:.92rem;color:var(--muted)}
+.wl-pend b{color:var(--ink)}
+.wl-act{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:22px}
+.wl-act span{font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.wl-how{margin-top:22px}
+.wl-how ul{margin:0 0 14px;padding-left:18px;font-size:.88rem;line-height:1.55;color:var(--muted)}
+.wl-list{margin:12px 0 0;padding:0;list-style:none;border-top:1px solid var(--line);max-width:720px}
+.wl-list li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.wl-ic{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--paper-2);font-weight:700}
+.wl-ic.is-in{background:var(--green);color:#0d0d0d}
+.wl-list b{display:block;font-size:.95rem}
+.wl-list small{display:block;margin-top:2px;font-size:.8rem;color:var(--muted)}
+.wl-r{text-align:right}
+.wl-r b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wl-r b.is-in{color:var(--green-deep)}
+.wl-tag{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--paper-2);color:var(--ink);font-size:.72rem;font-weight:600}
+@media (max-width:640px){.wl-list li{grid-template-columns:30px minmax(0,1fr) auto;gap:10px}.wl-ic{width:30px;height:30px}}
+
+/* ---------- Panel pro mobile : barre d'onglets en bas, comme côté sportif ---------- */
+@media (max-width:640px){
+  .pd-nav{padding-top:0}
+  .pd-nav nav{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:40;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:6px;border-radius:22px;background:#151515;box-shadow:0 18px 40px -16px rgba(0,0,0,.55);overflow:visible}
+  .pd-nav nav button{flex-direction:column;justify-content:center;gap:4px;min-height:52px;padding:6px 2px;border-radius:16px;color:rgba(255,255,255,.62);font-size:.66rem;line-height:1.15;text-align:center;white-space:normal}
+  .pd-nav nav button:hover{background:none;color:#fff}
+  .pd-nav nav button.is-on{background:rgba(255,255,255,.12);color:#fff}
+  .pd-nav nav button.is-on svg{stroke:var(--green)}
+  .pd-nav nav b{position:absolute;margin:0 0 0 22px;transform:translateY(-14px);min-width:16px;padding:0 5px;font-size:.6rem}
+  .pd-nav nav button{position:relative}
+  .pd-long{display:none}
+  #pro{padding-bottom:96px}
+}
+/* bulle des badges : sous l'icône pour ne pas masquer le titre */
+.pf-tip{top:calc(100% + 8px);bottom:auto;transform:translate(-50%,-4px)}
+.pf-tip::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:var(--ink)}
