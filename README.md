@@ -4,9 +4,9 @@ Landing page interactive de Lyftu, une plateforme de suivi sportif entre profess
 
 ## Aperçu
 
-La page suit le parcours : hero → problème → solution (démo interactive de l'application) → promesse → nos avantages → inscription fictive à la bêta. Chaque étape existe en version sportif et en version professionnel.
+La page suit le parcours : hero → problème → promesse → solution (captures du MVP : téléphone côté sportif, écran d'ordinateur côté pro, dans `img/`) → nos avantages → inscription fictive à la bêta. Chaque étape existe en version sportif et en version professionnel.
 
-Côté pro, la promesse « x % de prospects chauds » et la source du chiffre de 70 % restent à compléter.
+Les sources des chiffres 80 % (sportifs) et 70 % (pros) restent à compléter.
 
 Deux parcours : dans le hero, le sélecteur « Je suis un sportif / professionnel » adapte le problème, la promesse, la solution (démo de l'appli ou tableau de suivi pro) et le formulaire d'inscription. Le choix est mémorisé et partageable par lien (`?profil=pro` ou `?profil=sportif`).
 
