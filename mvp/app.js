@@ -986,9 +986,20 @@ function renderFiche() {
   const lead = next ? `Il te manque ${next.miss.map(g => g[4]).join(" et ")} pour ${next.b.k === "super" ? "devenir" : "obtenir"} <em>${next.b.label}</em>.` : "Tu as tous les badges. Ils sont recalculés chaque semaine : garde le rythme.";
   const L = proLevel(), pct = L.next ? Math.round((L.xp - L.lv.min) / (L.next.min - L.lv.min) * 100) : 100, log = xpLog();
   const month = log.filter(x => Date.now() - x.at < 30 * 864e5).reduce((n, x) => n + x.pts, 0);
+  const x = PROS[k], nClients = proClients().filter(c => !["request", "offer"].includes(c.status)).length;
   $("#pd-fiche").innerHTML = `
-    <header class="fi-top"><p class="pd-date">Ta progression · <button class="linkish" data-pro-open="${k}">voir ta fiche publique</button></p>
-      <h1 class="fi-lead">Niveau <em>${L.lv.name}</em>.</h1>
+    <header class="ig">
+      <div class="ig-pic"><img src="assets/img/portrait/${k}.png" alt=""></div>
+      <div class="ig-main">
+        <div class="ig-row"><h1>${x.name}</h1><button class="btn btn--ghost-ink ig-btn" data-pro-open="${k}">Voir ma fiche publique</button></div>
+        <ul class="ig-counts"><li><b>${nf(L.xp)}</b> points</li><li><b>${s.n}</b> avis</li><li><b>${nClients}</b> client${nClients > 1 ? "s" : ""} suivi${nClients > 1 ? "s" : ""}</li></ul>
+        <div class="ig-bio"><p><b>${x.role}</b> · Niveau ${L.lv.name}</p><p>${x.headline}</p><p class="ig-where">${x.city} · ${x.where} · ${x.price} € / mois</p></div>
+      </div>
+      <ul class="ig-hl" aria-label="Badges">${BADGES.filter(b => b.k !== "call").map(b => { const won = b.goals(s).every(g => g[2]);
+        return `<li class="${won ? "is-won" : ""}"><span>${badgeIcon(b.k)}</span><small>${b.label}</small></li>` }).join("")}</ul>
+    </header>
+    <section class="fi-sec"><h2>Ta progression</h2>
+      <p class="fi-lv">Niveau <em>${L.lv.name}</em></p>
       <div class="fi-xp"><div class="fi-bar"><i style="width:${pct}%"></i></div>
         <p><b>${nf(L.xp)} points</b>${L.next ? ` · encore ${nf(L.next.min - L.xp)} pour passer ${L.next.name}` : " · niveau maximum"} · +${month} ce mois-ci
         <button class="fi-i" data-fi-info aria-expanded="false" aria-controls="fi-pop" aria-label="Comment gagner des points">i</button></p>
@@ -996,8 +1007,14 @@ function renderFiche() {
       <div><h2>Ce qui rapporte des points</h2><ul class="fi-rules">${XP_RULES.map(([t, p]) => `<li><span>${t}</span><b>+${p}</b></li>`).join("")}</ul>
         <p class="fi-note">Ne rapportent rien : le nombre de séances prescrites ou de messages envoyés. On récompense le suivi, pas le volume.</p></div>
       <div><h2>Derniers points</h2><ul class="fi-log">${log.slice(0, 7).map(x => `<li><span>${safe(x.text)}<small>${agoD(x.at)}</small></span><b>+${x.pts}</b></li>`).join("")}</ul></div>
-</div></div>
-      <p class="fi-stats"><span><b>${s.n ? rate(s.rating) : "–"}</b> sur 5, ${s.n} avis</span><span>Réponse en <b>${respTxt(s.resp)}</b></span><span><b>${s.done}</b> suivis menés au bout</span><span><b>${s.renew} %</b> continuent après un mois</span></p></header>
+</div></div></section>
+    <section class="fi-sec"><h2>Stats de mes clients</h2>
+      <dl class="fi-kpi">
+        <div><dt>Note moyenne</dt><dd>${s.n ? rate(s.rating) : "–"}<small>/ 5</small></dd><p>sur ${s.n} avis</p></div>
+        <div><dt>Temps de réponse</dt><dd>${respTxt(s.resp).replace(" environ", "<small> environ</small>")}</dd><p>médiane sur 30 jours</p></div>
+        <div><dt>Suivis menés au bout</dt><dd>${s.done}</dd><p>programmes terminés</p></div>
+        <div><dt>Fidélité</dt><dd>${s.renew}<small> %</small></dd><p>continuent après le premier mois</p></div>
+      </dl></section>
     <section class="fi-sec"><h2>Niveaux</h2>
       <ol class="fi-ladder">${PRO_LEVELS.map((l, j) => `<li class="${j === L.i ? "is-now" : j < L.i ? "is-past" : ""}"><span class="fi-ln">${j + 1}</span><b>${l.name}</b><span class="fi-lmin">${nf(l.min)} pts</span><span class="fi-perks">${l.perks.join(" · ")}</span>${j === L.i ? `<em>Toi</em>` : ""}</li>`).join("")}</ol>
       <p class="fi-note">Les niveaux ne baissent pas.</p></section>
