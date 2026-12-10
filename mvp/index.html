@@ -40,6 +40,21 @@
     </div>
   </section>
 
+  <section class="onboarding plans-onb" id="pro-plans" hidden>
+    <button class="theme-toggle theme-toggle--float" type="button" aria-label="Passer en mode sombre"><svg class="sun" viewBox="0 0 720 720" aria-hidden="true"><use href="#ic-sun"/></svg><svg class="moon" viewBox="0 0 760 760" aria-hidden="true"><use href="#ic-moon"/></svg></button>
+    <aside class="onb-visual" aria-hidden="true">
+      <img src="assets/img/coach.jpg" alt="">
+      <p class="onb-quote">Vos clients.<br>Entre deux séances.</p>
+    </aside>
+    <form class="onb-form" id="plans-form">
+      <p class="label">Espace pro · dernière étape</p>
+      <h1>Choisis ton abonnement.</h1>
+      <p class="muted">Tu pourras changer d’offre à tout moment depuis ton tableau de bord.</p>
+      <div id="plans-pick"></div>
+      <button class="btn btn--green btn--wide" id="plans-go">Commencer</button>
+    </form>
+  </section>
+
   <section class="onboarding" id="onboarding" hidden>
     <button class="theme-toggle theme-toggle--float" type="button" aria-label="Passer en mode sombre"><svg class="sun" viewBox="0 0 720 720" aria-hidden="true"><use href="#ic-sun"/></svg><svg class="moon" viewBox="0 0 760 760" aria-hidden="true"><use href="#ic-moon"/></svg></button>
     <aside class="onb-visual" aria-hidden="true">
@@ -224,7 +239,8 @@
             <div class="pd-me" id="pd-me"></div>
             <nav>
               <button class="is-on" data-pd-home><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-home" width="24" height="24"/></svg>Tableau de bord</button>
-              <button data-pd-tab="fiche"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-medal" width="24" height="24"/></svg>Ma fiche<span class="pd-long"> marketplace</span></button>
+              <button data-pd-tab="fiche"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-user" width="24" height="24"/></svg>Ma fiche<span class="pd-long"> marketplace</span></button>
+              <button data-pd-tab="sub"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-medal" width="24" height="24"/></svg>Abonnement</button>
               <button data-pd-tab="wallet"><svg viewBox="0 0 24 24"><path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a1 1 0 0 1-1-1z"/><path d="M4 7V6a2 2 0 0 1 2-2h10v3"/><path d="M16 13.5h4"/></svg>Porte-monnaie</button>
               <button data-ps-open><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sliders" width="24" height="24"/></svg>Réglages</button>
             </nav>
@@ -245,6 +261,7 @@
                   <label class="pd-select"><span>Sport</span><select id="pv-sport"></select></label>
                 </div>
               </div>
+              <div id="pv-lock"></div>
               <div class="pd-scroll">
                 <table class="pd-table">
                   <thead><tr><th>Client</th><th>Statut</th><th>Programme</th><th>Cette semaine</th><th>Dernière séance</th><th>Dernier ressenti</th><th><span class="sr">Ouvrir</span></th></tr></thead>
@@ -256,6 +273,7 @@
            </div>
            <div id="pd-fiche" hidden></div>
            <div id="pd-wallet" hidden></div>
+           <div id="pd-sub" hidden></div>
           </div>
         </div>
         <div class="pd-scrim" id="pd-scrim" hidden></div>
@@ -265,7 +283,7 @@
 
     <footer class="site-foot">
       <div class="sf-top">
-        <div class="sf-brand"><svg class="sf-mark" viewBox="0 0 922 318" aria-label="Lyftu"><use href="#logo"/></svg><p class="sf-claim">Le sport, après la pause.</p></div>
+        <div class="sf-brand"><svg class="sf-mark" viewBox="0 0 922 318" aria-label="Lyftu"><use href="#logo"/></svg><p class="sf-claim">Vos progrès comptent, nos pros aussi.</p></div>
         <nav class="sf-cols" aria-label="Pied de page">
           <div class="for-athlete"><p class="sf-h">L’app</p><button data-view="dashboard">Accueil</button><button data-view="activities">Activités</button><button data-view="market">Trouver un pro</button><button data-view="profile">Profil</button></div>
           <div><p class="sf-h">Le projet</p><a href="/">Découvrir Lyftu</a><a href="/#beta">Rejoindre la bêta</a><a href="/#pro">Je suis un pro</a></div>

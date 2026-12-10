@@ -225,6 +225,7 @@ function demoState() {
 }
 function migrate() {
   if (!state.profile) return;
+  if (!state.sub) state.sub = { plan: "superpremium", pay: 12, since: iso(-120) };
   if (!state.prosSeeded) {
     const now = Date.now();
     state.pros = { jean: { status: "linked", since: iso(-14), share: { feel: true, free: false, peers: true } }, lea: { status: "invited", at: now - 2 * H } };
@@ -1050,6 +1051,95 @@ function walletSums() {
   const tx = walletTx(), r = c => Math.round(c * 100) / 100;
   return { tx, avail: r(tx.reduce((a, t) => a + (t.kind === "pay" ? (t.pending ? 0 : t.net) : -t.amount), 0)), pend: r(tx.filter(t => t.pending).reduce((a, t) => a + t.net, 0)) };
 }
+/* ---------- Abonnements pro ---------- */
+const PLANS = [
+  { k: "classic", name: "Classic", price: 300, pitch: "Faire partie de Lyftu", ref: "Référencement standard",
+    feats: ["Ta fiche sur la marketplace", "Demandes de suivi et offres", "Paiements et porte-monnaie"] },
+  { k: "premium", name: "Premium", price: 420, pitch: "Être mieux référencé", ref: "Référencement amélioré",
+    feats: ["Tout Classic", "Meilleur référencement dans les recherches"] },
+  { k: "superpremium", name: "SuperPremium", price: 480, pitch: "Le top du référencement", ref: "Première page",
+    feats: ["Tout Premium", "Top du référencement : première page", "Suivi et bilans de tes clients"] }];
+const PAYS = [[1, "En 1 fois"], [3, "En 3 fois sans frais"], [12, "En 12 fois sans frais"]];
+const planOf = k => PLANS.find(p => p.k === k) || PLANS[2];
+const ht = n => `${(Math.round(n * 100) / 100).toLocaleString("fr-FR", { maximumFractionDigits: 2 })} € HT`;
+const hasSuivi = () => (state.sub?.plan || "superpremium") === "superpremium";
+const PLAN_NOTE = `<aside class="plan-note">
+  <p><b>Sans engagement.</b> Tu peux résilier à tout moment : les mois restants te sont remboursés. Le mois en cours reste facturé, et ton accès continue jusqu’à la fin du mois.</p>
+  <p><b>Paiement en plusieurs fois sans frais.</b> Règle ton abonnement en 3 ou 12 fois, au même prix.</p></aside>`;
+function planCards(sel, { pick = false, cur = null } = {}) {
+  return `<div class="plans${pick ? " plans--pick" : ""}" ${pick ? 'role="radiogroup" aria-label="Abonnement"' : ""}>${PLANS.map((p, i) => {
+    const on = p.k === sel, isCur = p.k === cur, up = cur && PLANS.findIndex(x => x.k === cur) < i;
+    const head = `<div class="plan-top"><b>${p.name}</b>${p.k === "superpremium" ? `<span class="plan-badge">Le plus complet</span>` : ""}${isCur ? `<span class="plan-cur">Ton offre</span>` : ""}</div>
+      <p class="plan-pitch">${p.pitch}</p>
+      <p class="plan-price"><strong>${p.price} €</strong> HT / an</p><p class="plan-alt">soit ${p.price / 12} € HT par mois · ${p.price * 1.2} € TTC / an</p>
+      <ul>${p.feats.map(f => `<li>${f}</li>`).join("")}</ul>`;
+    return pick ? `<label class="plan plan--${p.k}${on ? " is-on" : ""}"><input type="radio" name="plan" value="${p.k}"${on ? " checked" : ""}>${head}</label>`
+      : `<article class="plan plan--${p.k}${isCur ? " is-on" : ""}">${head}<div class="plan-act">${isCur ? `<span class="plan-here">Offre actuelle</span>`
+        : `<button class="btn ${up ? "btn--green" : "btn--ghost-ink"} btn--sm" data-sub-plan="${p.k}">Passer à ${p.name}</button>`}</div></article>`;
+  }).join("")}</div>`;
+}
+function payChips(pay, plan) {
+  const p = planOf(plan), n = pay, each = p.price / n;
+  return `<fieldset class="plan-pay"><legend>Paiement</legend><div class="chips">${PAYS.map(([v, l]) => `<label><input type="radio" name="pay" value="${v}"${v === n ? " checked" : ""}><span>${l}</span></label>`).join("")}</div>
+    <p class="plan-due">${n === 1 ? `<b>${ht(p.price)}</b> aujourd’hui, pour un an.` : `<b>${ht(each)}</b> aujourd’hui, puis ${n - 1} × ${ht(each)} ${n === 3 ? "tous les 4 mois" : "chaque mois"}. Sans frais.`}</p></fieldset>`;
+}
+// Ce qui est remboursé si l'on résilie aujourd'hui : on paie jusqu'à la fin du mois en cours.
+function subRefund(s = state.sub) {
+  const p = planOf(s.plan), monthly = p.price / 12, a = new Date(s.since + "T12:00:00"), b = new Date();
+  const used = Math.min(12, (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth() + 1);
+  const per = 12 / s.pay, paid = Math.min(s.pay, Math.ceil(used / per)) * p.price / s.pay;
+  return { used, left: 12 - used, refund: Math.max(0, paid - used * monthly), endOfMonth: new Date(b.getFullYear(), b.getMonth() + 1, 0) };
+}
+const dLong = d => new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" }).format(d);
+function renderSub() {
+  const s = state.sub, p = planOf(s.plan), r = subRefund(), renew = new Date(addDays(s.since, 365) + "T12:00:00");
+  const next = s.pay === 1 ? null : (() => { const per = 12 / s.pay, k = Math.ceil(r.used / per), d = new Date(s.since + "T12:00:00"); d.setMonth(d.getMonth() + k * per); return k < s.pay ? d : null })();
+  $("#pd-sub").innerHTML = `
+    <header class="pd-head"><div><p class="pd-date">Abonnement</p><h1>Ton offre</h1></div></header>
+    <section class="sub-now plan--${p.k}">
+      <div class="sub-id"><span class="sub-medal">${ic("medal")}</span><div><p class="label">Abonnement</p><h2>${p.name}</h2><p class="pd-muted">${p.ref} · ${p.price} € HT / an</p></div></div>
+      <dl class="sub-facts">
+        <div><dt>Paiement</dt><dd>${PAYS.find(x => x[0] === s.pay)[1]}</dd></div>
+        <div><dt>${s.cancelAt ? "Accès jusqu’au" : "Renouvellement"}</dt><dd>${dLong(s.cancelAt ? new Date(s.cancelAt + "T12:00:00") : renew)}</dd></div>
+        <div><dt>Prochain paiement</dt><dd>${s.cancelAt ? "Aucun" : next ? `${ht(p.price / s.pay)} le ${dLong(next)}` : `${ht(p.price)} le ${dLong(renew)}`}</dd></div>
+        <div><dt>Suivi et bilans clients</dt><dd>${hasSuivi() ? "Inclus" : "Avec SuperPremium"}</dd></div>
+      </dl>
+      ${s.cancelAt ? `<div class="sub-cancel is-set"><p><b>Résiliation programmée.</b> Ton accès continue jusqu’au ${dLong(new Date(s.cancelAt + "T12:00:00"))}. ${s.refund ? `Remboursement prévu : <b>${ht(s.refund)}</b>.` : "Les paiements à venir sont annulés."}</p><button class="btn btn--ink btn--sm" data-sub-keep>Garder mon abonnement</button></div>`
+        : `<div class="sub-cancel"><button class="linkish" data-sub-cancel>Résilier mon abonnement</button></div>`}
+    </section>
+    <section class="fi-sec"><h2>Changer d’offre</h2>${planCards(null, { cur: s.plan })}</section>
+    <section class="fi-sec sub-pay"><h2>Mode de paiement</h2>${payChips(s.pay, s.plan)}</section>
+    ${PLAN_NOTE}`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-sub-plan]");
+  if (b) {
+    const p = planOf(b.dataset.subPlan);
+    if (b.dataset.ok !== "1") { $$("[data-sub-plan]").forEach(x => { if (x !== b && x.dataset.ok) { delete x.dataset.ok; x.textContent = `Passer à ${planOf(x.dataset.subPlan).name}` } }); b.dataset.ok = "1"; b.textContent = `Confirmer : ${p.price} € HT / an`; return }
+    state.sub.plan = p.k; delete state.sub.cancelAt; delete state.sub.refund; save(); renderSub(); renderProView();
+    notify(`Abonnement ${p.name} activé. Le changement est ajusté au prorata sur tes prochains paiements.`); return;
+  }
+  const c = e.target.closest("[data-sub-cancel]");
+  if (c) {
+    const r = subRefund();
+    if (c.dataset.ok !== "1") { c.dataset.ok = "1"; c.innerHTML = `Confirmer la résiliation : accès jusqu’au ${dLong(r.endOfMonth)}${r.refund ? `, ${ht(r.refund)} remboursés` : ""}`; return }
+    const em = r.endOfMonth; state.sub.cancelAt = `${em.getFullYear()}-${String(em.getMonth() + 1).padStart(2, "0")}-${String(em.getDate()).padStart(2, "0")}`; state.sub.refund = r.refund; save(); renderSub();
+    notify(r.refund ? `Résiliation enregistrée. ${ht(r.refund)} te seront remboursés.` : "Résiliation enregistrée. Les paiements à venir sont annulés."); return;
+  }
+  if (e.target.closest("[data-sub-keep]")) { delete state.sub.cancelAt; delete state.sub.refund; save(); renderSub(); notify("Ton abonnement continue."); return }
+  if (e.target.closest("[data-sub-go]")) { pdTab("sub"); scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" }) }
+});
+document.addEventListener("change", e => {
+  if (e.target.matches("#pd-sub [name=pay]")) { state.sub.pay = +e.target.value; save(); renderSub(); notify("Mode de paiement mis à jour.") }
+  if (e.target.closest("#plans-form") && e.target.matches("[name=plan],[name=pay]")) renderPlansPick();
+});
+function renderPlansPick() {
+  const f = $("#plans-form"), plan = f.querySelector("[name=plan]:checked")?.value || "premium", pay = +(f.querySelector("[name=pay]:checked")?.value || 1);
+  $("#plans-pick").innerHTML = planCards(plan, { pick: true }) + payChips(pay, plan) + PLAN_NOTE;
+  $("#plans-go").innerHTML = `Commencer avec ${planOf(plan).name} ${ic("arrow", "ic--go")}`;
+}
+const lockCard = () => `<div class="lock-card"><span class="lock-ic">${ic("medal")}</span><div><b>Suivi et bilans réservés à SuperPremium</b><p>Vois les séances, les ressentis et les bilans de tes clients entre deux rendez-vous.</p></div><button class="btn btn--green btn--sm" data-sub-go>Voir les offres</button></div>`;
+
 function renderWallet() {
   const { tx, avail, pend } = walletSums(), next = tx.filter(t => t.pending).sort((a, b) => a.freeAt - b.freeAt)[0];
   const dd = t => new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(new Date(t));
@@ -1255,10 +1345,11 @@ document.addEventListener("click", e => {
   if (pop && !pop.hidden && !e.target.closest("#fi-pop")) { pop.hidden = true; $("[data-fi-info]")?.setAttribute("aria-expanded", "false") }
 });
 function pdTab(t) {
-  $("#pd-dash").hidden = t !== "dash"; $("#pd-fiche").hidden = t !== "fiche"; $("#pd-wallet").hidden = t !== "wallet";
+  $("#pd-dash").hidden = t !== "dash"; $("#pd-fiche").hidden = t !== "fiche"; $("#pd-wallet").hidden = t !== "wallet"; $("#pd-sub").hidden = t !== "sub";
   $$(".pd-nav nav button").forEach(b => b.classList.toggle("is-on", (b.dataset.pdTab || (b.hasAttribute("data-pd-home") ? "dash" : "")) === t));
   if (t === "fiche") { closeDrawer(); renderFiche() }
   if (t === "wallet") { closeDrawer(); renderWallet() }
+  if (t === "sub") { closeDrawer(); renderSub() }
 }
 document.addEventListener("change", e => { if (e.target.matches("[data-free-call]")) { state.freeCall = e.target.checked; save(); renderFiche(); notify(e.target.checked ? "Premier appel offert : affiché sur ta fiche." : "Option retirée de ta fiche.") } });
 document.addEventListener("submit", e => {
@@ -1388,6 +1479,7 @@ function weekCell(w) { const ti = (new Date().getDay() + 6) % 7; return `<span c
 function renderProView() {
   const x = PROS[ME_PRO], clients = proClients(), invites = (state.proInvites || []).filter(i => inviteLeft(i) > 0);
   $("#pd-me").innerHTML = `<img src="${proSrc(ME_PRO)}" alt=""><div><b>${x.name}</b><span>${x.role}</span></div>`;
+  $(".pd").classList.toggle("no-suivi", !hasSuivi()); $("#pv-lock").innerHTML = hasSuivi() ? "" : lockCard();
   const today = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
   $("#pv-date").textContent = today.charAt(0).toUpperCase() + today.slice(1);
   const todo = clients.filter(isTodo), due = clients.reduce((n, c) => n + c.wDue, 0), dn = clients.reduce((n, c) => n + c.wDone, 0), rp = clients.filter(c => c.rpe != null);
@@ -1738,10 +1830,13 @@ function openDrawer(key, clients = proClients()) {
       <p class="pdx-share"><span>Partagé avec toi</span>${["Séances", c.share.feel && "Ressenti et notes", c.share.free && "Activités libres"].filter(Boolean).map(x => `<em>${x}</em>`).join("")}${c.share.feel ? "" : `<em class="is-off">Ressenti non partagé</em>`}</p>
     </div>
     <footer class="pdx-foot">${!c.total ? `<button class="btn btn--green" data-pe-open="${c.key}" data-pe-mode="new">Créer son programme</button>` : c.done >= c.total ? `<button class="btn btn--green" data-pe-open="${c.key}" data-pe-mode="new">Préparer la suite</button><button class="btn btn--ghost-ink" data-pe-open="${c.key}">Voir le programme</button>` : `<button class="btn btn--ink" data-pe-open="${c.key}">Ajuster le programme</button>`}${c.missed ? `<button class="btn btn--ghost-ink" data-toast="Relance envoyée à ${safe(c.first)}.">Relancer ${safe(c.first)}</button>` : ""}</footer>`;
+  $("#pd-drawer").classList.toggle("no-suivi", !hasSuivi());
+  if (!hasSuivi()) $("#pd-drawer .pdx-body").insertAdjacentHTML("afterbegin", lockCard());
   $("#pd-drawer").hidden = false; $("#pd-scrim").hidden = false;
   $$("#pv-rows tr").forEach(r => r.classList.toggle("is-sel", r.dataset.client === key));
 }
 function requestDrawer(c, pic, lbl, cls) {
+  $("#pd-drawer").classList.remove("no-suivi");
   const r = c.req, o = c.offer, f = c.first;
   $("#pd-drawer").innerHTML = `
     <div class="pdx-hero"><figure class="pdx-pic">${pic ? `<img src="${pic}" alt="">` : `<span class="pdx-ini">${safe(c.name.split(" ").map(w => w[0]).join("").slice(0, 2))}</span>`}</figure>
@@ -1837,8 +1932,15 @@ $("#login-form").addEventListener("submit", e => {
 });
 $("#signup-form").addEventListener("submit", e => {
   e.preventDefault(); const as = e.target.querySelector("[name=as]:checked").value;
-  if (as === "pro") { state = { ...demoState(), mode: "pro" }; migrate(); save(); $("#auth").hidden = true; showApp(); go("pro"); notify("Ton espace pro est prêt."); return }
+  if (as === "pro") { $("#auth").hidden = true; $("#pro-plans").hidden = false; renderPlansPick(); scrollTo(0, 0); return }
   state = { profile: null, activities: [], fresh: true }; save(); $("#auth").hidden = true; $("#onboarding").hidden = false;
+});
+
+$("#plans-form").addEventListener("submit", e => {
+  e.preventDefault(); const f = e.target, plan = f.querySelector("[name=plan]:checked").value, pay = +f.querySelector("[name=pay]:checked").value;
+  state = { ...demoState(), mode: "pro", sub: { plan, pay, since: iso() } }; migrate(); save();
+  $("#pro-plans").hidden = true; showApp(); go("pro");
+  notify(`Bienvenue ! Abonnement ${planOf(plan).name} activé${pay > 1 ? `, payé en ${pay} fois sans frais` : ""}.`);
 });
 
 /* ---------- Ajout manuel ---------- */
