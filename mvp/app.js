@@ -834,7 +834,7 @@ document.addEventListener("submit", e => {
 
 /* ---------- Marketplace : on choisit un pro qui suit, pas un programme ---------- */
 let mkKind = "all", mkSport = "all", mkPage = 0;
-const MK_PAGE = 10, MK_SPON = 2;
+const MK_PAGE = 8, MK_SPON = 2;
 // Classement : correspondance avec tes sports, puis note (avec un minimum d'avis), puis réactivité.
 function mkScore(k) { const x = PROS[k], st = proStats(k), mine = state.profile?.sports || []; return x.sports.filter(s => mine.includes(s)).length * 2 + (st.n ? st.rating * Math.min(1, st.n / 3) : 3.5) + (st.resp <= 60 ? .6 : st.resp <= 1440 ? .3 : 0) }
 function proStatusTag(k) { const r = state.pros?.[k]; return r?.status === "linked" ? `<span class="mk-tag is-on">Te suit déjà</span>` : r?.status === "offer" ? `<span class="mk-tag is-on">Offre reçue</span>` : ["pending", "requested"].includes(r?.status) ? `<span class="mk-tag">Demande envoyée</span>` : r?.status === "invited" ? `<span class="mk-tag">T’a invité</span>` : "" }
@@ -851,7 +851,7 @@ function renderMarket() {
   $("#mk-count").textContent = `${all.length} pro${all.length > 1 ? "s" : ""}`;
   $("#mk-grid").innerHTML = list.map(k => { const x = PROS[k];
     return `<article class="mk-card"><button class="mk-open" data-pro-open="${k}" aria-label="Voir le profil de ${x.name}"></button>
-      <div class="mk-photo">${proSrc(k) ? `<img src="${proSrc(k)}" alt="">` : `<span class="mk-ini">${x.name.split(" ").map(w => w[0]).join("")}</span>`}${proStatusTag(k)}${boosted.includes(k) ? `<span class="mk-spon">Sponsorisé</span>` : ""}</div>
+      <div class="mk-photo">${proSrc(k) ? `<img src="${proSrc(k)}" alt="">` : `<span class="mk-ini">${x.name.split(" ").map(w => w[0]).join("")}</span>`}${proStatusTag(k)}</div>
       <div class="mk-body"><p class="mk-role">${x.role}</p><h3>${x.name}</h3><p class="mk-spec">${x.spec}</p>
       ${(() => { const st = proStats(k), b = badgesOf(k).filter(b => b.k !== "call").slice(0, 2); return `<p class="mk-rate">${st.n ? `<b>★ ${rate(st.rating)}</b> (${st.n} avis)` : "Nouveau"}</p>${b.length ? `<ul class="mk-badges">${b.map(b => `<li class="is-${b.k}">${badgeIcon(b.k)}${b.label}</li>`).join("")}</ul>` : ""}` })()}
       <p class="mk-where">${x.city} · ${x.where}</p>
@@ -1294,7 +1294,7 @@ function openProDialog(k) {
       </div>
     </aside>
     <div class="pf-main">
-      <p class="pf-kicker">${x.city} · ${where.join(" · ")}${x.sponsored ? ` <span class="pf-spon" title="Ce pro paie pour apparaître en tête des résultats">Profil sponsorisé</span>` : ""}</p>
+      <p class="pf-kicker">${x.city} · ${where.join(" · ")}</p>
       <h3 class="pf-headline">${x.headline}</h3>
       ${bd.length ? `<ul class="pf-bdgs" aria-label="Badges">${bd.map(b => `<li class="is-${b.k}"><button type="button" data-bdg aria-expanded="false" aria-label="${b.label}">${badgeIcon(b.k)}</button><span class="pf-tip" role="tooltip">${b.label}</span></li>`).join("")}</ul>` : ""}
       <ul class="pf-tags">${x.sports.map(k2 => `<li>${sports[k2].label}</li>`).join("")}<li>${x.spec}</li></ul>
