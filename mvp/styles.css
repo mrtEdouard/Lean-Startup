@@ -1700,6 +1700,15 @@ body.is-pro main{max-width:none;padding-top:0}
 .ct a.btn{text-decoration:none}
 .ct a.btn--ghost-ink{color:var(--ink)}
 
+/* ---------- Tableau de bord pro : respiration entre les blocs ---------- */
+#pd-dash{display:grid;gap:clamp(18px,2.2vw,26px);min-width:0}
+.pd-head{padding-bottom:clamp(2px,.6vw,8px)}
+.pd-kpis{gap:clamp(12px,1.4vw,18px)}
+.pd-kpi{gap:6px;padding:20px 22px}
+.pd-kpi b{margin:2px 0}
+.pd-tools{padding:16px 20px}
+@media (max-width:760px){#pd-dash{gap:16px}.pd-kpis{gap:10px}.pd-kpi{padding:16px 18px}.pd-tools{padding:14px 16px}}
+
 /* ============ Mode sombre ============
    Les couleurs passent par les variables : en sombre, --ink devient le texte clair et
    --paper / --white les fonds sombres. Les blocs déjà noirs en clair (carte séance, lecteur,
