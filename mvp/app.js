@@ -936,7 +936,7 @@ function renderMarket() {
   $("#mk-count").textContent = `${all.length} pro${all.length > 1 ? "s" : ""}`;
   $("#mk-grid").innerHTML = list.map(k => { const x = PROS[k];
     return `<article class="mk-card"><button class="mk-open" data-pro-open="${k}" aria-label="Voir le profil de ${x.name}"></button>
-      <div class="mk-photo">${proSrc(k) ? `<img src="${proSrc(k)}" alt="">` : `<span class="mk-ini">${x.name.split(" ").map(w => w[0]).join("")}</span>`}${proStatusTag(k)}</div>
+      <div class="mk-photo">${proSrc(k) ? `<img src="${proSrc(k)}" alt="">` : `<span class="mk-ini">${x.name.split(" ").map(w => w[0]).join("")}</span>`}${proStatusTag(k)}${lvBadge(k, "lvb--sm")}</div>
       <div class="mk-body"><p class="mk-role">${x.role}</p><h3>${x.name}</h3><p class="mk-spec">${x.spec}</p>
       ${(() => { const st = proStats(k), b = badgesOf(k).filter(b => b.k !== "call").slice(0, 2); return `<p class="mk-rate">${st.n ? `<b>★ ${rate(st.rating)}</b> (${st.n} avis)` : "Nouveau"}</p>${b.length ? `<ul class="mk-badges">${b.map(b => `<li class="is-${b.k}">${badgeIcon(b.k)}${b.label}</li>`).join("")}</ul>` : ""}` })()}
       <p class="mk-where">${x.city} · ${x.where}</p>
@@ -1025,22 +1025,16 @@ const BI = {
   call: '<path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/>',
 };
 const BADGES = [
-  { k: "super", label: "Super Pro", desc: "Les pros les mieux notés et les plus réactifs.", goals: s => [
-    ["Note", "4,8 minimum", s.rating >= 4.8, s.n ? rate(s.rating) : "–", "une note moyenne de 4,8"],
-    ["Avis", "5 minimum", s.n >= 5, s.n, `${5 - s.n} avis de plus`],
-    ["Réponse", "moins de 24 h", s.resp <= 1440, respTxt(s.resp), "des réponses en moins de 24 h"],
-    ["Suivis menés au bout", "5 minimum", s.done >= 5, s.done, `${5 - s.done} suivi${5 - s.done > 1 ? "s" : ""} mené${5 - s.done > 1 ? "s" : ""} au bout`]] },
   { k: "fast", label: "Répond en moins d’1 h", desc: "Temps de réponse médian sur 30 jours.", goals: s => [["Réponse", "1 h maximum", s.resp <= 60, respTxt(s.resp), "des réponses en moins d’1 h"]] },
   { k: "loyal", label: "Clients fidèles", desc: "Clients qui continuent après le premier mois.", goals: s => [["Continuent", "70 % minimum", s.renew >= 70, s.renew + " %", `${70 - s.renew} points de clients qui continuent`]] },
-  { k: "exp", label: "Expérimenté", desc: "Suivis menés jusqu’à l’objectif.", goals: s => [["Suivis menés au bout", "20 minimum", s.done >= 20, s.done, `${20 - s.done} suivis menés au bout`]] },
   { k: "call", label: "Premier appel offert", desc: "L’appel de lancement de 30 min est gratuit.", goals: s => [["Option", s.freeCall ? "visible sur ta fiche" : "à activer", !!s.freeCall, s.freeCall ? "activée" : "désactivée", "activer l’option"]] },
 ];
 // Progression pro : des points pour ce qui aide vraiment le client, rien pour le volume.
 const PRO_LEVELS = [
-  { name: "Nouveau", min: 0, perks: ["Commission de 15 %", "Fiche visible dans les résultats"] },
-  { name: "Confirmé", min: 400, perks: ["Commission de 13 %", "Mention « Confirmé » sur ta fiche"] },
-  { name: "Référent", min: 900, perks: ["Commission de 11 %", "Mis en avant dans ta ville"] },
-  { name: "Expert", min: 1600, perks: ["Commission de 9 %", "En tête des résultats", "Accès aux nouveautés en avant-première"] },
+  { name: "1", min: 0, perks: ["Badge sous ta photo", "Fiche visible dans les résultats"] },
+  { name: "2", min: 400, perks: ["Badge lumineux", "Plus haut dans les résultats"] },
+  { name: "3", min: 900, perks: ["Badge vert animé", "Mis en avant dans ta ville"] },
+  { name: "4", min: 1600, perks: ["Badge légende", "En tête des résultats", "Accès aux nouveautés en avant-première"] },
 ];
 const XP_RULES = [["Bilan lu et commenté sous 48 h", 10], ["Programme ajusté après un bilan", 15], ["Programme créé pour un nouveau client", 20], ["Réponse à un avis", 5], ["Avis de 4 ou 5 étoiles", 30], ["Badge obtenu", 50], ["Suivi mené jusqu’à l’objectif", 100]];
 const XP_BASE = 700; // points cumulés avant ce mois-ci (démo)
@@ -1060,6 +1054,13 @@ function proLevel() {
 }
 function xpGain(pts, text) { state.proLog = [{ at: Date.now(), pts, text }, ...(state.proLog || [])].slice(0, 50) }
 const nf = n => n.toLocaleString("fr-FR");
+// Niveau d'un pro (0 à 3) : le sien d'après ses points, les autres d'après leurs suivis et leur note (démo).
+function lvOf(k) {
+  if (k === ME_PRO) return proLevel().i;
+  const s = proStats(k); return s.done >= 20 && s.rating >= 4.8 ? 3 : s.done >= 12 ? 2 : s.done >= 5 ? 1 : 0;
+}
+const LV_TIER = ["lv-1", "sk-spark", "sk-green", "sk-legend"];
+const lvBadge = (k, cls = "") => { const i = lvOf(k); return `<span class="lvb ${LV_TIER[i]} ${cls}" role="img" aria-label="Niveau ${i + 1}"><span class="sk-badge"><span class="sk-halo"></span><span class="sk-disc"></span>${ic("award", "sk-ico")}</span><b class="lvb-n">Niv. ${i + 1}</b></span>` };
 function badgesOf(k) { const s = proStats(k); return BADGES.filter(b => b.goals(s).every(g => g[2])) }
 const badgeIcon = (k, cls = "bdg-i") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${BI[k]}</svg>`;
 const stars = n => `<span class="stars" aria-label="${n} sur 5">${"★★★★★".slice(0, Math.round(n))}<i>${"★★★★★".slice(Math.round(n))}</i></span>`;
@@ -1128,15 +1129,15 @@ document.addEventListener("click", e => {
 });
 function renderFiche() {
   const k = ME_PRO, s = proStats(k), rv = reviewsOf(k);
-  // Prochain objectif : le badge le plus proche (hors option), Super Pro en priorité à égalité.
+  // Prochain objectif : le badge le plus proche (hors option).
   const next = BADGES.filter(b => b.k !== "call").map(b => ({ b, miss: b.goals(s).filter(g => !g[2]) })).filter(x => x.miss.length).sort((a, c) => a.miss.length - c.miss.length)[0];
-  const lead = next ? `Il te manque ${next.miss.map(g => g[4]).join(" et ")} pour ${next.b.k === "super" ? "devenir" : "obtenir"} <em>${next.b.label}</em>.` : "Tu as tous les badges. Ils sont recalculés chaque semaine : garde le rythme.";
+  const lead = next ? `Il te manque ${next.miss.map(g => g[4]).join(" et ")} pour obtenir <em>${next.b.label}</em>.` : "Tu as tous les badges. Ils sont recalculés chaque semaine : garde le rythme.";
   const L = proLevel(), pct = L.next ? Math.round((L.xp - L.lv.min) / (L.next.min - L.lv.min) * 100) : 100, log = xpLog();
   const month = log.filter(x => Date.now() - x.at < 30 * 864e5).reduce((n, x) => n + x.pts, 0);
   const x = PROS[k], nClients = proClients().filter(c => !["request", "offer"].includes(c.status)).length;
   $("#pd-fiche").innerHTML = `
     <header class="ig">
-      <div class="ig-pp"><img src="${proSrc(k, true)}" alt=""></div>
+      <div class="ig-pp"><img src="${proSrc(k, true)}" alt="">${lvBadge(k)}</div>
       <div class="ig-main">
         <div class="ig-row"><h1>${x.name}</h1><button class="btn btn--ghost-ink ig-btn" data-ps-open>Modifier le profil</button><button class="btn btn--ghost-ink ig-btn" data-pro-open="${k}">Voir ma fiche publique</button></div>
         <ul class="ig-counts"><li><b>${nf(L.xp)}</b> points</li><li><b>${s.n}</b> avis</li><li><b>${nClients}</b> client${nClients > 1 ? "s" : ""} suivi${nClients > 1 ? "s" : ""}</li></ul>
@@ -1171,7 +1172,7 @@ function renderFiche() {
 </div></div>
       <p class="fi-next">${lead}</p>
       <details class="fi-more"><summary>Les 4 niveaux et leurs avantages</summary>
-      <ol class="fi-ladder">${PRO_LEVELS.map((l, j) => `<li class="${j === L.i ? "is-now" : j < L.i ? "is-past" : ""}"><span class="fi-ln">${j + 1}</span><b>${l.name}</b><span class="fi-lmin">${nf(l.min)} pts</span><span class="fi-perks">${l.perks.join(" · ")}</span>${j === L.i ? `<em>Toi</em>` : ""}</li>`).join("")}</ol>
+      <ol class="fi-ladder">${PRO_LEVELS.map((l, j) => `<li class="${j === L.i ? "is-now" : j < L.i ? "is-past" : ""}"><span class="fi-ln">${j + 1}</span><b>Niveau ${l.name}</b><span class="fi-lmin">${nf(l.min)} pts</span><span class="fi-perks">${l.perks.join(" · ")}</span>${j === L.i ? `<em>Toi</em>` : ""}</li>`).join("")}</ol>
       </details>
       <details class="fi-more"><summary>Critères des badges</summary>
       <ol class="fi-rows">${BADGES.map(b => { const g = b.goals(s), ok = g.filter(x => x[2]).length, won = ok === g.length;
@@ -1369,7 +1370,7 @@ function openProDialog(k) {
   $("#pro-dialog-body").innerHTML = `
     <button type="button" class="icon-btn pf-x" data-pd-close aria-label="Fermer">${ic("x")}</button>
     <aside class="pf-card">
-      <figure class="pf-pic">${pic ? `<img src="${pic}" alt="">` : `<span>${x.name.split(" ").map(w => w[0]).join("")}</span>`}</figure>
+      <figure class="pf-pic">${pic ? `<img src="${pic}" alt="">` : `<span>${x.name.split(" ").map(w => w[0]).join("")}</span>`}${lvBadge(k)}</figure>
       <div class="pf-cbody">
         <h2 tabindex="-1">${x.first}</h2><p class="pf-role">${x.role}</p>
         <p class="pf-new">${st.n ? `${stars(st.rating)} <b>${rate(st.rating)}</b> · <a href="#pf-avis" data-pf-avis>${st.n} avis</a>` : "Nouveau sur Lyftu · pas encore d’avis"}</p>
@@ -1731,7 +1732,7 @@ function saveEditor() {
   var PE_GAIN = PE.create ? { pts: 20, text: `Programme créé pour ${c.first}` } : { pts: 15, text: `Programme de ${c.first} ajusté` };
   $("#pe-dlg").close(); PE = null; renderProView();
   const before = proLevel().i; xpGain(PE_GAIN.pts, PE_GAIN.text); save();
-  const after = proLevel(); notify(after.i > before ? `Programme envoyé. Tu passes ${after.lv.name} !` : `Programme envoyé à ${c.first}. +${PE_GAIN.pts} points`);
+  const after = proLevel(); notify(after.i > before ? `Programme envoyé. Tu passes niveau ${after.lv.name} !` : `Programme envoyé à ${c.first}. +${PE_GAIN.pts} points`);
 }
 document.addEventListener("click", e => {
   if (!PE || !e.target.closest("#pe")) return;

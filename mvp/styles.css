@@ -999,7 +999,7 @@ body.is-pro .for-athlete,body:not(.is-pro) .for-pro{display:none!important}
 .pf-card{position:sticky;top:0;align-self:start;overflow:hidden;border-radius:20px;background:var(--white);box-shadow:0 0 0 1px var(--line),0 24px 50px -30px rgba(23,23,23,.35)}
 .pf-pic{margin:0;aspect-ratio:1;background:var(--ink)}
 .pf-pic img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 30%;}
-.pf-pic span{display:grid;place-items:center;height:100%;color:var(--green);font-size:3rem;font-weight:700}
+.pf-pic > span:not(.lvb){display:grid;place-items:center;height:100%;color:var(--green);font-size:3rem;font-weight:700}
 .pf-cbody{display:grid;gap:4px;padding:18px 20px 20px;text-align:center}
 .pf-cbody h2{margin:0;font-size:1.7rem;outline:0}
 .pf-role{margin:0;font-size:.9rem;color:var(--muted)}
@@ -2085,3 +2085,30 @@ html[data-theme=dark] .sk-c-green,html[data-theme=dark] .sk-c-legend{--wc:#1cec8
 .ig-stats .ig-flame.sk-c-off{color:var(--muted)}
 @media (max-width:640px){.streak{grid-template-columns:1fr;justify-items:center;text-align:center}.sk-mult{justify-content:center}.sk-weeks{margin:0 auto}}
 @media (prefers-reduced-motion:reduce){.streak .sk-ico,.streak .sk-halo,.sk-legend .sk-disc::after{animation:none!important}}
+
+/* ---------- Badge de niveau pro (style des flammes de streak) ---------- */
+.lv-1{--fc:#b9bbb5;--glow:.12}
+.lvb{--sk:64px;position:absolute;z-index:3;left:50%;bottom:calc(var(--sk) * -.5 - 6px);transform:translateX(-50%);display:grid;justify-items:center;pointer-events:none}
+.lvb .sk-badge{margin:0}
+.lvb .sk-ico{position:relative;width:52%;height:52%;color:var(--fc);filter:drop-shadow(0 0 calc(var(--sk) * .1 * var(--glow)) var(--fc))}
+.lvb.sk-legend .sk-badge .sk-ico{fill:url(#flame-legend)!important}
+.lvb-n{position:relative;margin-top:-10px;padding:3px 10px;border-radius:999px;background:var(--fc);color:#121412;font-size:.72rem;font-weight:700;letter-spacing:.02em;white-space:nowrap;box-shadow:0 0 0 3px var(--white),0 0 calc(16px * var(--glow)) -2px var(--fc)}
+.lvb.lv-1 .lvb-n{background:#3a3c39;color:#e4e5e0}
+.lvb.sk-spark .sk-badge .sk-ico,.lvb.sk-green .sk-badge .sk-ico,.lvb.sk-legend .sk-badge .sk-ico{animation:lv-shine 3.2s ease-in-out infinite}
+.lvb.sk-spark .sk-halo{animation:sk-pulse 2.8s ease-in-out infinite}
+@keyframes lv-shine{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+/* fiche publique : à cheval entre la photo et le nom */
+.pf-pic{position:relative}
+.pf-pic .lvb{--sk:68px}
+.pf-pic + .pf-cbody{padding-top:52px}
+/* ma fiche : sous l'avatar rond */
+#pd-fiche .ig-pp{position:relative}
+#pd-fiche .ig-pp .lvb{--sk:50px;bottom:-30px}
+#pd-fiche .ig-pp .lvb-n{font-size:.66rem;padding:2px 8px}
+#pd-fiche .ig-top,#pd-fiche .ig-head{padding-bottom:18px}
+/* cartes marketplace : en coin de photo */
+.lvb--sm{--sk:42px;left:auto;right:10px;bottom:10px;transform:none}
+.lvb--sm .lvb-n{display:none}
+.lvb--sm .sk-halo{inset:-22%}
+[data-theme="dark"] .lvb-n{box-shadow:0 0 0 3px var(--paper),0 0 calc(16px * var(--glow)) -2px var(--fc)}
+@media (prefers-reduced-motion:reduce){.lvb .sk-ico,.lvb .sk-halo,.lvb .sk-disc::after{animation:none!important}}
