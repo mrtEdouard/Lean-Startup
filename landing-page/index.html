@@ -266,12 +266,31 @@ h3{font-family:var(--body);font-weight:600}
 .cab-tag{display:inline-flex;align-items:center;gap:10px;padding:11px 20px;border-radius:999px;background:#0b0c0b;color:#f2f4f1;font-size:15px;font-weight:500}
 .cab-tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green);animation:cab-pulse 1.8s ease-in-out infinite}
 @keyframes cab-pulse{50%{opacity:.25}}
+.cab-inj{list-style:none;margin:0 0 26px;padding:0;display:grid;gap:10px;max-width:440px}
+.cab-inj li{display:grid;grid-template-columns:118px 1fr;gap:14px;padding-top:10px;border-top:1px solid rgba(11,12,11,.2);font-size:15px;line-height:1.4;color:rgba(11,12,11,.82)}
+.cab-inj b{font-weight:600;color:#0b0c0b}
+.olv{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,4vw,70px) clamp(28px,5vw,90px);margin-top:clamp(20px,2.4vw,32px);padding:clamp(32px,5vw,80px);border-radius:32px;background:#0b0c0b;color:#f2f4f1;border:1px solid #272b28}
+.olv-kicker{color:var(--green)}
+.olv-kicker::before{background:var(--lime)}
+.olv h3{margin:0;font-family:var(--title);font-size:clamp(40px,4.6vw,72px);font-weight:700;line-height:.95;letter-spacing:-.035em}
+.olv-sub{margin:14px 0 0;color:#a3aaa5}
+.olv-q{align-self:end;margin:0;font-family:var(--title);font-size:clamp(24px,2.4vw,38px);font-weight:500;line-height:1.18;letter-spacing:-.02em}
+.olv-facts{margin:0;display:grid;gap:14px}
+.olv-facts div{display:grid;grid-template-columns:120px 1fr;gap:16px;padding-top:14px;border-top:1px solid #272b28}
+.olv-facts dt{font-weight:600;color:var(--green)}
+.olv-facts dd{margin:0;color:#c3c9c4}
+.olv-need{display:grid;gap:18px;align-content:start}
+.olv-need p{margin:0;padding-left:18px;border-left:2px solid var(--green);color:#e3e8e4;font-size:clamp(16px,1.3vw,19px);line-height:1.5}
 .cab-pic{position:absolute;z-index:1;right:clamp(0px,3vw,50px);bottom:0;height:calc(100% + clamp(50px,6vw,100px));width:auto;max-width:52%;object-fit:contain;object-position:right bottom}
 @media (max-width:700px){
   .backer{padding-top:70px}
   .cab{align-items:flex-start;min-height:600px;overflow:hidden}
   .cab-txt{max-width:100%}
-  .cab-pic{right:-6px;height:52%;max-width:none}
+  .cab{min-height:820px}
+  .cab-inj li{grid-template-columns:96px 1fr;font-size:14px}
+  .cab-pic{right:-6px;height:38%;max-width:none}
+  .olv{grid-template-columns:1fr}
+  .olv-facts div{grid-template-columns:1fr;gap:4px}
 }
 @media (prefers-reduced-motion:reduce){.cab-tag::before{animation:none}}
 
@@ -701,10 +720,31 @@ main{transition:opacity .22s ease}
         <p class="cab-kicker">Ils soutiennent Lyftu</p>
         <h2>Rémy<br>Cabella</h2>
         <p class="cab-role">Footballeur professionnel</p>
+        <ul class="cab-inj" aria-label="Ses grandes blessures">
+          <li><b>Montpellier</b>Rupture des ligaments croisés du genou droit à l’entraînement : saison terminée.</li>
+          <li><b>Août 2019</b>Rupture des ligaments croisés du genou gauche avec Krasnodar : près d’un an sans jouer.</li>
+        </ul>
         <span class="cab-tag">Interview à venir</span>
       </div>
       <img class="cab-pic" src="img/cabella.webp" alt="Rémy Cabella" width="560" height="459" loading="lazy">
     </div>
+
+    <article class="olv reveal" aria-label="Témoignage d’Olivier Rostal">
+      <header class="olv-head">
+        <p class="cab-kicker olv-kicker">Témoignage · force athlétique</p>
+        <h3>Olivier Rostal</h3>
+        <p class="olv-sub">Powerlifter depuis 6 ans, suivi par le même coach.</p>
+      </header>
+      <blockquote class="olv-q">«&nbsp;À chaque squat, une pensée intrusive&nbsp;: est-ce que ça va casser&nbsp;? […] Est-ce que je peux faire confiance à mon corps&nbsp;?&nbsp;»</blockquote>
+      <dl class="olv-facts">
+        <div><dt>Mai 2026</dt><dd>Squat à 190 kg en compétition&nbsp;: déchirure des deux tendons quadricipitaux et des deux quadriceps.</dd></div>
+        <div><dt>Aujourd’hui</dt><dd>Il marche et a repris le squat, le développé couché et le soulevé de terre.</dd></div>
+      </dl>
+      <div class="olv-need">
+        <p>«&nbsp;J’ai besoin de pouvoir poser une question à mon kiné ou à mon coach sur ce que je ressens à un instant précis, surtout pour être rassuré.&nbsp;»</p>
+        <p>«&nbsp;Aujourd’hui, c’est moi qui fais l’intermédiaire […] on peut oublier des mots ou créer des malentendus.&nbsp;»</p>
+      </div>
+    </article>
   </section>
 
   <section class="beta wrap" id="beta">
