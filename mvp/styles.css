@@ -1985,3 +1985,4 @@ svg.ico{display:inline-block;flex:none;width:1.2em;height:1.2em;vertical-align:-
 .of-testcard b{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .of-err{margin:10px 0 0;font-size:.85rem;color:#b42318}
 .of-err:empty{display:none}
+body.is-pro .top-actions{grid-column:3}
