@@ -1841,3 +1841,28 @@ html[data-theme=dark] .theme-toggle .sun{opacity:0;transform:rotate(-90deg) scal
   .fi-kpi div:nth-child(3){padding-left:0;border-left:0}
   .fi-kpi div:nth-child(n+3){border-top:1px solid var(--line)}
 }
+
+/* ---------- Ma fiche : onglets et menus repliables ---------- */
+.fi-tabs{display:flex;gap:clamp(20px,4vw,44px);max-width:900px;margin:0;border-bottom:1px solid var(--line);scroll-margin-top:96px}
+.fi-tabs button{position:relative;padding:16px 0 14px;border:0;background:none;font:inherit;font-size:.92rem;font-weight:600;color:var(--muted);cursor:pointer}
+.fi-tabs button span{font-weight:500;margin-left:2px}
+.fi-tabs button[aria-selected="true"]{color:var(--ink)}
+.fi-tabs button[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--ink)}
+.fi-panel{max-width:1100px;padding-top:24px}
+.fi-panel .fi-kpi{margin-top:0}
+.fi-panel .fi-lv{margin-top:0}
+.fi-panel > .fi-next{margin:22px 0 4px}
+.ig{border-bottom:0;padding-bottom:8px}
+.ig-hl button{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer}
+.ig-hl button:hover span{border-color:var(--ink)}
+.fi-more{margin-top:14px;border-top:1px solid var(--line)}
+.fi-more:last-child{border-bottom:1px solid var(--line)}
+.fi-more summary{display:flex;justify-content:space-between;align-items:center;padding:16px 0;font-weight:600;cursor:pointer;list-style:none}
+.fi-more summary::-webkit-details-marker{display:none}
+.fi-more summary::after{content:"+";font-size:1.3rem;font-weight:400;color:var(--muted)}
+.fi-more[open] summary::after{content:"–"}
+.fi-more .fi-ladder,.fi-more .fi-rows{margin-top:0}
+.fi-more + .fi-more{margin-top:0}
+.fi-tabs{max-width:1100px}
+.fi-panel .fi-kpi{border-top:0}
+.fi-panel .fi-kpi div{padding-top:4px}

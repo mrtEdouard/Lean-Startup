@@ -979,6 +979,7 @@ function reviewHtml(r, k, pro) {
       : pro ? `<button class="pv-act" data-rv-reply="${r.id}">Répondre</button>` : ""}</li>`;
 }
 // Fiche pro (espace pro) : progression des badges et avis reçus.
+let fiTab = "stats";
 function renderFiche() {
   const k = ME_PRO, s = proStats(k), rv = reviewsOf(k);
   // Prochain objectif : le badge le plus proche (hors option), Super Pro en priorité à égalité.
@@ -996,9 +997,24 @@ function renderFiche() {
         <div class="ig-bio"><p><b>${x.role}</b> · Niveau ${L.lv.name}</p><p>${x.headline}</p><p class="ig-where">${x.city} · ${x.where} · ${x.price} € / mois</p></div>
       </div>
       <ul class="ig-hl" aria-label="Badges">${BADGES.filter(b => b.k !== "call").map(b => { const won = b.goals(s).every(g => g[2]);
-        return `<li class="${won ? "is-won" : ""}"><span>${badgeIcon(b.k)}</span><small>${b.label}</small></li>` }).join("")}</ul>
+        return `<li class="${won ? "is-won" : ""}"><button data-fi-tab="prog" aria-label="${b.label}${won ? " : obtenu" : " : pas encore obtenu"}"><span>${badgeIcon(b.k)}</span><small>${b.label}</small></button></li>` }).join("")}</ul>
     </header>
-    <section class="fi-sec"><h2>Ta progression</h2>
+    <nav class="fi-tabs" role="tablist" aria-label="Sections de ma fiche">
+      <button role="tab" data-fi-tab="stats" aria-selected="${fiTab === "stats"}">Statistiques</button>
+      <button role="tab" data-fi-tab="avis" aria-selected="${fiTab === "avis"}">Avis <span>${rv.length}</span></button>
+      <button role="tab" data-fi-tab="prog" aria-selected="${fiTab === "prog"}">Progression</button>
+    </nav>
+    <section class="fi-panel" data-fi-panel="stats" role="tabpanel"${fiTab === "stats" ? "" : " hidden"}>
+      <dl class="fi-kpi">
+        <div><dt>Note moyenne</dt><dd>${s.n ? rate(s.rating) : "–"}<small>/ 5</small></dd><p>sur ${s.n} avis</p></div>
+        <div><dt>Temps de réponse</dt><dd>${respTxt(s.resp).replace(" environ", "<small> environ</small>")}</dd><p>médiane sur 30 jours</p></div>
+        <div><dt>Suivis menés au bout</dt><dd>${s.done}</dd><p>programmes terminés</p></div>
+        <div><dt>Fidélité</dt><dd>${s.renew}<small> %</small></dd><p>continuent après le premier mois</p></div>
+      </dl>
+    </section>
+    <section class="fi-panel" data-fi-panel="avis" role="tabpanel"${fiTab === "avis" ? "" : " hidden"}><p class="fi-note fi-note--top">Seuls les sportifs suivis depuis au moins 2 semaines peuvent noter. Ta réponse est publique.</p>
+      <ul class="rv-list">${rv.map(r => reviewHtml(r, k, true)).join("")}</ul></section>
+    <section class="fi-panel" data-fi-panel="prog" role="tabpanel"${fiTab === "prog" ? "" : " hidden"}>
       <p class="fi-lv">Niveau <em>${L.lv.name}</em></p>
       <div class="fi-xp"><div class="fi-bar"><i style="width:${pct}%"></i></div>
         <p><b>${nf(L.xp)} points</b>${L.next ? ` · encore ${nf(L.next.min - L.xp)} pour passer ${L.next.name}` : " · niveau maximum"} · +${month} ce mois-ci
@@ -1007,27 +1023,22 @@ function renderFiche() {
       <div><h2>Ce qui rapporte des points</h2><ul class="fi-rules">${XP_RULES.map(([t, p]) => `<li><span>${t}</span><b>+${p}</b></li>`).join("")}</ul>
         <p class="fi-note">Ne rapportent rien : le nombre de séances prescrites ou de messages envoyés. On récompense le suivi, pas le volume.</p></div>
       <div><h2>Derniers points</h2><ul class="fi-log">${log.slice(0, 7).map(x => `<li><span>${safe(x.text)}<small>${agoD(x.at)}</small></span><b>+${x.pts}</b></li>`).join("")}</ul></div>
-</div></div></section>
-    <section class="fi-sec"><h2>Stats de mes clients</h2>
-      <dl class="fi-kpi">
-        <div><dt>Note moyenne</dt><dd>${s.n ? rate(s.rating) : "–"}<small>/ 5</small></dd><p>sur ${s.n} avis</p></div>
-        <div><dt>Temps de réponse</dt><dd>${respTxt(s.resp).replace(" environ", "<small> environ</small>")}</dd><p>médiane sur 30 jours</p></div>
-        <div><dt>Suivis menés au bout</dt><dd>${s.done}</dd><p>programmes terminés</p></div>
-        <div><dt>Fidélité</dt><dd>${s.renew}<small> %</small></dd><p>continuent après le premier mois</p></div>
-      </dl></section>
-    <section class="fi-sec"><h2>Niveaux</h2>
+</div></div>
+      <p class="fi-next">${lead}</p>
+      <details class="fi-more"><summary>Les 4 niveaux et leurs avantages</summary>
       <ol class="fi-ladder">${PRO_LEVELS.map((l, j) => `<li class="${j === L.i ? "is-now" : j < L.i ? "is-past" : ""}"><span class="fi-ln">${j + 1}</span><b>${l.name}</b><span class="fi-lmin">${nf(l.min)} pts</span><span class="fi-perks">${l.perks.join(" · ")}</span>${j === L.i ? `<em>Toi</em>` : ""}</li>`).join("")}</ol>
-      <p class="fi-note">Les niveaux ne baissent pas.</p></section>
-    <section class="fi-sec"><h2>Badges</h2><p class="fi-next">${lead}</p>
+      <p class="fi-note">Les niveaux ne baissent pas.</p>
+      </details>
+      <details class="fi-more"><summary>Critères des badges</summary>
       <ol class="fi-rows">${BADGES.map(b => { const g = b.goals(s), ok = g.filter(x => x[2]).length, won = ok === g.length;
         return `<li class="fi-row${won ? " is-won" : ""}">
           <div class="fi-name">${badgeIcon(b.k)}<div><b>${b.label}</b><small>${b.desc}</small></div></div>
           <p class="fi-crit">${g.map(([l, need, m, v]) => `<span class="${m ? "is-ok" : ""}">${l} <b>${v}</b> <i>/ ${need}</i></span>`).join("")}</p>
           <div class="fi-state">${b.k === "call" ? `<label class="sw fi-sw"><span class="sr">Offrir le premier appel</span><input type="checkbox" data-free-call${s.freeCall ? " checked" : ""}></label>`
             : won ? `<span class="fi-won">Obtenu</span>` : `<span class="fi-steps" aria-label="${ok} sur ${g.length}">${g.map(x => `<i class="${x[2] ? "on" : ""}"></i>`).join("")}</span>`}</div></li>` }).join("")}</ol>
-      <p class="fi-note">Recalculés chaque lundi sur les 30 derniers jours. Un badge perdu revient dès que le critère est de nouveau atteint.</p></section>
-    <section class="fi-sec"><h2>Avis reçus <span class="fi-count">${rv.length}</span></h2><p class="fi-note fi-note--top">Seuls les sportifs suivis depuis au moins 2 semaines peuvent noter. Ta réponse est publique.</p>
-      <ul class="rv-list">${rv.map(r => reviewHtml(r, k, true)).join("")}</ul></section>`;
+      <p class="fi-note">Recalculés chaque lundi sur les 30 derniers jours. Un badge perdu revient dès que le critère est de nouveau atteint.</p>
+      </details>
+    </section>`;
 }
 function openOffer(k, step = "offer") {
   const x = PROS[k], r = state.pros[k], o = r?.offer; if (!o) return;
@@ -1090,6 +1101,8 @@ document.addEventListener("click", e => {
     li.querySelector("textarea").focus(); return;
   }
   const tab = e.target.closest("[data-pd-tab]"); if (tab) { pdTab(tab.dataset.pdTab); return }
+  const ft = e.target.closest("[data-fi-tab]");
+  if (ft) { fiTab = ft.dataset.fiTab; $$("#pd-fiche [role=tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.fiTab === fiTab)); $$("#pd-fiche [data-fi-panel]").forEach(p => p.hidden = p.dataset.fiPanel !== fiTab); if (!ft.matches("[role=tab]")) $("#pd-fiche .fi-tabs").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }) }
   const fi = e.target.closest("[data-fi-info]"), pop = $("#fi-pop");
   if (fi) { const open = pop.hidden; pop.hidden = !open; fi.setAttribute("aria-expanded", open); return }
   if (pop && !pop.hidden && !e.target.closest("#fi-pop")) { pop.hidden = true; $("[data-fi-info]")?.setAttribute("aria-expanded", "false") }
