@@ -129,6 +129,7 @@ const PLAN = [
   { id: "s06", n: 6, offset: 8, minutes: 45, title: "Test terrain avec Jean", exercises: [["Bilan en présentiel", "football", "45 min"]] },
 ];
 // Annuaire de démo : pros fictifs. Le code sert au client qui l'ajoute lui-même ; le lien ?invite=CODE vient du pro.
+const ME_PRO = "jean";
 const PROS = {
   jean: { headline: "Préparateur physique à Montpellier, je t’aide à reprendre le sport après une blessure, sans brûler les étapes.", first: "Jean", name: "Jean Dupont", role: "Préparateur physique", kind: "prep", img: "jean.png", code: "JEAN-7Q2M", quote: "Bonne régularité. Reste à intensité modérée cette semaine.",
     city: "Montpellier", where: "Visio et salle", sports: ["football", "running", "strength"], spec: "Reprise après blessure", price: 59, spots: 2, bio: "J’accompagne les sportifs amateurs qui reprennent après une blessure : on remonte la charge pas à pas, sans brûler les étapes." },
@@ -175,6 +176,10 @@ Object.assign(PROS, {
   laurent: { headline: "Coach musculation à Paris : reprendre la muscu après 40 ans, sans se faire mal.", first: "Laurent", name: "Laurent Vidal", role: "Coach musculation", kind: "coach", img: "laurent.png", code: "LAU-4F1J", quote: "On n’a plus 20 ans, et alors ?",
     city: "Paris", where: "Salle et visio", sports: ["strength"], spec: "Reprise après 40 ans", price: 49, spots: 3, bio: "J’ai repris moi-même à 42 ans. Technique propre, progression lente, et beaucoup de mobilité." },
 });
+// Paramètres du profil pro : modifications enregistrées dans le navigateur, appliquées par-dessus la démo.
+const PRO_DEFAULT = { ...PROS[ME_PRO], sports: [...PROS[ME_PRO].sports] };
+function applyProEdit() { Object.assign(PROS[ME_PRO], PRO_DEFAULT, state.proEdit || {}) }
+applyProEdit();
 function proContact(k) {
   const i = Object.keys(PROS).indexOf(k), x = PROS[k], slug = x.name.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, ".");
   return { phone: `06 39 98 ${String(12 + i * 7).padStart(2, "0")} ${String(30 + i * 5).padStart(2, "0")}`, email: `${slug}@example.com` };
@@ -701,7 +706,9 @@ document.addEventListener("keydown", e => {
 // Le sportif saisit le code d'un pro : la demande part, le pro l'accepte (simulé ici après quelques secondes).
 function proByCode(c) { c = (c || "").trim().toUpperCase(); return Object.keys(PROS).find(k => PROS[k].code === c) || Object.keys(PROS).find(k => c.startsWith(PROS[k].code.split("-")[0] + "-") && c.length >= PROS[k].code.split("-")[0].length + 5) }
 function proKeys() { return Object.keys(state.pros || {}).filter(k => PROS[k]) }
-function proPic(k, cls = "pro-pic") { const x = PROS[k]; return `<span class="${cls}">${x.img ? `<img class="face" src="assets/img/${x.img}" alt="">` : x.name.split(" ").map(w => w[0]).join("")}</span>` }
+const PRO_PORTRAIT = ["jean"];
+function proSrc(k, big) { const x = PROS[k]; return x.photo || (big && PRO_PORTRAIT.includes(k) ? `assets/img/portrait/${k}.png` : x.img ? `assets/img/${x.img}` : "") }
+function proPic(k, cls = "pro-pic") { const x = PROS[k]; return `<span class="${cls}">${proSrc(k) ? `<img class="face" src="${proSrc(k)}" alt="">` : x.name.split(" ").map(w => w[0]).join("")}</span>` }
 const CHECK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 10.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function proId(k, manage) { const x = PROS[k]; return `<div class="pro-id">${proPic(k)}<div><b>${x.name}</b><span>${x.role}</span></div>${manage ? `<button class="pro-share" data-manage="${k}" aria-label="Gérer le partage avec ${x.first}">Partage</button>` : ""}</div>` }
 function inviteLeft(r) { return Math.ceil((r.at + INVITE_DAYS * 24 * H - Date.now()) / (24 * H)) }
@@ -842,7 +849,7 @@ function renderMarket() {
   $("#mk-count").textContent = `${all.length} pro${all.length > 1 ? "s" : ""}`;
   $("#mk-grid").innerHTML = list.map(k => { const x = PROS[k];
     return `<article class="mk-card"><button class="mk-open" data-pro-open="${k}" aria-label="Voir le profil de ${x.name}"></button>
-      <div class="mk-photo">${x.img ? `<img src="assets/img/${x.img}" alt="">` : `<span class="mk-ini">${x.name.split(" ").map(w => w[0]).join("")}</span>`}${proStatusTag(k)}${boosted.includes(k) ? `<span class="mk-spon">Sponsorisé</span>` : ""}</div>
+      <div class="mk-photo">${proSrc(k) ? `<img src="${proSrc(k)}" alt="">` : `<span class="mk-ini">${x.name.split(" ").map(w => w[0]).join("")}</span>`}${proStatusTag(k)}${boosted.includes(k) ? `<span class="mk-spon">Sponsorisé</span>` : ""}</div>
       <div class="mk-body"><p class="mk-role">${x.role}</p><h3>${x.name}</h3><p class="mk-spec">${x.spec}</p>
       ${(() => { const st = proStats(k), b = badgesOf(k).filter(b => b.k !== "call").slice(0, 2); return `<p class="mk-rate">${st.n ? `<b>★ ${rate(st.rating)}</b> (${st.n} avis)` : "Nouveau"}</p>${b.length ? `<ul class="mk-badges">${b.map(b => `<li class="is-${b.k}">${badgeIcon(b.k)}${b.label}</li>`).join("")}</ul>` : ""}` })()}
       <p class="mk-where">${x.city} · ${x.where}</p>
@@ -990,9 +997,9 @@ function renderFiche() {
   const x = PROS[k], nClients = proClients().filter(c => !["request", "offer"].includes(c.status)).length;
   $("#pd-fiche").innerHTML = `
     <header class="ig">
-      <div class="ig-pic"><img src="assets/img/portrait/${k}.png" alt=""></div>
+      <div class="ig-pic"><img src="${proSrc(k, true)}" alt=""></div>
       <div class="ig-main">
-        <div class="ig-row"><h1>${x.name}</h1><button class="btn btn--ghost-ink ig-btn" data-pro-open="${k}">Voir ma fiche publique</button></div>
+        <div class="ig-row"><h1>${x.name}</h1><button class="btn btn--ghost-ink ig-btn" data-ps-open>Modifier le profil</button><button class="btn btn--ghost-ink ig-btn" data-pro-open="${k}">Voir ma fiche publique</button></div>
         <ul class="ig-counts"><li><b>${nf(L.xp)}</b> points</li><li><b>${s.n}</b> avis</li><li><b>${nClients}</b> client${nClients > 1 ? "s" : ""} suivi${nClients > 1 ? "s" : ""}</li></ul>
         <div class="ig-bio"><p><b>${x.role}</b> · Niveau ${L.lv.name}</p><p>${x.headline}</p><p class="ig-where">${x.city} · ${x.where} · ${x.price} € / mois</p></div>
       </div>
@@ -1081,6 +1088,49 @@ document.addEventListener("click", e => {
     state.pros[k].status = "requested"; delete state.pros[k].offer; save(); $("#offer-dlg").close(); render(); notify(`Offre refusée. ${PROS[k].first} peut t’en proposer une autre.`);
   }
 });
+const PLACES = ["Visio", "Salle", "Cabinet", "Terrain", "Court"];
+let psPhoto;
+function openSettings() {
+  const x = PROS[ME_PRO], here = x.where.split(/, | et /).map(w => w.toLowerCase());
+  psPhoto = x.photo;
+  $("#ps-body").innerHTML = `<form id="ps-form"><header class="dialog-head"><div><p class="label">Paramètres</p><h2 tabindex="-1">Modifier mon profil</h2></div><button type="button" class="icon-btn" data-ps-close aria-label="Fermer">×</button></header>
+    <div class="ps-photo"><img id="ps-img" src="${proSrc(ME_PRO, true)}" alt=""><div><label class="btn btn--ghost-ink ps-up">Changer la photo<input type="file" id="ps-file" accept="image/*" hidden></label>
+      ${x.photo ? `<button type="button" class="linkish" data-ps-nophoto>Remettre la photo d’origine</button>` : ""}<small>Une photo de face, souriante, en couleur : c’est ce qui donne envie de te contacter.</small></div></div>
+    <label class="field"><span>Accroche</span><textarea id="ps-headline" rows="2" maxlength="160" required>${safe(x.headline)}</textarea><small class="ps-hint">Visible en tête de ta fiche publique. 160 caractères maximum.</small></label>
+    <label class="field"><span>À propos</span><textarea id="ps-bio" rows="3" maxlength="400" required>${safe(x.bio)}</textarea></label>
+    <div class="field-row"><label class="field"><span>Spécialité</span><input id="ps-spec" maxlength="40" value="${safe(x.spec)}" required></label>
+      <label class="field"><span>Ville</span><input id="ps-city" maxlength="40" value="${safe(x.city)}" required></label></div>
+    <fieldset class="ps-chips"><legend>Où tu suis tes clients</legend>${PLACES.map(p => `<label><input type="checkbox" name="ps-where" value="${p}"${here.includes(p.toLowerCase()) ? " checked" : ""}><span>${p}</span></label>`).join("")}</fieldset>
+    <fieldset class="ps-chips"><legend>Sports</legend>${Object.entries(sports).filter(([k]) => !["other", "program"].includes(k)).map(([k, sp]) => `<label><input type="checkbox" name="ps-sport" value="${k}"${x.sports.includes(k) ? " checked" : ""}><span>${sp.label}</span></label>`).join("")}</fieldset>
+    <div class="field-row"><label class="field"><span>Tarif (€ / mois)</span><input id="ps-price" type="number" min="10" max="500" value="${x.price}" required></label>
+      <label class="field"><span>Places ce mois-ci</span><input id="ps-spots" type="number" min="0" max="30" value="${x.spots}" required></label></div>
+    <label class="sw ps-switch"><span><b>Offrir le premier appel</b><small>15 minutes gratuites pour faire connaissance, affiché sur ta fiche.</small></span><input type="checkbox" id="ps-call"${proStats(ME_PRO).freeCall ? " checked" : ""}></label>
+    <p class="ps-err" id="ps-err" role="alert"></p>
+    <footer class="dialog-actions">${state.proEdit ? `<button type="button" class="linkish ps-reset" data-ps-reset>Tout réinitialiser</button>` : ""}<button type="button" class="btn btn--ghost-ink" data-ps-close>Annuler</button><button class="btn btn--green">Enregistrer</button></footer></form>`;
+  $("#ps-dlg").showModal(); $("#ps-dlg h2").focus();
+}
+document.addEventListener("click", e => {
+  if (e.target.closest("[data-ps-open]")) { openSettings(); return }
+  if (e.target.closest("[data-ps-close]")) { $("#ps-dlg").close(); return }
+  if (e.target.closest("[data-ps-nophoto]")) { psPhoto = undefined; $("#ps-img").src = PRO_PORTRAIT.includes(ME_PRO) ? `assets/img/portrait/${ME_PRO}.png` : `assets/img/${PRO_DEFAULT.img}`; e.target.remove(); return }
+  if (e.target.closest("[data-ps-reset]")) { delete state.proEdit; delete state.freeCall; save(); applyProEdit(); $("#ps-dlg").close(); renderProView(); renderFiche(); applyMode(); renderMarket(); notify("Profil réinitialisé."); return }
+});
+document.addEventListener("change", e => {
+  if (e.target.id !== "ps-file" || !e.target.files[0]) return;
+  shrink(e.target.files[0]).then(url => { psPhoto = url; $("#ps-img").src = url }).catch(() => { $("#ps-err").textContent = "Cette image ne peut pas être lue. Essaie un JPEG ou un PNG." });
+});
+document.addEventListener("submit", e => {
+  if (e.target.id !== "ps-form") return; e.preventDefault();
+  const val = id => $("#" + id).value.trim(), checked = n => $$(`#ps-form [name=${n}]:checked`).map(i => i.value);
+  const where = checked("ps-where"), sp = checked("ps-sport");
+  if (!where.length || !sp.length) { $("#ps-err").textContent = !where.length ? "Choisis au moins un lieu de suivi." : "Choisis au moins un sport."; return }
+  const w = where.map((p, i) => i ? p.toLowerCase() : p), whereTxt = w.length > 1 ? w.slice(0, -1).join(", ") + " et " + w.at(-1) : w[0];
+  state.proEdit = { headline: val("ps-headline"), bio: val("ps-bio"), spec: val("ps-spec"), city: val("ps-city"), where: whereTxt, sports: sp, price: +val("ps-price"), spots: +val("ps-spots") };
+  if (psPhoto) state.proEdit.photo = psPhoto;
+  state.freeCall = $("#ps-call").checked;
+  try { save() } catch { delete state.proEdit.photo; save(); notify("Photo trop lourde pour être gardée dans le navigateur : le reste est enregistré.") }
+  applyProEdit(); $("#ps-dlg").close(); renderProView(); renderFiche(); applyMode(); renderMarket(); notify("Profil mis à jour. Ta fiche publique aussi.");
+});
 function openReview(k) {
   const x = PROS[k];
   $("#rv-body").innerHTML = `<form id="rv-form" data-k="${k}"><header class="dialog-head"><div><p class="label">Ton avis sur ${x.name}</p><h2 tabindex="-1">Comment se passe ton suivi ?</h2></div><button type="button" class="icon-btn" data-rv-close aria-label="Fermer">×</button></header>
@@ -1138,8 +1188,8 @@ function openProDialog(k) {
     : r?.status === "offer" ? `<button class="btn btn--green" data-offer="${k}">Voir l’offre de ${x.first}</button>`
     : r?.status === "invited" ? `<button class="btn btn--ink" data-invite="${k}">Voir l’invitation de ${x.first}</button>`
     : `<button class="btn btn--green" data-ask="${k}">Demander un suivi</button>`;
-  const pic = k === "jean" ? "assets/img/portrait/jean.png" : x.img ? `assets/img/${x.img}` : "";
-  const where = x.where.split(" et ").map(w => w.charAt(0).toUpperCase() + w.slice(1)), st = proStats(k), bd = badgesOf(k), rv = reviewsOf(k);
+  const pic = proSrc(k, true);
+  const where = x.where.split(/, | et /).map(w => w.charAt(0).toUpperCase() + w.slice(1)), st = proStats(k), bd = badgesOf(k), rv = reviewsOf(k);
   $("#pro-dialog-body").innerHTML = `
     <button type="button" class="icon-btn pf-x" data-pd-close aria-label="Fermer">×</button>
     <aside class="pf-card">
@@ -1177,7 +1227,6 @@ document.addEventListener("click", e => {
 $("#pro-dialog").addEventListener("click", e => { if (e.target === $("#pro-dialog")) $("#pro-dialog").close() });
 
 /* ---------- Espace pro (démo : Jean Dupont) ---------- */
-const ME_PRO = "jean";
 // Clients fictifs : événements datés par rapport à aujourd'hui (d = décalage en jours).
 const FAKE_CLIENTS = [
   { key: "hugo", name: "Hugo Lefèvre", face: "assets/img/hugo.png", goal: "Reprendre le football", sport: "football", done: 4, total: 8,
@@ -1240,7 +1289,7 @@ function rpeCell(r) { return r == null ? `<span class="pd-muted">Non partagé</s
 function weekCell(w) { const ti = (new Date().getDay() + 6) % 7; return `<span class="pd-week">${w.map((x, k) => `<i class="${x ? "is-" + x : ""}${k === ti ? " is-today" : ""}" title="${DAYS1[k]}"></i>`).join("")}</span>` }
 function renderProView() {
   const x = PROS[ME_PRO], clients = proClients(), invites = (state.proInvites || []).filter(i => inviteLeft(i) > 0);
-  $("#pd-me").innerHTML = `<img src="assets/img/${x.img}" alt=""><div><b>${x.name}</b><span>${x.role}</span></div>`;
+  $("#pd-me").innerHTML = `<img src="${proSrc(ME_PRO)}" alt=""><div><b>${x.name}</b><span>${x.role}</span></div>`;
   const today = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
   $("#pv-date").textContent = today.charAt(0).toUpperCase() + today.slice(1);
   const todo = clients.filter(isTodo), due = clients.reduce((n, c) => n + c.wDue, 0), dn = clients.reduce((n, c) => n + c.wDone, 0), rp = clients.filter(c => c.rpe != null);
@@ -1656,7 +1705,7 @@ function applyMode() {
   const pro = state.mode === "pro";
   document.body.classList.toggle("is-pro", pro);
   const pic = $("#me-pic");
-  if (pro) { pic.style.backgroundImage = `url(assets/img/${PROS[ME_PRO].img})`; pic.textContent = "" } else paintPic(pic);
+  if (pro) { pic.style.backgroundImage = `url(${proSrc(ME_PRO)})`; pic.textContent = "" } else paintPic(pic);
   const me = state.profile, who = pro ? PROS[ME_PRO].name : [me.name, me.lastName].filter(Boolean).join(" ");
   $("#me-menu").innerHTML = `
     <div class="menu-who"><b>${safe(who)}</b><span>${pro ? "Compte pro" : "Compte sportif"}</span></div>
