@@ -1800,3 +1800,4 @@ html[data-theme=dark] .theme-toggle .sun{opacity:0;transform:rotate(-90deg) scal
 /* fondu entre les deux thèmes (navigateurs compatibles) */
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
 .onboarding{position:relative}
+[data-theme="dark"] .mk-spon--inline{background:none;border:1px solid var(--line-strong)}
