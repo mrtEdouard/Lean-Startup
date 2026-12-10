@@ -1105,7 +1105,10 @@ function openOffer(k, step = "offer") {
   const head = `<header class="dialog-head"><div><p class="label">${step === "pay" ? "Paiement" : "Offre de suivi"}</p><h2 tabindex="-1">${step === "pay" ? "Confirme ton paiement" : `Ton programme avec ${x.first}`}</h2></div><button type="button" class="icon-btn" data-of-close aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></header>`;
   $("#offer-body").innerHTML = step === "pay" ? head + `
     <div class="of-sum"><div><span>Programme avec ${x.name}</span><b>${n} × ${o.price},00 €</b></div><div><span>Engagement</span><b>Aucun : tu paies ce programme, rien de plus</b></div><div class="of-tot"><span>À payer aujourd’hui</span><b>${offTot(o)},00 €</b></div></div>
-    <footer class="dialog-actions"><button type="button" class="btn btn--ghost-ink" data-of-back>Retour</button><button type="button" class="btn btn--green" data-of-confirm="${k}">Confirmer le paiement</button></footer>`
+    ${PAY.stripe ? `<p class="of-stripe"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>Paiement sécurisé par <b>Stripe</b> : tu saisis ta carte sur leur page, Lyftu ne la voit jamais.</span></p>
+    <p class="of-testcard">Mode test : carte <b>4242 4242 4242 4242</b>, une date future, n’importe quel code.</p>` : ""}
+    <p class="of-err" id="of-err" role="alert"></p>
+    <footer class="dialog-actions"><button type="button" class="btn btn--ghost-ink" data-of-back>Retour</button><button type="button" class="btn btn--green" data-of-confirm="${k}">${PAY.stripe ? "Payer avec Stripe" : "Confirmer le paiement"}</button></footer>`
   : head + `
     <div class="cs-pro">${proPic(k)}<div><b>${x.name}</b><span>${x.role}</span></div></div>
     <p class="of-price"><b>${o.price} €</b> la séance <span>· ${n} séances, ${offTot(o)} € au total</span></p>
@@ -1118,6 +1121,30 @@ function openOffer(k, step = "offer") {
   $("#offer-dlg h2").focus();
 }
 const offTot = o => o.price * o.sessions.length;
+/* ---------- Paiement Stripe (mode test) via pay-server, proxifié sur /mvp/api/ ---------- */
+const PAY = { stripe: false };
+fetch("api/health", { cache: "no-store" }).then(r => r.ok ? r.json() : {}).then(j => { PAY.stripe = !!j.configured }).catch(() => {});
+async function startCheckout(k, btn) {
+  const o = state.pros[k].offer, x = PROS[k], label = btn.textContent;
+  btn.disabled = true; btn.textContent = "Redirection vers Stripe…"; $("#of-err").textContent = "";
+  try {
+    const r = await fetch("api/checkout", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pro: k, proName: x.name, sessions: o.sessions.length, price: o.price, fee: k === ME_PRO ? feeRate() : 15 }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.url) throw new Error(j.error);
+    save(); location.href = j.url;
+  } catch (err) { btn.disabled = false; btn.textContent = label; $("#of-err").textContent = `Le paiement n’a pas pu démarrer${err.message ? ` (${err.message})` : ""}. Réessaie dans un instant.` }
+}
+// Retour de Stripe : ?pay=ok&pro=…&sid=cs_test_… ou ?pay=cancel&pro=…
+async function stripeReturn() {
+  const q = new URLSearchParams(location.search), st = q.get("pay"), k = q.get("pro"), sid = q.get("sid") || "";
+  if (!st) return;
+  history.replaceState(null, "", location.pathname + location.hash);
+  if (st === "cancel") { if (state.pros?.[k]?.status === "offer") openOffer(k, "pay"); notify("Paiement annulé : rien n’a été débité."); return }
+  const j = await fetch("api/session?id=" + encodeURIComponent(sid), { cache: "no-store" }).then(r => r.json()).catch(() => ({}));
+  if (j.paid && j.pro === k && state.pros?.[k]?.status === "offer") { payOffer(k); state.pros[k].paid.stripe = sid; save() }
+  else if (!j.paid) notify("Stripe n’a pas confirmé le paiement. Rien n’a été débloqué.");
+}
 function payOffer(k) {
   const r = state.pros[k], o = r.offer, x = PROS[k];
   const sess = o.sessions.map((s, i) => ({ ...s, id: "s" + String(i + 1).padStart(2, "0"), done: false }));
@@ -1136,7 +1163,7 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-of-close]")) { $("#offer-dlg").close(); return }
   const pay = e.target.closest("[data-of-pay]"); if (pay) { openOffer(pay.dataset.ofPay, "pay"); return }
   if (e.target.closest("[data-of-back]")) { openOffer(Object.keys(state.pros).find(k => state.pros[k].status === "offer")); return }
-  const ok = e.target.closest("[data-of-confirm]"); if (ok) { payOffer(ok.dataset.ofConfirm); return }
+  const ok = e.target.closest("[data-of-confirm]"); if (ok) { PAY.stripe ? startCheckout(ok.dataset.ofConfirm, ok) : payOffer(ok.dataset.ofConfirm); return }
   const no = e.target.closest("[data-of-no]"); if (no) {
     const k = no.dataset.ofNo; if (!confirm(`Refuser l’offre de ${PROS[k].first} ? Tu pourras en rediscuter avec ${PROS[k].first}.`)) return;
     state.pros[k].status = "requested"; delete state.pros[k].offer; save(); $("#offer-dlg").close(); render(); notify(`Offre refusée. ${PROS[k].first} peut t’en proposer une autre.`);
@@ -1990,5 +2017,6 @@ else if (state.fresh) {
   if (!state.profile) state = demoState(); migrate(); save(); showApp();
   if (invited) receiveInvite(invited);
   settle(); setTimeout(settle, 5000);
+  stripeReturn();
 }
 document.addEventListener("keydown", e => { const pop = $("#fi-pop"); if (e.key === "Escape" && pop && !pop.hidden) { pop.hidden = true; const b = $("[data-fi-info]"); b?.setAttribute("aria-expanded", "false"); b?.focus() } });
