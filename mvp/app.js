@@ -10,6 +10,8 @@ const sports = {
 };
 const SPORT_IC = { football: "s-football", rugby: "i-rugby", running: "s-running", strength: "s-strength", tennis: "s-tennis", other: "i-mat" };
 const sportIc = k => SPORT_IC[k] ? `<svg class="ico sp-ic" aria-hidden="true"><use href="#${SPORT_IC[k]}"/></svg>` : "";
+/* Icônes de la DA (sprite dans index.html) */
+const ic = (n, cls = "") => `<svg class="ic${cls ? " " + cls : ""}" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${n}" width="24" height="24"/></svg>`;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let state = load(), filter = "all", toastTimer;
@@ -343,15 +345,30 @@ function entries() {
 function label(a) { return a.title || sports[a.sport].label }
 function weekActivities() { const start = new Date(); start.setDate(start.getDate() - 6); start.setHours(0, 0, 0, 0); return entries().filter(a => new Date(a.date + "T12:00:00") >= start) }
 function weekKey(day) { const x = new Date(day + "T12:00:00"); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.toISOString().slice(0, 10) }
+/* Streak : semaines d'affilée avec au moins une séance. Chaque semaine de plus ajoute 10 % à l'XP gagnée, jusqu'à ×2. */
+const STREAK_STEP = .1, STREAK_MAX = 2;
+function streakMult(n) { return n > 1 ? Math.min(STREAK_MAX, 1 + (n - 1) * STREAK_STEP) : 1 }
+const STREAK_TIERS = [
+  { min: 0, key: "off", name: "Éteinte" }, { min: 1, key: "spark", name: "Étincelle" }, { min: 3, key: "flame", name: "Flamme" },
+  { min: 5, key: "blaze", name: "Brasier" }, { min: 8, key: "green", name: "Feu vert" }, { min: 12, key: "legend", name: "Légende" }];
+function streakTier(n) { let i = 0; STREAK_TIERS.forEach((x, k) => { if (n >= x.min) i = k }); return { ...STREAK_TIERS[i], i, next: STREAK_TIERS[i + 1] } }
+const multTxt = m => "×" + m.toFixed(1).replace(".", ",").replace(",0", "");
 function progress() {
-  const list = entries(), prog = list.filter(a => a.sport === "program").length, logs = list.length - prog, weeks = {};
-  list.forEach(a => { const k = weekKey(a.date); weeks[k] = (weeks[k] || 0) + 1 });
-  const goalWeeks = Object.values(weeks).filter(n => n >= state.profile.frequency).length;
-  const xp = logs * 40 + prog * 120 + goalWeeks * 150;
-  let k = weekKey(iso()), streak = 0; if (!weeks[k]) k = addDays(k, -7);
+  const list = entries(), prog = list.filter(a => a.sport === "program").length, weeks = {};
+  list.forEach(a => { const k = weekKey(a.date), w = weeks[k] || (weeks[k] = { n: 0, xp: 0 }); w.n++; w.xp += a.sport === "program" ? 120 : 40 });
+  // XP semaine par semaine, multipliée par la longueur de la streak atteinte cette semaine-là
+  let xp = 0, bonus = 0, run = 0, prev = null;
+  Object.keys(weeks).sort().forEach(k => {
+    const w = weeks[k]; run = prev && addDays(prev, 7) === k ? run + 1 : 1; prev = k;
+    const base = w.xp + (w.n >= state.profile.frequency ? 150 : 0), got = Math.round(base * streakMult(run));
+    w.run = run; xp += got; bonus += got - base;
+  });
+  const now = weekKey(iso()), live = !!weeks[now];
+  let k = live ? now : addDays(now, -7), streak = 0;
   while (weeks[k]) { streak++; k = addDays(k, -7) }
+  const mult = streakMult(live ? streak : streak + 1); // ce que rapporte la prochaine séance
   let ri = 0; RANKS.forEach(([, min], i) => { if (xp >= min) ri = i });
-  return { xp, sessions: list.length, prog, streak, ri, rank: RANKS[ri][0], floor: RANKS[ri][1], next: RANKS[ri + 1] };
+  return { xp, bonus, sessions: list.length, prog, streak, live, mult, weeks, ri, rank: RANKS[ri][0], floor: RANKS[ri][1], next: RANKS[ri + 1] };
 }
 
 /* ---------- Rendu ---------- */
@@ -391,7 +408,7 @@ function renderWeek() {
 
   // Toujours la même carte : la prochaine séance du programme, et un seul bouton.
   const next = PLAN.find(p => !state.plan[p.id]?.done && planDate(p) >= today);
-  const play = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+  const play = ic("play");
   let st, html;
   if (next) {
     const d = planDate(next), n = Math.round((new Date(d + "T12:00:00") - new Date(today + "T12:00:00")) / 864e5);
@@ -437,7 +454,7 @@ function planCard(p) {
   const right = st === "done"
     ? `<div class="numbers"><div><span>DURÉE</span><strong>${r.minutes} min</strong></div><div><span>RESSENTI</span><strong>${r.rpe}/10</strong></div></div>`
     : st === "today" && p.live
-      ? `<button class="btn btn--green btn--play btn--sm" data-start><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Lancer</button>`
+      ? `<button class="btn btn--green btn--play btn--sm" data-start>${ic("play")}Lancer</button>`
       : `<span class="pill pill--${st}">${{ missed: "Non réalisée", today: "Aujourd’hui", upcoming: "Prévue" }[st]}</span>`;
   const note = r?.note ? `<p class="tl-note">« ${safe(r.note)} »</p>` : "";
   return `<details class="tl-card is-plan is-${st}"${st === "today" ? " open" : ""}><summary><div class="activity-icon" aria-hidden="true"><svg class="squig"><use href="#squiggle-static"/></svg></div><div class="tl-body"><p class="tl-kicker">${sessionLabel(p)} · prévue par Jean Dupont</p><h3>${p.title}</h3><p>${n} exercice${n > 1 ? "s" : ""} · environ ${p.minutes} min</p>${note}</div>${right}</summary><ul class="exercises">${p.exercises.map(([name, fig, dose, , sp]) => `<li class="exercise">${exMedia(fig, name, sp?.img)}<div><h3>${safe(name)}</h3></div><span class="dose">${dose}</span></li>`).join("")}</ul></details>`;
@@ -481,7 +498,7 @@ function renderTimeline() {
         <div class="cal-top">
           <h2 class="cal-title">${title}</h2>
           <p class="cal-sum">${inMonth.length} séance${inMonth.length > 1 ? "s" : ""} · ${inMonth.reduce((n, i) => n + i.min, 0)} min</p>
-          <div class="cal-nav"><button data-month="-1" aria-label="Mois précédent"><svg class="ico ico--back" aria-hidden="true"><use href="#i-chevron"/></svg></button><button data-month="0">Aujourd’hui</button><button data-month="1" aria-label="Mois suivant"><svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg></button></div>
+          <div class="cal-nav"><button data-month="-1" aria-label="Mois précédent">${ic("chev", "ic--prev")}</button><button data-month="0">Aujourd’hui</button><button data-month="1" aria-label="Mois suivant">${ic("chev")}</button></div>
         </div>
         <div class="cal-grid">${["lun", "mar", "mer", "jeu", "ven", "sam", "dim"].map(d => `<span class="cal-wd">${d}</span>`).join("")}${cells.join("")}</div>
         <div class="log-legend"><span><i class="dot is-free"></i>Activité libre</span><span><i class="dot is-done"></i>Séance faite</span><span><i class="dot is-upcoming"></i>Prévue par ${coachFirst()}</span><span><i class="dot is-missed"></i>Manquée</span></div>
@@ -572,7 +589,7 @@ function renderProfile() {
   paintPic($("#ig-pic")); paintPic($("#me-pic"));
   $("#ig-name").textContent = [p.name, p.lastName].filter(Boolean).join(" ");
   $("#ig-handle").textContent = handle();
-  countUp($("#ig-sessions"), pr.sessions); countUp($("#ig-xp"), pr.xp); $("#ig-streak").textContent = pr.streak;
+  countUp($("#ig-sessions"), pr.sessions); countUp($("#ig-xp"), pr.xp); $("#ig-streak").innerHTML = `${ic("flame", "ig-flame sk-c-" + streakTier(pr.streak).key)}${pr.streak}`;
   $("#ig-bio").textContent = `${p.goal} · ${p.sports.map(s => sports[s].label).join(", ")}`;
   const done = PLAN.filter(x => state.plan[x.id]?.done).length, nxt = PLAN.find(x => ["today", "upcoming"].includes(planStatus(x)));
   const when = nxt && (planStatus(nxt) === "today" ? "aujourd’hui" : dateLabel(planDate(nxt)));
@@ -598,7 +615,7 @@ function renderProfile() {
   const n = proKeys().length;
   if (!n) slides.push(`<article class="pro-slide pro-empty"><p class="pro-next"><b>Pas encore de pro.</b> Entre le code que ton coach ou ton ostéo t’a donné, ou trouves-en un.</p></article>`);
   $("#pro-card").innerHTML = `
-    <div class="pro-head"><p class="label">${n === 1 ? "Mon professionnel" : n ? `Mes professionnels · ${n}` : "Mes professionnels"}</p><div class="pro-nav"${slides.length > 1 ? "" : " hidden"}><button data-pro="-1" aria-label="Précédent"><svg class="ico ico--back" aria-hidden="true"><use href="#i-chevron"/></svg></button><button data-pro="1" aria-label="Suivant"><svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg></button></div></div>
+    <div class="pro-head"><p class="label">${n === 1 ? "Mon professionnel" : n ? `Mes professionnels · ${n}` : "Mes professionnels"}</p><div class="pro-nav"${slides.length > 1 ? "" : " hidden"}><button data-pro="-1" aria-label="Précédent">${ic("chev", "ic--prev")}</button><button data-pro="1" aria-label="Suivant">${ic("chev")}</button></div></div>
     <div class="pro-track">${slides.join("")}</div>
     ${slides.length > 1 ? `<div class="pro-dots">${slides.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>` : ""}
     <div class="pro-add"${n ? "" : " data-open"}>
@@ -610,13 +627,14 @@ function renderProfile() {
   track.addEventListener("scroll", () => { const i = Math.round(track.scrollLeft / track.clientWidth); $$("#pro-card .pro-dots i").forEach((d, k) => d.classList.toggle("on", k === i)) }, { passive: true });
   $$(".hl-all-n").forEach(b => b.textContent = pr.sessions);
   const top = RANKS[RANKS.length - 1][1], at = v => Math.min(100, v / top * 100).toFixed(1) + "%";
-  const gap = pr.next ? pr.next[1] - pr.xp : 0, need = Math.ceil(gap / 120);
+  const gap = pr.next ? pr.next[1] - pr.xp : 0, need = Math.ceil(gap / (120 * pr.mult));
+  renderStreak(pr);
   $("#xp").innerHTML = `
     <div class="rk">
       <div class="rk-crest">${crest(pr.ri)}</div>
       <div class="rk-next">
         <p class="label rk-label">Niveau ${pr.ri + 1} sur ${RANKS.length}
-          <span class="info" tabindex="0" role="button" aria-label="Comment gagner de l’XP">i<span class="info-pop" role="tooltip"><b>Gagner de l’XP</b><span>Activité enregistrée <em>+40</em></span><span>Séance du programme <em>+120</em></span><span>Semaine où l’objectif est atteint <em>+150</em></span></span></span></p>
+          <span class="info" tabindex="0" role="button" aria-label="Comment gagner de l’XP">i<span class="info-pop" role="tooltip"><b>Gagner de l’XP</b><span>Activité enregistrée <em>+40</em></span><span>Séance du programme <em>+120</em></span><span>Semaine où l’objectif est atteint <em>+150</em></span><span>Streak : chaque semaine d’affilée <em>+10 %</em></span><small>Les séances prévues par ton pro rapportent le plus : c’est la régularité qui compte, pas le volume.</small></span></span></p>
         <h2>${pr.rank}</h2>
         <p class="rk-xp"><b>${pr.xp.toLocaleString("fr-FR")}</b> XP</p>
         <p class="rk-gap">${pr.next ? `Il te manque <b>${gap} XP</b> pour l’écusson ${pr.next[0]}. ${need <= 1 ? `Une séance du programme de ${coachFirst()} suffit.` : `Environ ${need} séances du programme de Jean.`}` : "Tu as tous les écussons."}</p>
@@ -628,6 +646,26 @@ function renderProfile() {
       <span class="course-me" style="--x:${at(pr.xp)}"><em>Toi</em></span>
     </div>`;
 
+}
+function renderStreak(pr) {
+  const n = pr.streak, t = streakTier(n), el = $("#streak"); if (!el) return;
+  const size = 104 + Math.min(n, 12) * 7, left = t.next ? t.next.min - n : 0;
+  // les 8 dernières semaines, de la plus ancienne à celle-ci
+  const now = weekKey(iso()), hist = Array.from({ length: 8 }, (_, i) => addDays(now, (i - 7) * 7)).map(k => ({ k, on: !!pr.weeks[k], run: pr.weeks[k]?.run || 0 }));
+  const msg = !n ? "Fais une séance cette semaine pour allumer ta flamme."
+    : !pr.live ? `<b>Sauve ta streak :</b> une séance avant dimanche et tu passes à ${n + 1} semaines (${multTxt(streakMult(n + 1))} XP).`
+    : t.next ? `Encore ${left} semaine${left > 1 ? "s" : ""} pour la flamme <b>${t.next.name}</b>.` : "Tu as atteint la flamme la plus rare. Garde le rythme !";
+  el.className = `streak sk-${t.key}`;
+  el.style.setProperty("--sk", size + "px");
+  el.innerHTML = `
+    <div class="sk-badge" aria-hidden="true"><span class="sk-halo"></span><span class="sk-disc"></span>${ic("flame", "sk-ico")}<b class="sk-n">${n}</b></div>
+    <div class="sk-body">
+      <p class="label">Streak${n ? ` · <span class="sk-tier">${t.name}</span>` : ""}</p>
+      <h2>${n} semaine${n > 1 ? "s" : ""} d’affilée</h2>
+      <p class="sk-mult"><span class="sk-pill">${multTxt(pr.mult)} XP</span>${pr.bonus ? `<span><b>+${pr.bonus.toLocaleString("fr-FR")} XP</b> gagnés grâce à ta streak</span>` : `<span>Chaque semaine d’affilée ajoute 10 % d’XP, jusqu’à ×2.</span>`}</p>
+      <p class="sk-next">${msg}</p>
+      <ol class="sk-weeks" aria-label="Tes 8 dernières semaines">${hist.map((w, i) => `<li class="${w.on ? "is-on sk-c-" + streakTier(w.run).key : ""}${i === 7 ? " is-now" : ""}" title="${w.on ? `Semaine ${w.run} de la streak` : "Pas de séance"}">${ic("flame")}<small>${i === 7 ? "Cette sem." : `S-${7 - i}`}</small></li>`).join("")}</ol>
+    </div>`;
 }
 document.addEventListener("click", e => {
   if (e.target.closest("[data-msg]")) notify("La messagerie avec tes pros arrive dans une prochaine version.");
@@ -673,7 +711,7 @@ function wrappedSlides(scope) {
     scope === "week" && { theme: "lime", html: `<p class="st-kick">Objectif de la semaine</p><strong class="st-big" data-count="${Math.min(100, Math.round(count / freq * 100))}" data-suffix=" %">0</strong><p class="st-foot">${count} séance${s(count)} sur ${freq} visée${s(freq)}.</p>` },
     scope !== "day" && longest && { theme: "ink", html: `<p class="st-kick">Ta plus longue séance</p><strong class="st-big" data-count="${longest.duration}" data-suffix=" min">0</strong><p class="st-foot">${safe(label(longest))} · ${dateLabel(longest.date)}</p>` },
     count && { theme: "green", html: `<p class="st-kick">Effort ressenti moyen</p><strong class="st-big">${avg}<small>/10</small></strong><p class="st-foot">Ça reste entre toi et ${coachFirst()} : ce chiffre n’apparaît pas sur l’image partagée.</p>` },
-    { theme: "ink", share: scope, html: `<div class="st-share"><div class="st-share-text"><p class="st-kick">À partager</p><h2>Défie<br>tes potes.</h2><div class="st-actions"><button class="btn btn--green" data-story="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l4 4h-3v8h-2V7H8l4-4Zm-7 9h2v7h10v-7h2v9H5v-9Z"/></svg>Partager en story</button><button class="btn btn--ghost" data-story="close">Fermer</button></div></div><div class="st-card"><img alt="Aperçu de la story à partager"></div></div>` },
+    { theme: "ink", share: scope, html: `<div class="st-share"><div class="st-share-text"><p class="st-kick">À partager</p><h2>Défie<br>tes potes.</h2><p class="st-foot">Une image au format story, avec tes minutes, tes séances et ton rang. Ni ressenti, ni notes, ni infos sur ton suivi.</p><div class="st-actions"><button class="btn btn--green" data-story="share">${ic("share")}Partager en story</button><button class="btn btn--ghost" data-story="close">Fermer</button></div></div><div class="st-card"><img alt="Aperçu de la story à partager"></div></div>` },
   ].filter(Boolean);
 }
 
@@ -730,7 +768,7 @@ function showSlide(i) {
   if (i >= ST.slides.length) return closeStory();
   ST.i = Math.max(0, i); const sl = ST.slides[ST.i];
   story.className = "story theme-" + sl.theme;
-  story.innerHTML = `<div class="st-bars">${ST.slides.map((_, k) => `<i class="${k < ST.i ? "done" : k === ST.i ? "now" : ""}"></i>`).join("")}</div><button class="pl-btn st-close" data-story="close" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button><button class="st-nav st-prev" data-story="prev" aria-label="Précédent"></button><button class="st-nav st-next" data-story="next" aria-label="Suivant"></button><div class="st-slide">${sl.html}</div>`;
+  story.innerHTML = `<div class="st-bars">${ST.slides.map((_, k) => `<i class="${k < ST.i ? "done" : k === ST.i ? "now" : ""}"></i>`).join("")}</div><button class="pl-btn st-close" data-story="close" aria-label="Fermer">${ic("x")}</button><button class="st-nav st-prev" data-story="prev" aria-label="Précédent"></button><button class="st-nav st-next" data-story="next" aria-label="Suivant"></button><div class="st-slide">${sl.html}</div>`;
   $$("[data-count]", story).forEach(el => countUp(el, Number(el.dataset.count), el.dataset.suffix || ""));
   freeze(story);
   if (sl.share) storyCard(sl.share).then(c => { const im = $(".st-card img", story); if (im) im.src = c.toDataURL("image/png") });
@@ -795,7 +833,7 @@ function openConsent(k, mode) {
     manage: `<button type="button" class="cs-stop" data-c="stop">Arrêter le partage</button><button class="btn btn--ink" data-c="save">Enregistrer</button>`,
   }[mode];
   $("#consent-form").innerHTML = `
-    <header class="dialog-head"><div><p class="label">${head}</p><h2 tabindex="-1">${x.name}</h2></div><button type="button" class="icon-btn" data-c="close" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></header>
+    <header class="dialog-head"><div><p class="label">${head}</p><h2 tabindex="-1">${x.name}</h2></div><button type="button" class="icon-btn" data-c="close" aria-label="Fermer">${ic("x")}</button></header>
     <div class="cs-pro">${proPic(k)}<div><b>${x.role}</b><span class="cs-check">${CHECK}${CHECKS[x.kind]}</span></div></div>
     ${lead}
     ${mode === "request" ? reqFields(x) : ""}
@@ -906,7 +944,7 @@ function renderMarket() {
       <div class="mk-foot"><p class="mk-price"><b>${x.price} €</b> / séance</p><span class="mk-spots">${x.spots} place${x.spots > 1 ? "s" : ""}</span></div></div></article>` }).join("")
     || `<p class="muted">Aucun pro pour ce filtre pour l’instant.</p>`;
   $$("#mk-grid .mk-card").forEach((el, i) => el.classList.toggle("is-spon", boosted.includes(list[i])));
-  $("#mk-pager").innerHTML = pages > 1 ? `<button data-mk-page="${mkPage - 1}" ${mkPage ? "" : "disabled"} aria-label="Page précédente"><svg class="ico ico--back" aria-hidden="true"><use href="#i-chevron"/></svg></button>${Array.from({ length: pages }, (_, i) => `<button data-mk-page="${i}" class="${i === mkPage ? "is-on" : ""}"${i === mkPage ? ' aria-current="page"' : ""} aria-label="Page ${i + 1}">${i + 1}</button>`).join("")}<button data-mk-page="${mkPage + 1}" ${mkPage < pages - 1 ? "" : "disabled"} aria-label="Page suivante"><svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg></button>` : "";
+  $("#mk-pager").innerHTML = pages > 1 ? `<button data-mk-page="${mkPage - 1}" ${mkPage ? "" : "disabled"} aria-label="Page précédente">${ic("chev", "ic--prev")}</button>${Array.from({ length: pages }, (_, i) => `<button data-mk-page="${i}" class="${i === mkPage ? "is-on" : ""}"${i === mkPage ? ' aria-current="page"' : ""} aria-label="Page ${i + 1}">${i + 1}</button>`).join("")}<button data-mk-page="${mkPage + 1}" ${mkPage < pages - 1 ? "" : "disabled"} aria-label="Page suivante">${ic("chev")}</button>` : "";
 }
 document.addEventListener("click", e => {
   const p = e.target.closest("[data-mk-page]"); if (p && !p.disabled) { mkPage = +p.dataset.mkPage; renderMarket(); $("#market .mk-bar").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); return }
@@ -1076,10 +1114,10 @@ function renderWallet() {
     </header>
     <section class="fi-sec"><h2>Mouvements</h2>
       <ul class="wl-list">${tx.map(t => t.kind === "pay" ? `<li>
-        <span class="wl-ic is-in" aria-hidden="true">↓</span>
+        <span class="wl-ic is-in" aria-hidden="true">${ic("arrow", "ic--down")}</span>
         <div><b>${t.who}</b><small>${t.n} séances · ${eur(t.gross)} − ${t.fee} % de commission</small></div>
         <div class="wl-r"><b class="is-in">+${eur(t.net)}</b><small>${t.pending ? `<span class="wl-tag">En attente</span>` : dd(t.at)}</small></div></li>`
-      : `<li><span class="wl-ic" aria-hidden="true">↑</span><div><b>Virement vers ton compte</b><small>${IBAN}</small></div><div class="wl-r"><b>−${eur(t.amount)}</b><small>${dd(t.at)}</small></div></li>`).join("")}</ul></section>`;
+      : `<li><span class="wl-ic" aria-hidden="true">${ic("arrow", "ic--up")}</span><div><b>Virement vers ton compte</b><small>${IBAN}</small></div><div class="wl-r"><b>−${eur(t.amount)}</b><small>${dd(t.at)}</small></div></li>`).join("")}</ul></section>`;
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-wl-out]"); if (!b) return;
@@ -1148,7 +1186,7 @@ function renderFiche() {
 function openOffer(k, step = "offer") {
   const x = PROS[k], r = state.pros[k], o = r?.offer; if (!o) return;
   const n = o.sessions.length, d0 = o.sessions[0].date, d1 = o.sessions[n - 1].date, weeks = Math.max(1, Math.ceil((dayDiff(d0, d1) + 1) / 7)), avg = Math.round(o.sessions.reduce((a, s) => a + s.min, 0) / n);
-  const head = `<header class="dialog-head"><div><p class="label">${step === "pay" ? "Paiement" : "Offre de suivi"}</p><h2 tabindex="-1">${step === "pay" ? "Confirme ton paiement" : `Ton programme avec ${x.first}`}</h2></div><button type="button" class="icon-btn" data-of-close aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></header>`;
+  const head = `<header class="dialog-head"><div><p class="label">${step === "pay" ? "Paiement" : "Offre de suivi"}</p><h2 tabindex="-1">${step === "pay" ? "Confirme ton paiement" : `Ton programme avec ${x.first}`}</h2></div><button type="button" class="icon-btn" data-of-close aria-label="Fermer">${ic("x")}</button></header>`;
   $("#offer-body").innerHTML = step === "pay" ? head + `
     <div class="of-sum"><div><span>Programme avec ${x.name}</span><b>${n} × ${o.price},00 €</b></div><div><span>Engagement</span><b>Aucun : tu paies ce programme, rien de plus</b></div><div class="of-tot"><span>À payer aujourd’hui</span><b>${offTot(o)},00 €</b></div></div>
     ${PAY.stripe ? `<p class="of-stripe"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>Paiement sécurisé par <b>Stripe</b> : tu saisis ta carte sur leur page, Lyftu ne la voit jamais.</span></p>
@@ -1220,7 +1258,7 @@ let psPhoto;
 function openSettings() {
   const x = PROS[ME_PRO], here = x.where.split(/, | et /).map(w => w.toLowerCase());
   psPhoto = x.photo;
-  $("#ps-body").innerHTML = `<form id="ps-form"><header class="dialog-head"><div><p class="label">Paramètres</p><h2 tabindex="-1">Modifier mon profil</h2></div><button type="button" class="icon-btn" data-ps-close aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></header>
+  $("#ps-body").innerHTML = `<form id="ps-form"><header class="dialog-head"><div><p class="label">Paramètres</p><h2 tabindex="-1">Modifier mon profil</h2></div><button type="button" class="icon-btn" data-ps-close aria-label="Fermer">${ic("x")}</button></header>
     <div class="ps-photo"><img id="ps-img" src="${proSrc(ME_PRO, true)}" alt=""><div><label class="btn btn--ghost-ink ps-up">Changer la photo<input type="file" id="ps-file" accept="image/*" hidden></label>
       ${x.photo ? `<button type="button" class="linkish" data-ps-nophoto>Remettre la photo d’origine</button>` : ""}</div></div>
     <label class="field"><span>Accroche</span><textarea id="ps-headline" rows="2" maxlength="160" required>${safe(x.headline)}</textarea></label>
@@ -1270,7 +1308,7 @@ document.addEventListener("submit", e => {
 });
 function openReview(k) {
   const x = PROS[k];
-  $("#rv-body").innerHTML = `<form id="rv-form" data-k="${k}"><header class="dialog-head"><div><p class="label">Ton avis sur ${x.name}</p><h2 tabindex="-1">Comment se passe ton suivi ?</h2></div><button type="button" class="icon-btn" data-rv-close aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></header>
+  $("#rv-body").innerHTML = `<form id="rv-form" data-k="${k}"><header class="dialog-head"><div><p class="label">Ton avis sur ${x.name}</p><h2 tabindex="-1">Comment se passe ton suivi ?</h2></div><button type="button" class="icon-btn" data-rv-close aria-label="Fermer">${ic("x")}</button></header>
     <fieldset class="rv-stars"><legend class="sr">Note</legend>${[5, 4, 3, 2, 1].map(n => `<input type="radio" name="rv-n" id="rv-${n}" value="${n}" required><label for="rv-${n}" title="${n} sur 5">★</label>`).join("")}</fieldset>
     <textarea id="rv-text" required minlength="20" maxlength="500" placeholder="Ce qui t’a aidé, ce qui pourrait être mieux… (20 caractères minimum)"></textarea>
     <p class="pv-fine">Affiché avec ton prénom et l’initiale de ton nom. ${x.first} peut y répondre publiquement. Tu peux le retirer quand tu veux.</p>
@@ -1329,7 +1367,7 @@ function openProDialog(k) {
   const pic = proSrc(k, true);
   const where = x.where.split(/, | et /).map(w => w.charAt(0).toUpperCase() + w.slice(1)), st = proStats(k), bd = badgesOf(k), rv = reviewsOf(k);
   $("#pro-dialog-body").innerHTML = `
-    <button type="button" class="icon-btn pf-x" data-pd-close aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
+    <button type="button" class="icon-btn pf-x" data-pd-close aria-label="Fermer">${ic("x")}</button>
     <aside class="pf-card">
       <figure class="pf-pic">${pic ? `<img src="${pic}" alt="">` : `<span>${x.name.split(" ").map(w => w[0]).join("")}</span>`}</figure>
       <div class="pf-cbody">
@@ -1468,11 +1506,11 @@ function renderProView() {
   $("#pv-count").textContent = items.length;
   const from = items.length ? pdPage * PD_PAGE + 1 : 0, to = pdPage * PD_PAGE + slice.length;
   $("#pv-foot").innerHTML = `<span>${from}–${to} sur ${items.length}</span>
-    <div class="pd-pager"><button data-pd-page="${pdPage - 1}" ${pdPage ? "" : "disabled"} aria-label="Page précédente"><svg class="ico ico--back" aria-hidden="true"><use href="#i-chevron"/></svg></button>${Array.from({ length: pages }, (_, k) => `<button data-pd-page="${k}" class="${k === pdPage ? "is-on" : ""}" aria-label="Page ${k + 1}"${k === pdPage ? ' aria-current="page"' : ""}>${k + 1}</button>`).join("")}<button data-pd-page="${pdPage + 1}" ${pdPage < pages - 1 ? "" : "disabled"} aria-label="Page suivante"><svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg></button></div>`;
+    <div class="pd-pager"><button data-pd-page="${pdPage - 1}" ${pdPage ? "" : "disabled"} aria-label="Page précédente">${ic("chev", "ic--prev")}</button>${Array.from({ length: pages }, (_, k) => `<button data-pd-page="${k}" class="${k === pdPage ? "is-on" : ""}" aria-label="Page ${k + 1}"${k === pdPage ? ' aria-current="page"' : ""}>${k + 1}</button>`).join("")}<button data-pd-page="${pdPage + 1}" ${pdPage < pages - 1 ? "" : "disabled"} aria-label="Page suivante">${ic("chev")}</button></div>`;
   if (state.pros?.[ME_PRO]?.status !== "linked") $("#pv-foot").insertAdjacentHTML("afterbegin", `<span class="pd-muted">${safe(state.profile.name)} a arrêté le partage.</span>`);
 
   const last = state.proInvites?.[0];
-  $("#pv-invite").innerHTML = `<header class="dialog-head"><div><p class="label">Inviter un client</p><h2>Ajoute un client que tu suis déjà.</h2></div><button type="button" class="icon-btn" data-pv-invite-close aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></header>
+  $("#pv-invite").innerHTML = `<header class="dialog-head"><div><p class="label">Inviter un client</p><h2>Ajoute un client que tu suis déjà.</h2></div><button type="button" class="icon-btn" data-pv-invite-close aria-label="Fermer">${ic("x")}</button></header>
     <form id="pv-form" class="pv-form"><input id="pv-client" placeholder="Prénom du client" required maxlength="40" autocomplete="off"><button class="btn btn--ink">Créer le lien</button></form>
     ${last ? `<div class="pv-link"><p>Lien pour <b>${safe(last.name)}</b> · code <b>${last.code}</b></p><code id="pv-url">${location.origin}${location.pathname}?invite=${last.code}</code>
       <div class="pro-actions"><button class="btn btn--green btn--sm" id="pv-copy">Copier le lien</button>${navigator.share ? `<button class="btn btn--ghost-ink btn--sm" id="pv-share"><svg class="ico" aria-hidden="true"><use href="#i-share"/></svg>Envoyer…</button>` : ""}</div></div>` : ""}
@@ -1548,7 +1586,7 @@ function sessTag(s) {
 function renderEditor() {
   const { c } = PE, first = c.first, pic = avatar(c, "pe-av");
   const head = `<header class="pe-head">${pic}<div><p class="label">${PE.offer ? "Offre de suivi" : PE.create ? (PE.keep.length ? "Nouveau cycle" : "Nouveau programme") : "Ajuster le programme"}</p><h2 tabindex="-1">${safe(c.name)}</h2></div>
-    <button type="button" class="icon-btn pe-x" data-pe-close aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></header>`;
+    <button type="button" class="icon-btn pe-x" data-pe-close aria-label="Fermer">${ic("x")}</button></header>`;
   if (PE.step === "setup") {
     $("#pe").innerHTML = head + `<div class="pe-setup">
       <p class="pe-lead">${PE.offer ? `Prépare le programme que tu proposes à ${safe(first)}, au prix convenu ensemble. ${safe(first)} le verra dans son app et paiera pour commencer.` : PE.keep.length ? `${safe(first)} a terminé ses ${PE.keep.length} séances. Prépare la suite.` : `${safe(first)} n’a pas encore de programme. Choisis une base, tu ajusteras chaque séance ensuite.`}</p>
@@ -1557,14 +1595,14 @@ function renderEditor() {
       <div class="pe-row"><label class="pe-f"><span>Première séance</span><input type="date" id="pe-start" value="${PE.start}" min="${iso()}"></label>
       <label class="pe-f"><span>Séances par semaine</span><select id="pe-freq">${[1, 2, 3, 4, 5].map(n => `<option${n === PE.freq ? " selected" : ""}>${n}</option>`).join("")}</select></label>
       ${PE.offer ? `<label class="pe-f"><span>Prix convenu</span><span class="pe-unit"><input type="number" id="pe-price" value="${PE.price}" min="0" max="999"><i>€ / séance</i></span></label>` : ""}</div>
-    </div><footer class="pe-foot"><span class="pd-muted">Rien n’est envoyé à ${safe(first)} tant que tu n’as pas validé.</span><button class="btn btn--ink" data-pe-build>Construire les séances <span aria-hidden="true">→</span></button></footer>`;
+    </div><footer class="pe-foot"><span class="pd-muted">Rien n’est envoyé à ${safe(first)} tant que tu n’as pas validé.</span><button class="btn btn--ink" data-pe-build>Construire les séances ${ic("arrow", "ic--go")}</button></footer>`;
     return;
   }
   const s = PE.draft[PE.sel], ro = s?.done;
   const list = PE.draft.map((x, k) => `<li><button class="pe-it${k === PE.sel ? " is-on" : ""}${x.done ? " is-done" : ""}" data-pe-sel="${k}"><span class="pe-n">${String(k + 1).padStart(2, "0")}</span><span class="pe-t"><b>${safe(x.title || "Sans titre")}</b><small>${x.ex.length} exercice${x.ex.length > 1 ? "s" : ""} · ${x.done ? x.min : "≈ " + sessMinutes(x.ex)} min</small></span>${sessTag(x)}</button></li>`).join("");
   const media = (e, i, edit) => { const p = specOf(e), ph = exPhoto(e[1], p.img);
     return `<div class="pe-media">${ph ? `<img src="${ph}" alt=""><span class="pe-mini">${figure(e[1], true)}</span>` : `<span class="pe-fig">${figure(e[1], true)}</span>`}
-      ${edit ? `<label class="pe-up">${p.img ? "Changer" : "+ Photo"}<input type="file" accept="image/*" data-pe-img="${i}" hidden></label>${p.img ? `<button class="pe-noimg" data-pe-noimg="${i}" aria-label="Retirer la photo"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>` : ""}` : ""}</div>` };
+      ${edit ? `<label class="pe-up">${p.img ? "Changer" : "+ Photo"}<input type="file" accept="image/*" data-pe-img="${i}" hidden></label>${p.img ? `<button class="pe-noimg" data-pe-noimg="${i}" aria-label="Retirer la photo">${ic("x")}</button>` : ""}` : ""}</div>` };
   const num = (i, k, v, unit, attrs = "") => `<label class="pe-num"><input type="number" inputmode="decimal" data-pe-sp="${i}" data-k="${k}" value="${v ?? ""}" ${attrs}><i>${unit}</i></label>`;
   const exRows = s ? s.ex.map((e, i) => { const p = specOf(e); return ro
     ? `<li class="pe-ex is-ro">${media(e, i)}<div><b>${safe(e[0])}</b><span>${safe(e[2])}${p.rest && p.sets > 1 ? ` · repos ${dur(p.rest)}` : ""}</span></div></li>`
@@ -1577,7 +1615,7 @@ function renderEditor() {
           ${p.sets > 1 ? num(i, "rest", p.rest || 0, "s repos", 'min="0" max="600" step="15"') : ""}
           <span class="pe-est" data-pe-est="${i}">≈ ${dur(Math.round(exSeconds(p) / 15) * 15)}</span></div>
         <input aria-label="Consigne" class="pe-cue" data-pe-ex="${i}" data-f="3" value="${safe(e[3] || "")}" maxlength="140" placeholder="Consigne pour ${safe(first)} (optionnel)"></div>
-      <div class="pe-tools"><button data-pe-mv="${i},-1" aria-label="Monter"${i ? "" : " disabled"}>↑</button><button data-pe-mv="${i},1" aria-label="Descendre"${i < s.ex.length - 1 ? "" : " disabled"}>↓</button><button data-pe-rm="${i}" aria-label="Retirer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div></li>` }).join("") : "";
+      <div class="pe-tools"><button data-pe-mv="${i},-1" aria-label="Monter"${i ? "" : " disabled"}>${ic("chev", "ic--up")}</button><button data-pe-mv="${i},1" aria-label="Descendre"${i < s.ex.length - 1 ? "" : " disabled"}>${ic("chev", "ic--down")}</button><button data-pe-rm="${i}" aria-label="Retirer">${ic("x")}</button></div></li>` }).join("") : "";
   const ch = changes();
   $("#pe").innerHTML = head + `<div class="pe-body">
     <aside class="pe-list"><p class="label">${PE.draft.length} séance${PE.draft.length > 1 ? "s" : ""}${PE.keep.length ? ` · après les ${PE.keep.length} faites` : ""}</p><ol>${list}</ol>
@@ -1756,7 +1794,7 @@ function openDrawer(key, clients = proClients()) {
   $("#pd-drawer").innerHTML = `
     <div class="pdx-hero">
       <figure class="pdx-pic">${pic ? `<img src="${pic}" alt="">` : `<span class="pdx-ini">${safe(c.name.split(" ").map(w => w[0]).join("").slice(0, 2))}</span>`}</figure>
-      <button class="pdx-close" data-pd-close aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
+      <button class="pdx-close" data-pd-close aria-label="Fermer">${ic("x")}</button>
       <div class="pdx-id"><span class="mk-tag ${cls}">${lbl}</span><h2>${safe(c.name)}</h2><p>${safe(c.goal)}</p></div>
     </div>
     <div class="pdx-body">
@@ -1783,7 +1821,7 @@ function requestDrawer(c, pic, lbl, cls) {
   const r = c.req, o = c.offer, f = c.first;
   $("#pd-drawer").innerHTML = `
     <div class="pdx-hero"><figure class="pdx-pic">${pic ? `<img src="${pic}" alt="">` : `<span class="pdx-ini">${safe(c.name.split(" ").map(w => w[0]).join("").slice(0, 2))}</span>`}</figure>
-      <button class="pdx-close" data-pd-close aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
+      <button class="pdx-close" data-pd-close aria-label="Fermer">${ic("x")}</button>
       <div class="pdx-id"><span class="mk-tag ${cls}">${lbl}</span><h2>${safe(c.name)}</h2><p>${safe(r.goal || c.goal)}</p></div></div>
     <div class="pdx-body">
       <section class="pdx-sec"><h3>Sa demande <small class="pd-muted">reçue ${ago(r.at)} via la marketplace</small></h3>
@@ -1979,7 +2017,7 @@ function renderPlayer() {
     ? `<svg class="pl-ring" viewBox="0 0 100 100"><circle class="t" cx="50" cy="50" r="48"/><circle class="v" cx="50" cy="50" r="48" stroke-dasharray="${RING}" stroke-dashoffset="${RING * (1 - P.left / total)}"/></svg><div class="pl-count"><strong id="pl-num">${clock(P.left)}</strong><small>${P.phase === "rest" ? "repos" : "en cours"}</small></div>`
     : `<div class="pl-count"><strong id="pl-num">${P.cur.reps}</strong><small>répétitions${P.cur.kg ? ` · ${kgTxt(P.cur.kg)}` : ""}</small></div>`;
   let actions;
-  if (P.phase === "ready") actions = `<button class="btn btn--ghost" data-a="skip">Passer l’exercice</button><button class="btn btn--green" data-a="go">C’est parti <span aria-hidden="true">→</span></button>`;
+  if (P.phase === "ready") actions = `<button class="btn btn--ghost" data-a="skip">Passer l’exercice</button><button class="btn btn--green" data-a="go">C’est parti ${ic("arrow", "ic--go")}</button>`;
   else if (P.phase === "rest") actions = `<button class="btn btn--ghost" data-a="more">+ 15 s</button><button class="btn btn--green" data-a="rest-skip">Passer le repos</button>`;
   else if (x.type === "reps") actions = `<div class="pl-adj"><span>Fait</span><button data-a="r-" aria-label="Une répétition de moins">−</button><b>${P.cur.reps} reps</b><button data-a="r+" aria-label="Une répétition de plus">+</button>${x.kg ? `<button data-a="k-" aria-label="2,5 kg de moins">−</button><b>${kgTxt(P.cur.kg)}</b><button data-a="k+" aria-label="2,5 kg de plus">+</button>` : ""}</div><button class="btn btn--green" data-a="end-set">Valider la série ${P.set}/${x.sets} ✓</button>`;
   else actions = `<button class="btn btn--green" data-a="end-set">Valider la série ${P.set}/${x.sets} ✓</button>`;
@@ -1987,9 +2025,9 @@ function renderPlayer() {
 
   player.innerHTML = `
     <div class="pl-top">
-      <button class="pl-btn" data-a="close" aria-label="Quitter la séance"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
+      <button class="pl-btn" data-a="close" aria-label="Quitter la séance">${ic("x")}</button>
       ${progressBars()}
-      <div style="display:flex;align-items:center;gap:10px"><span class="pl-clock" id="pl-clock">${clock(P.elapsed)}</span><button class="pl-btn" data-a="pause" aria-label="${P.paused ? "Reprendre" : "Pause"}">${P.paused ? "▶" : "❚❚"}</button></div>
+      <div style="display:flex;align-items:center;gap:10px"><span class="pl-clock" id="pl-clock">${clock(P.elapsed)}</span><button class="pl-btn" data-a="pause" aria-label="${P.paused ? "Reprendre" : "Pause"}">${P.paused ? ic("play") : "❚❚"}</button></div>
     </div>
     <div class="pl-stage">
       <div class="pl-copy">
@@ -2018,7 +2056,7 @@ function updateLive(pop) {
 function renderEnd() {
   const minutes = Math.max(1, Math.round(P.elapsed / 60));
   player.innerHTML = `
-    <div class="pl-top"><button class="pl-btn" data-a="close" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>${progressBars()}<span class="pl-clock">${clock(P.elapsed)}</span></div>
+    <div class="pl-top"><button class="pl-btn" data-a="close" aria-label="Fermer">${ic("x")}</button>${progressBars()}<span class="pl-clock">${clock(P.elapsed)}</span></div>
     <div class="pl-end">
       <div>
         <p class="label" style="color:var(--green)">${SESSION.title}</p>
@@ -2031,7 +2069,7 @@ function renderEnd() {
         <div class="rpe" role="radiogroup">${Array.from({ length: 10 }, (_, k) => `<button type="button" data-rpe="${k + 1}" style="--h:${k + 1}" aria-pressed="${P.rpe === k + 1}">${k + 1}</button>`).join("")}</div>
         <div class="rpe-scale"><span>Très facile</span><span>Modéré</span><span>Maximal</span></div></fieldset>
         <textarea id="pl-note" placeholder="Un mot pour ${coachFirst()} ? Gêne, douleur, sensations…" aria-label="Commentaire pour votre professionnel"></textarea>
-        <button class="btn btn--green btn--wide" ${P.rpe ? "" : "disabled style=\"opacity:.45;pointer-events:none\""}>Envoyer mon bilan à ${coachFirst()} <span aria-hidden="true">→</span></button>`}
+        <button class="btn btn--green btn--wide" ${P.rpe ? "" : "disabled style=\"opacity:.45;pointer-events:none\""}>Envoyer mon bilan à ${coachFirst()} ${ic("arrow", "ic--go")}</button>`}
       </form>
     </div>
     <div></div>`;
