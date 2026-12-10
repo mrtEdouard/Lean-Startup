@@ -131,8 +131,8 @@
           <img class="next-photo" src="assets/img/coach.jpg" alt="">
           <svg class="next-squiggle" aria-hidden="true"><use href="#squiggle"/></svg>
           <div class="next-body" id="next-body"></div>
-          <figure class="next-note">
-            <blockquote>« Bonne régularité. Reste à intensité modérée cette semaine. »</blockquote>
+          <figure class="next-note" id="next-note">
+            <blockquote id="next-quote">« Bonne régularité. Reste à intensité modérée cette semaine. »</blockquote>
             <figcaption><span class="avatar"><img class="face" src="assets/img/jean.png" alt="Jean Dupont"></span><span><b>Jean Dupont</b>Préparateur physique</span></figcaption>
           </figure>
         </article>
@@ -214,20 +214,45 @@
       </section>
 
       <section class="view" id="pro">
-        <header class="pv-hero">
-          <div><p class="label">Espace pro · <span id="pv-role"></span></p><h1>Bonjour <span id="pv-name"></span>.</h1><p class="muted" id="pv-date"></p></div>
-        </header>
-        <dl class="pv-kpis" id="pv-kpis"></dl>
-        <div class="pv-grid">
-          <div class="pv-col">
-            <section class="pv-todo" id="pv-todo"></section>
-            <section class="pv-clients">
-              <div class="pv-sec-head"><p class="label">Mes clients</p><h2>Leur semaine, en un coup d’œil.</h2></div>
-              <div class="pv-cards" id="pv-list"></div>
+        <div class="pd">
+          <aside class="pd-nav" aria-label="Espace pro">
+            <div class="pd-me" id="pd-me"></div>
+            <nav>
+              <button class="is-on" data-pd-home><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/></svg>Tableau de bord</button>
+              <button data-pd-tab="fiche"><svg viewBox="0 0 24 24"><path d="M5 9h14l-1 11H6z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/></svg>Ma fiche marketplace</button>
+              <button data-toast="Les réglages pro arrivent dans une prochaine version."><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Réglages</button>
+            </nav>
+          </aside>
+          <div class="pd-main">
+           <div id="pd-dash">
+            <header class="pd-head">
+              <div><p class="pd-date" id="pv-date"></p><h1>Tableau de bord</h1></div>
+              <button class="btn btn--ink" data-pv-invite>+ Inviter un client</button>
+            </header>
+            <div class="pd-kpis" id="pv-kpis"></div>
+            <section class="pd-panel">
+              <div class="pd-tools">
+                <p class="pd-count"><b>Clients</b> <span id="pv-count"></span></p>
+                <div class="pd-filters">
+                  <label class="pd-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg><input type="search" id="pv-search" placeholder="Rechercher un client" aria-label="Rechercher un client"></label>
+                  <label class="pd-select"><span>Statut</span><select id="pv-status"></select></label>
+                  <label class="pd-select"><span>Sport</span><select id="pv-sport"></select></label>
+                </div>
+              </div>
+              <div class="pd-scroll">
+                <table class="pd-table">
+                  <thead><tr><th>Client</th><th>Statut</th><th>Programme</th><th>Cette semaine</th><th>Dernière séance</th><th>Dernier ressenti</th><th><span class="sr">Ouvrir</span></th></tr></thead>
+                  <tbody id="pv-rows"></tbody>
+                </table>
+              </div>
+              <div class="pd-foot" id="pv-foot"></div>
             </section>
+           </div>
+           <div id="pd-fiche" hidden></div>
           </div>
-          <aside class="pv-side"><section class="pv-invite" id="pv-invite"></section><section class="pv-shop" id="pv-shop"></section></aside>
         </div>
+        <div class="pd-scrim" id="pd-scrim" hidden></div>
+        <aside class="pd-drawer" id="pd-drawer" hidden aria-label="Fiche client"></aside>
       </section>
     </main>
 
@@ -269,6 +294,10 @@
       <footer class="dialog-actions"><button type="button" class="btn btn--ghost-ink close">Annuler</button><button class="btn btn--ink">Enregistrer</button></footer>
     </form>
   </dialog>
+  <dialog id="pv-invite-dlg" aria-label="Inviter un client"><div class="pv-invite" id="pv-invite"></div></dialog>
+  <dialog id="pe-dlg" class="pe-dlg" aria-label="Programme du client"><div class="pe" id="pe"></div></dialog>
+  <dialog id="offer-dlg" aria-label="Offre de suivi"><div id="offer-body" class="of"></div></dialog>
+  <dialog id="rv-dlg" aria-label="Laisser un avis"><div id="rv-body"></div></dialog>
   <dialog id="pro-dialog" aria-label="Profil du pro"><div id="pro-dialog-body"></div></dialog>
   <dialog id="consent" aria-label="Partage avec un professionnel"><form id="consent-form"></form></dialog>
   <div class="toast" id="toast" role="status"></div>
