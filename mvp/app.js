@@ -1092,7 +1092,7 @@ const eur = v => new Intl.NumberFormat("fr-FR", { style: "currency", currency: "
 function walletTx() {
   const day = 864e5, now = Date.now();
   return [...(state.walletTx || []), ...DEMO_TX.map(t => ({ ...t, at: now + t.d * day }))].map(t => t.kind === "pay"
-    ? { ...t, net: Math.round(t.gross * (100 - t.fee)) / 100, pending: now - t.at < HOLD_DAYS * day, freeAt: t.at + HOLD_DAYS * day } : t).sort((a, b) => b.at - a.at);
+    ? { ...t, net: t.gross, pending: now - t.at < HOLD_DAYS * day, freeAt: t.at + HOLD_DAYS * day } : t).sort((a, b) => b.at - a.at);
 }
 function walletCredit(who, n, gross) { (state.walletTx = state.walletTx || []).unshift({ kind: "pay", who, n, gross, fee: feeRate(), at: Date.now() }) }
 function walletSums() {
@@ -1108,14 +1108,14 @@ function renderWallet() {
       ${pend ? `<p class="wl-pend"><b>${eur(pend)}</b> en attente${next ? ` · ${eur(next.net)} disponibles le ${dd(next.freeAt)}` : ""}</p>` : ""}
       <div class="wl-act"><button class="btn btn--ink" data-wl-out ${avail > 0 ? "" : "disabled"}>Transférer vers mon compte</button><span>vers ${IBAN}</span></div>
       <details class="fi-more wl-how"><summary>Comment ça marche</summary>
-        <ul><li>Quand un client paie son programme, le montant arrive ici, moins la commission de ton niveau (${feeRate()} % aujourd’hui).</li>
+        <ul><li>Quand un client paie son programme, le montant arrive ici.</li>
         <li>Il reste en attente ${HOLD_DAYS} jours, le temps qu’un éventuel problème soit signalé, puis il devient disponible.</li>
         <li>Tu transfères ton solde disponible quand tu veux, sans frais. Le virement arrive en 1 à 3 jours ouvrés.</li></ul></details>
     </header>
     <section class="fi-sec"><h2>Mouvements</h2>
       <ul class="wl-list">${tx.map(t => t.kind === "pay" ? `<li>
         <span class="wl-ic is-in" aria-hidden="true">${ic("arrow", "ic--down")}</span>
-        <div><b>${t.who}</b><small>${t.n} séances · ${eur(t.gross)} − ${t.fee} % de commission</small></div>
+        <div><b>${t.who}</b><small>${t.n} séances</small></div>
         <div class="wl-r"><b class="is-in">+${eur(t.net)}</b><small>${t.pending ? `<span class="wl-tag">En attente</span>` : dd(t.at)}</small></div></li>`
       : `<li><span class="wl-ic" aria-hidden="true">${ic("arrow", "ic--up")}</span><div><b>Virement vers ton compte</b><small>${IBAN}</small></div><div class="wl-r"><b>−${eur(t.amount)}</b><small>${dd(t.at)}</small></div></li>`).join("")}</ul></section>`;
 }
