@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lyftu — Mémo technique</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Ccircle cx='5' cy='5' r='5' fill='%231cec84'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Outfit;src:url(../fonts/outfit-regular.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:Outfit;src:url(../fonts/outfit-medium.woff) format("woff");font-weight:500;font-display:swap}
+@font-face{font-family:Outfit;src:url(../fonts/outfit-semibold.woff) format("woff");font-weight:600;font-display:swap}
+@font-face{font-family:Outfit;src:url(../fonts/outfit-bold.woff) format("woff");font-weight:700;font-display:swap}
+:root{--ink:#0b0c0b;--paper:#f6f7f4;--line:#dde1dc;--soft:#4a514c;--muted:#6b726d;--green:#1cec84;--green-text:#0a8a4a}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;font-family:Outfit,system-ui,sans-serif;font-size:17px;line-height:1.6;color:var(--ink);-webkit-font-smoothing:antialiased}
+main{max-width:860px;margin:0 auto;padding:72px 28px 96px}
+a{color:inherit;text-decoration-color:var(--green);text-decoration-thickness:2px;text-underline-offset:3px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--ink);padding-bottom:18px;margin-bottom:56px;font-size:14px;color:var(--muted)}
+.top b{color:var(--ink);font-weight:700;letter-spacing:-.01em;font-size:18px}
+.kicker{font-size:13px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--green-text);margin:0 0 18px}
+h1{font-size:clamp(44px,7vw,76px);line-height:.98;letter-spacing:-.035em;font-weight:700;margin:0 0 28px}
+.lead{font-size:21px;line-height:1.5;color:var(--soft);max-width:680px;margin:0 0 64px}
+section{display:grid;grid-template-columns:200px 1fr;gap:12px 40px;padding:40px 0;border-top:1px solid var(--line)}
+section>h2{font-size:15px;font-weight:600;letter-spacing:.02em;margin:4px 0 0;position:relative;padding-left:22px}
+section>h2 span{position:absolute;left:0;color:var(--green-text)}
+section>div>:first-child{margin-top:0}
+h3{font-size:18px;font-weight:600;margin:28px 0 8px}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 14px;padding-left:20px}
+li{margin:0 0 8px}
+li::marker{color:var(--green-text);font-weight:600}
+strong{font-weight:600}
+.todo{display:inline-block;font-size:13px;font-weight:600;padding:1px 9px;border-radius:999px;background:#fff3c4;color:#6b5400}
+.table{overflow-x:auto;margin:6px 0 18px}
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.5}
+th{text-align:left;font-weight:600;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:0 14px 10px 0;border-bottom:1px solid var(--ink)}
+td{vertical-align:top;padding:14px 14px 14px 0;border-bottom:1px solid var(--line)}
+td:first-child{font-weight:600;white-space:nowrap}
+td.pick{font-weight:600}
+td.pick::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:8px;vertical-align:1px}
+.note{border-left:3px solid var(--green);padding:4px 0 4px 18px;margin:18px 0;color:var(--soft)}
+.concl{background:var(--ink);color:#f2f4f1;border-radius:18px;padding:28px 30px;margin-top:22px}
+.concl p{margin:0}
+.concl strong{color:var(--green)}
+footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--ink);font-size:14px;color:var(--muted);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media (max-width:720px){main{padding:44px 20px 72px}section{grid-template-columns:1fr}.lead{font-size:19px;margin-bottom:40px}td:first-child{white-space:normal}}
+@media print{body{font-size:12.5px}main{padding:0;max-width:none}h1{font-size:40px}.lead{font-size:15px;margin-bottom:24px}section{padding:18px 0;grid-template-columns:150px 1fr;break-inside:avoid-page}.concl{background:none;color:var(--ink);border:1px solid var(--ink)}.concl strong{color:var(--ink)}.todo{border:1px solid #6b5400}}
+.gantt{margin:10px 0 18px;font-size:14px}
+.g-row,.g-axis{display:grid;grid-template-columns:170px 1fr;align-items:center;gap:14px;padding:5px 0}
+.g-row span{color:var(--soft)}
+.g-row i{display:block;height:14px;border-radius:999px;background:#8fd1b0;margin-left:calc((var(--s) - 1)/16*100%);width:calc((var(--e) - var(--s))/16*100%)}
+.g-row i.hl{background:var(--green)}
+.g-axis div{position:relative;height:18px;border-top:1px solid var(--line)}
+.g-axis b{position:absolute;left:calc((var(--s) - 1)/16*100%);top:4px;font-weight:500;font-size:12px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:8px 0 18px}
+.kpis div{border-top:2px solid var(--ink);padding-top:10px}
+.kpis b{display:block;font-size:40px;line-height:1;font-weight:700;letter-spacing:-.03em}
+.kpis span{font-size:14px;color:var(--muted)}
+@media (max-width:720px){.g-row,.g-axis{grid-template-columns:120px 1fr}.kpis b{font-size:30px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><b>Lyftu</b><span>Challenge Lean Startup&nbsp;· MyDigitalSchool&nbsp;· décembre 2026</span></div>
+
+  <p class="kicker">Mémo technique</p>
+  <h1>Ce qu’il faut construire, et avec quoi.</h1>
+  <p class="lead">Lyftu relie des sportifs en reprise à des professionnels vérifiés et garde le pro dans la boucle entre deux rendez-vous. Pour la V1&nbsp;: une PWA sur un VPS OVH à 7,21 € HT/mois, 41,83 € HT pour tester sur 4 mois, et aucune donnée de santé réelle tant que l’hébergement HDS n’est pas en place. Le MVP prototypé est en ligne sur <a href="/mvp/">lyftu.edouardmouret.fr/mvp</a>.</p>
+
+  <section>
+    <h2><span>01</span>Objectifs</h2>
+    <div>
+      <ul>
+        <li><strong>Vendre.</strong> Le sportif achète un suivi auprès d’un pro, payé dans l’app. Côté pro&nbsp;: abonnements Classic, Premium et SuperPremium (300 / 420 / 480 € HT/an, testés dans le MVP), commission sur le coaching vendu (10 %, à tester) et profils sponsorisés.</li>
+        <li><strong>Créer une communauté.</strong> Séries de séances, niveaux et badges, récap annuel partageable.</li>
+        <li><strong>Obtenir de la data.</strong> Séances faites, ressenti, complétion des programmes, demandes par sport et par ville&nbsp;: pour que le pro ajuste, et pour piloter l’offre.</li>
+      </ul>
+      <h3>Objectifs quantitatifs</h3>
+      <p><strong>1 000 inscrits en an 1</strong>, acquis via les clients des professionnels (hypothèse de travail). L’infrastructure est dimensionnée sur ce scénario médian.</p>
+      <div class="table"><table>
+        <thead><tr><th>Scénario</th><th>Pros actifs</th><th>Clients par pro</th><th>Inscrits</th></tr></thead>
+        <tbody>
+          <tr><td>Bas</td><td>25</td><td>10</td><td>250</td></tr>
+          <tr><td>Médian</td><td>50</td><td>20</td><td>1 000</td></tr>
+          <tr><td>Haut</td><td>100</td><td>25</td><td>2 500</td></tr>
+        </tbody>
+      </table></div>
+      <p>Charge visée&nbsp;: pic à 18 h (sortie du travail, début des séances). Tests à 20 connexions simultanées en bêta, 100 au lancement, 200 en test de stress. Ce sont des objectifs de test, pas des mesures.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span>02</span>Périmètre</h2>
+    <div class="table"><table>
+      <thead><tr><th>Sujet</th><th>Choix à ce stade</th></tr></thead>
+      <tbody>
+        <tr><td>Supports</td><td>PWA&nbsp;: accessible dès le premier jour depuis le navigateur, sans installation obligatoire, sur iOS, Android, Windows et macOS. Mobile d’abord pour le sportif, ordinateur pour le tableau de bord du pro.</td></tr>
+        <tr><td>Langues</td><td>Français uniquement au lancement.</td></tr>
+        <tr><td>Paiement</td><td>Stripe, en mode test pendant le MVP et la bêta. Paiement réel seulement après validation contractuelle, sécurité et conformité.</td></tr>
+        <tr><td>Comptes</td><td>Sportif et pro. Pro vérifié avant d’apparaître&nbsp;: BPJEPS ou carte pro d’éducateur sportif, numéro ADELI pour les ostéopathes.</td></tr>
+        <tr><td>Notifications</td><td>Dans l’app&nbsp;; e-mails transactionnels via Brevo (offre gratuite, 300 envois/jour).</td></tr>
+        <tr><td>Géolocalisation</td><td>Recherche par ville, sans suivi de position.</td></tr>
+        <tr><td>Hors connexion</td><td>Séance en cache dans la PWA pour s’entraîner en salle sans réseau.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2><span>03</span>Fonctionnel</h2>
+    <div>
+      <p>Quatre briques, testées dans le MVP prototypé&nbsp;:</p>
+      <ol>
+        <li><strong>Trouver</strong>&nbsp;: marketplace avec profils vérifiés, filtres, programmes, invitation des clients existants du pro.</li>
+        <li><strong>S’entraîner</strong>&nbsp;: vidéos des coachs, schémas animés, séries, répétitions, chronomètre et repos.</li>
+        <li><strong>Suivre</strong>&nbsp;: historique, progression, tableau de bord du pro, retours et ajustements du programme.</li>
+        <li><strong>Souscrire</strong>&nbsp;: abonnements de coaching et paiements, en mode test.</li>
+      </ol>
+      <h3>Arborescence</h3>
+      <ul>
+        <li><strong>Sportif</strong>&nbsp;: connexion, accueil (prochaine séance, série), activités, trouver un pro, profil (mes pros, niveau, récap).</li>
+        <li><strong>Pro</strong>&nbsp;: demandes reçues, clients et bilans, ma fiche, portefeuille, abonnement.</li>
+        <li><strong>Landing</strong>&nbsp;: choix sportif ou pro, problème, promesse, captures, pros vérifiés, témoignages, inscription à la bêta.</li>
+      </ul>
+      <h3>Back-office</h3>
+      <p>Pour l’équipe&nbsp;: valider ou suspendre les pros, modérer avis et fiches, suivre paiements et litiges, lire les indicateurs (inscriptions, demandes, conversions). Livré avec la brique paiement, semaines 9 à 10.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span>04</span>Technique</h2>
+    <div>
+      <h3>POC réalisé</h3>
+      <ul>
+        <li>MVP prototypé en ligne&nbsp;: parcours demande → offre → paiement complet, données fictives, trois comptes de démo.</li>
+        <li>Paiement Stripe Checkout fonctionnel de bout en bout en mode test, via un petit serveur Node.js qui refuse toute clé de production.</li>
+        <li>Déjà hébergé sur un VPS (nginx, pm2)&nbsp;: le choix d’infrastructure est éprouvé à petite échelle.</li>
+      </ul>
+      <p class="note">Enseignement&nbsp;: le parcours tient en front. Il manque pour la V1 une API et une base de données pour les vrais comptes et l’échange sportif ↔ pro.</p>
+
+      <h3>Hébergement</h3>
+      <div class="table"><table>
+        <thead><tr><th>Offre</th><th>Prix HT/mois</th><th>Verdict</th></tr></thead>
+        <tbody>
+          <tr><td>OVH VPS 1</td><td>3,81 €</td><td>Trop juste pour API + base.</td></tr>
+          <tr><td>o2switch Grow</td><td>7,00 €</td><td>Mutualisé&nbsp;: moins adapté à une API et une base qu’on contrôle.</td></tr>
+          <tr><td>OVH VPS 2</td><td>7,21 €</td><td class="pick">Retenu&nbsp;: 4 vCPU / 8 Go.</td></tr>
+          <tr><td>OVH VPS 3</td><td>10,40 €</td><td>Marge non nécessaire en an 1.</td></tr>
+          <tr><td>OVH VPS 4</td><td>19,96 €</td><td>Palier suivant si la charge l’exige.</td></tr>
+        </tbody>
+      </table></div>
+      <p>Le VPS permet de contrôler l’API, la base et les déploiements. À prévoir autour&nbsp;: sauvegardes, stockage des vidéos (OVH Public Cloud), e-mails et surveillance. Tarifs relevés sur ovhcloud.com et o2switch.fr, à reconfirmer&nbsp;; offres hors HDS.</p>
+
+      <h3>Données et santé</h3>
+      <ul>
+        <li><strong>Collecte</strong>&nbsp;: profil (sport, objectif, ville), demandes, séances, ressenti, avis. Paiements chez Stripe&nbsp;: aucune donnée de carte chez Lyftu.</li>
+        <li><strong>Stockage</strong>&nbsp;: base relationnelle sur le VPS&nbsp;; vidéos et justificatifs dans un stockage objet.</li>
+        <li><strong>Open data</strong>&nbsp;: annuaire santé de l’État (RPPS / ADELI) pour vérifier les ostéopathes.</li>
+        <li><strong>Santé</strong>&nbsp;: la bêta n’utilise que des données fictives. Avant toute donnée de santé réelle&nbsp;: RGPD, habilitations, chiffrement, sauvegardes, audit, vérification du périmètre HDS (Hébergement de Données de Santé) et devis dédié. Provision indicative 300 à 600 € HT/mois, hors budget MVP.</li>
+      </ul>
+
+      <h3>API et sécurité</h3>
+      <ul>
+        <li><strong>À créer</strong>&nbsp;: l’API de Lyftu (comptes, demandes, offres, séances, bilans), servie depuis le VPS.</li>
+        <li><strong>Existantes</strong>&nbsp;: Stripe (paiement, reversement aux pros, abonnements), Brevo (e-mails), annuaire santé.</li>
+        <li><strong>Sécurité</strong>&nbsp;: HTTPS, pare-feu, scan OWASP ZAP et tests internes.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2><span>05</span>Budget et planning</h2>
+    <div>
+      <p><strong>41,83 € HT pour tester</strong> le MVP et la bêta sur 4 mois, temps de travail exclu. 0 € de licences supplémentaires.</p>
+      <div class="table"><table>
+        <thead><tr><th>Poste</th><th>Calcul</th><th>Montant HT</th></tr></thead>
+        <tbody>
+          <tr><td>VPS 2</td><td>4 × 7,21 €</td><td>28,84 €</td></tr>
+          <tr><td>Stockage</td><td>4 × 2 €</td><td>8,00 €</td></tr>
+          <tr><td>Domaine .fr</td><td>1 an</td><td>4,99 €</td></tr>
+          <tr><td>Total</td><td></td><td><strong>41,83 €</strong></td></tr>
+          <tr><td>Réserve imprévus</td><td>non dépensée si inutile</td><td>50,00 €</td></tr>
+          <tr><td>Enveloppe avec réserve</td><td></td><td><strong>91,83 €</strong></td></tr>
+        </tbody>
+      </table></div>
+      <p>Hors audit externe, marketing et données de santé. Travail valorisé, non déboursé&nbsp;: 60 jours × 350 € = 21 000 €.</p>
+      <h3>16 semaines, un développeur à temps plein</h3>
+      <div class="gantt" role="img" aria-label="Planning sur 16 semaines">
+        <div class="g-row"><span>Conception</span><i style="--s:1;--e:2"></i></div>
+        <div class="g-row"><span>Comptes / marketplace</span><i style="--s:2;--e:5"></i></div>
+        <div class="g-row"><span>Programmes / séances</span><i style="--s:5;--e:9"></i></div>
+        <div class="g-row"><span>Paiement / admin</span><i style="--s:9;--e:11"></i></div>
+        <div class="g-row"><span>Alpha / sécurité</span><i style="--s:11;--e:13"></i></div>
+        <div class="g-row"><span>Bêta fermée</span><i class="hl" style="--s:13;--e:17"></i></div>
+        <div class="g-axis"><span></span><div><b style="--s:1">S1</b><b style="--s:4">S4</b><b style="--s:8">S8</b><b style="--s:12">S12</b><b style="--s:16">S16</b></div></div>
+      </div>
+      <p>Bêta fermée&nbsp;: 110 testeurs (100 sportifs, 10 pros) pendant 4 semaines, données fictives uniquement. S1 prise en main, S2 séances, S3 suivi, S4 bilan.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span>06</span>Go / no-go</h2>
+    <div>
+      <p>Seuils fixés avant la bêta, pas des résultats obtenus&nbsp;:</p>
+      <div class="kpis">
+        <div><b>95 %</b><span>parcours réussis</span></div>
+        <div><b>80 %</b><span>satisfaction</span></div>
+        <div><b>0</b><span>faille critique</span></div>
+      </div>
+      <p>Et&nbsp;: 50 % des sportifs et 60 % des pros encore actifs en semaine 4&nbsp;; API p95 ≤ 600 ms&nbsp;; disponibilité ≥ 99,5 %&nbsp;; erreurs serveur &lt; 1 %.</p>
+      <ul>
+        <li><strong>Si ça fonctionne</strong>&nbsp;: lancer le suivi sportif après contrôles&nbsp;; paiement réel après validation contractuelle, sécurité et conformité.</li>
+        <li><strong>Bug ou charge</strong>&nbsp;: corriger et retester (50 à 300 € de plus).</li>
+        <li><strong>Faible usage</strong>&nbsp;: revoir le parcours (100 à 500 €).</li>
+        <li><strong>Refus de payer</strong>&nbsp;: tester un autre modèle, puis décider du pivot.</li>
+      </ul>
+      <div class="concl"><p><strong>Conclusion.</strong> PWA, VPS OVH 2 (4 vCPU / 8 Go), stockage OVH Public Cloud, Stripe pour l’argent, Brevo pour les e-mails&nbsp;: 41,83 € HT pour 4 mois de test. Données fictives jusqu’à la mise en place d’un hébergement HDS, budgété à part.</p></div>
+    </div>
+  </section>
+
+  <footer><span>Lyftu&nbsp;· Mémo technique</span><span>Sources&nbsp;: ovhcloud.com, o2switch.fr, brevo.com, zaproxy.org&nbsp;· prix relevés en décembre 2026, à reconfirmer</span></footer>
+</main>
+</body>
+</html>
