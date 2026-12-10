@@ -1964,3 +1964,70 @@ html[data-theme=dark] .theme-toggle .sun{opacity:0;transform:rotate(-90deg) scal
 /* bulle des badges : sous l'icône pour ne pas masquer le titre */
 .pf-tip{top:calc(100% + 8px);bottom:auto;transform:translate(-50%,-4px)}
 .pf-tip::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:var(--ink)}
+
+/* ---------- Icônes de la DA (sprite #i-…) ---------- */
+.ic{display:inline-block;flex:none;width:1em;height:1em;vertical-align:-.14em;fill:currentColor!important;stroke:none!important;overflow:visible}
+.ic--prev{transform:scaleX(-1)}
+.ic--up{transform:rotate(-90deg)}
+.ic--down{transform:rotate(90deg)}
+.ic--go{width:1.35em;height:1.35em;margin-left:.3em;vertical-align:-.3em;transition:transform .3s var(--ease)}
+.btn:hover .ic--go,.link:hover .ic--go{transform:translateX(3px)}
+.icon-btn .ic,.pdx-close .ic,.pl-btn .ic{width:15px;height:15px}
+.pl-btn .ic{width:14px;height:14px}
+.tabbar .ic{width:22px;height:22px}
+.tabbar .tab-play .ic{width:20px;height:20px;margin-left:2px}
+.pd-nav .ic{width:18px;height:18px}
+.pd-search .ic{width:16px;height:16px;color:var(--muted)}
+.btn--play .ic{width:16px;height:16px}
+.cal-nav .ic,.pro-nav .ic{width:12px;height:12px}
+.mk-pager .ic,.pd-pager .ic{width:11px;height:11px}
+.pe-tools .ic{width:12px;height:12px}
+.wl-ic .ic{width:19px;height:19px}
+.st-actions .ic{width:17px;height:17px}
+
+/* ---------- Streak : badge flamme qui grandit chaque semaine ---------- */
+.streak{--fc:#8f918c;--glow:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(22px,4vw,48px);align-items:center;margin-bottom:clamp(30px,5vh,48px);padding:clamp(22px,3vw,34px);border-radius:16px;background:var(--white);box-shadow:0 0 0 1px var(--line)}
+.sk-spark{--fc:#defe5a;--glow:.28}
+.sk-flame{--fc:#ffb340;--glow:.42}
+.sk-blaze{--fc:#ff6a3d;--glow:.55}
+.sk-green{--fc:#1cec84;--glow:.65}
+.sk-legend{--fc:#defe5a;--glow:.8}
+.sk-badge{position:relative;display:grid;place-items:center;width:var(--sk,110px);height:var(--sk,110px);margin:10px;transition:width .6s var(--ease),height .6s var(--ease)}
+.sk-halo{position:absolute;inset:-34%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--fc) calc(var(--glow)*100%),transparent),transparent 72%);filter:blur(6px);pointer-events:none}
+.sk-disc{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 62%,color-mix(in srgb,var(--fc) calc(var(--glow)*38%),#1a1c1a) 0,#121412 58%,#0b0c0b 100%);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--fc) calc(18% + var(--glow)*50%),transparent),0 14px 30px -14px rgba(0,0,0,.6)}
+.streak .sk-badge .sk-ico{position:relative;width:58%;height:58%;margin-top:-6%;color:var(--fc);filter:drop-shadow(0 0 calc(var(--sk,110px)*.06*var(--glow)*2) var(--fc))}
+.sk-legend .sk-badge .sk-ico{fill:url(#flame-legend)!important}
+.sk-n{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);min-width:30px;padding:3px 10px;border-radius:999px;background:var(--fc);color:#121412;font-size:.85rem;font-weight:700;text-align:center;box-shadow:0 0 0 3px var(--white)}
+.sk-off .sk-n{background:#3a3c39;color:#d6d7d2}
+.sk-off .sk-badge .sk-ico{opacity:.55;filter:none}
+/* la flamme vit davantage à mesure que la streak grandit */
+.sk-flame .sk-badge .sk-ico,.sk-blaze .sk-badge .sk-ico,.sk-green .sk-badge .sk-ico,.sk-legend .sk-badge .sk-ico{animation:sk-flicker 2.6s ease-in-out infinite;transform-origin:50% 90%}
+.sk-blaze .sk-halo,.sk-green .sk-halo,.sk-legend .sk-halo{animation:sk-pulse 2.8s ease-in-out infinite}
+.sk-legend .sk-disc::after{content:"";position:absolute;inset:-5px;border-radius:50%;padding:2px;background:conic-gradient(from 0deg,#1cec84,#defe5a,#fffbd6,#1cec84);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:sk-spin 6s linear infinite}
+@keyframes sk-flicker{0%,100%{transform:scale(1) rotate(0)}30%{transform:scale(1.04,1.07) rotate(-1.5deg)}60%{transform:scale(.98,1.02) rotate(1deg)}}
+@keyframes sk-pulse{0%,100%{opacity:.85;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes sk-spin{to{transform:rotate(1turn)}}
+.sk-body h2{margin:4px 0 10px;font-size:clamp(1.6rem,2.6vw,2.2rem);letter-spacing:-.03em}
+.sk-tier{color:color-mix(in srgb,var(--fc) 70%,var(--ink))}
+html[data-theme=dark] .sk-tier{color:var(--fc)}
+.sk-mult{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 8px;color:var(--muted);font-size:.9rem}
+.sk-pill{padding:5px 12px;border-radius:999px;background:#121412;color:var(--fc);font-weight:700;font-size:.85rem;box-shadow:0 0 calc(18px*var(--glow)) -2px var(--fc)}
+.sk-off .sk-pill{color:#d6d7d2}
+.sk-mult b{color:var(--ink)}
+.sk-next{margin:0 0 18px;font-size:.92rem;color:var(--ink-2)}
+.sk-weeks{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:440px;margin:0;padding:0;list-style:none}
+.sk-weeks li{display:grid;justify-items:center;gap:4px;color:var(--line-strong);opacity:.35}
+.sk-weeks li .ic{width:22px;height:22px}
+.sk-weeks li.is-on{opacity:1}
+.sk-weeks small{font-size:.66rem;color:var(--muted);white-space:nowrap}
+.sk-weeks li.is-now small{color:var(--ink);font-weight:600}
+.sk-c-spark{--wc:#b8d61f}.sk-c-flame{--wc:#ff9f1c}.sk-c-blaze{--wc:#ff5a2b}.sk-c-green{--wc:#12c56c}.sk-c-legend{--wc:#12c56c}
+html[data-theme=dark] .sk-c-spark{--wc:#defe5a}
+html[data-theme=dark] .sk-c-flame{--wc:#ffb340}
+html[data-theme=dark] .sk-c-blaze{--wc:#ff6a3d}
+html[data-theme=dark] .sk-c-green,html[data-theme=dark] .sk-c-legend{--wc:#1cec84}
+.sk-weeks li.is-on,.ig-stats .ig-flame{color:var(--wc,var(--ink))}
+.ig-stats .ig-flame{width:.85em;height:.85em;margin-right:4px;vertical-align:-.08em}
+.ig-stats .ig-flame.sk-c-off{color:var(--muted)}
+@media (max-width:640px){.streak{grid-template-columns:1fr;justify-items:center;text-align:center}.sk-mult{justify-content:center}.sk-weeks{margin:0 auto}}
+@media (prefers-reduced-motion:reduce){.streak .sk-ico,.streak .sk-halo,.sk-legend .sk-disc::after{animation:none!important}}
