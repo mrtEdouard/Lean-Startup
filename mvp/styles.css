@@ -2018,3 +2018,21 @@ svg.sp-ic{width:1.15em;height:1.15em;margin-right:.4em;vertical-align:-.2em}
 .acc-txt small{color:var(--muted);font-size:.82rem}
 #login-err:empty{display:none}
 [data-theme="dark"] .acc:has(input:checked){box-shadow:inset 0 0 0 2px var(--green);background:transparent}
+
+/* ---------- Soutien : Rémy Cabella ---------- */
+.amb{position:relative;isolation:isolate;display:flex;align-items:center;min-height:clamp(260px,30vw,340px);margin-top:clamp(70px,8vw,110px);padding:clamp(26px,4vw,54px);border-radius:12px;background:var(--green);color:var(--ink)}
+.amb-sq{position:absolute;z-index:-1;inset:0;width:100%;height:100%;color:rgba(255,255,255,.32);overflow:hidden;border-radius:12px;pointer-events:none}
+.amb-txt{position:relative;z-index:2;max-width:46%}
+.amb .label{color:rgba(23,23,23,.62);margin-bottom:14px}
+.amb h2{margin:0;font-family:var(--display);font-size:clamp(2.6rem,6vw,5.2rem);font-weight:700;line-height:.92;letter-spacing:-.04em}
+.amb-role{margin:14px 0 22px;font-size:1rem;color:rgba(23,23,23,.75)}
+.amb-tag{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;background:var(--ink);color:var(--white);font-size:.82rem;font-weight:500}
+.amb-tag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green);animation:amb-pulse 1.8s ease-in-out infinite}
+@keyframes amb-pulse{50%{opacity:.25}}
+.amb-pic{position:absolute;z-index:1;right:clamp(0px,3vw,40px);bottom:0;height:calc(100% + clamp(50px,6vw,90px));width:auto;max-width:62%;object-fit:contain;object-position:right bottom}
+@media (max-width:640px){
+  .amb{align-items:flex-start;min-height:560px;margin-top:40px;overflow:hidden}
+  .amb-txt{max-width:100%}
+  .amb-pic{right:-6px;height:54%;max-width:none}
+}
+@media (prefers-reduced-motion:reduce){.amb-tag::before{animation:none}}
