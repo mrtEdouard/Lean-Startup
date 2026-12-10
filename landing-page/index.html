@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lyftu — Le sport, après la pause.</title>
-<meta name="description" content="Lyftu relie les séances prescrites par votre coach ou votre kiné à ce que vous faites vraiment chez vous.">
+<title>Lyftu — Vos progrès comptent, nos pros aussi.</title>
+<meta name="description" content="Lyftu : retrouvez vos séances et faites-vous accompagner par des pros qualifiés et vérifiés. Pour les pros : un suivi de vos clients, même entre deux séances.">
 <meta name="theme-color" content="#0b0c0b">
 <script>try{const q=new URLSearchParams(location.search).get('profil'),a=q==='pro'||q==='sportif'?q:localStorage.getItem('lyftu-audience');document.documentElement.dataset.audience=a==='pro'?'pro':'sportif'}catch(e){document.documentElement.dataset.audience='sportif'}</script>
 <script>try{const s=localStorage.getItem('lyftu-theme');document.documentElement.dataset.theme=s||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
@@ -94,6 +94,14 @@ h3{font-family:var(--body);font-weight:600}
 
 /* Promesse */
 .promise h2{max-width:1100px}
+/* ---------- Nos avantages ---------- */
+.adv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,2vw,26px)}
+.adv-grid--two{grid-template-columns:repeat(2,1fr)}
+.adv{position:relative;background:var(--ink-2);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(26px,2.6vw,38px)}
+.adv i{display:grid;place-items:center;width:46px;height:46px;margin-bottom:clamp(28px,4vw,48px);border-radius:50%;background:var(--green);color:#0b0c0b;font-style:normal;font-weight:700;font-size:1.15rem}
+.adv h3{margin:0 0 10px;font-size:clamp(1.25rem,1.8vw,1.6rem);letter-spacing:-.02em}
+.adv p{margin:0;color:var(--muted);line-height:1.55}
+@media (max-width:860px){.adv-grid,.adv-grid--two{grid-template-columns:1fr}}
 .pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,2vw,26px);margin-top:clamp(48px,9vh,96px)}
 .pillar{background:var(--ink-2);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(24px,2.4vw,34px)}
 .pillar span{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#1cec841f;color:var(--green-text);font-weight:600;font-size:14px}
@@ -455,7 +463,7 @@ main{transition:opacity .22s ease}
 
 <nav class="nav wrap" aria-label="Navigation principale">
   <a class="brand" href="#top" aria-label="Lyftu, retour en haut"><svg viewBox="0 0 922 322"><use href="#logo"/></svg></a>
-  <div class="links"><a href="#probleme">Le problème</a><a href="#solution">La solution</a><a href="#preuves">Le marché</a><a href="#pro">Professionnels</a></div>
+  <div class="links"><a href="#probleme">Le problème</a><a href="#solution">La solution</a><a href="#promesse">La promesse</a><a href="#avantages">Nos avantages</a></div>
   <div class="nav-right">
     <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Passer en mode clair"><svg class="moon" viewBox="124 127 760 760" fill="currentColor" aria-hidden="true"><path d="M334.78,318.07c-114.32,155.13-60.71,373.74,111.64,459.47,79.11,39.27,175.12,42.21,256.47,7.62,0,0,0,58.94,0,58.94-33.2-15.06-64.01-34.98-91.21-58.8-109.49-93.74-154.19-252.72-108.05-389.23,32.17-99.62,110.15-182.83,207.45-220.88.03-.03,0,20.37.01,20.36-75.83-26.74-162.09-23.96-235.51,8.48-23.78,10.39-46.1,23.93-66.51,39.76-14.33,11.16-34.99,8.59-46.15-5.74-12.25-15.47-7.69-38.84,9.41-48.63,52.67-31.28,113.68-49.53,174.68-51.41,44.83-1.64,89.88,5.14,132.11,19.96,20.7,6.79,41.95,17.96,61.46,27.57,0,0-20.84,10.02-20.84,10.02-58.33,26.6-108.39,70.66-142.12,124.88-86.11,135.74-55.67,321.1,71.68,419.69,23.95,18.83,50.54,34.05,78.64,45.05,0,0,72.79,28.48,72.79,28.48,0,0-72.79,30.46-72.8,30.46-37.35,15.98-77.37,25.85-117.88,28.98-165.42,14.61-327.23-90.08-382.09-246.81,0,0-4.95-14.49-4.95-14.49-.84-2.92-4.57-15.75-5.27-18.41-1.34-5.79-3.09-12.87-4.32-18.66-21.29-102.86,2.41-213.64,65.01-298.22,29.06-36.47,82.61,3.06,56.33,41.56h0Z"/></svg><svg class="sun" viewBox="131 149 720 720" fill="currentColor" aria-hidden="true"><path d="M343.53,218.77c184.13-107.07,421.28-7.48,477.92,197.18,33.94,118.52-4.02,252.23-95.02,335.58-124.81,118.27-327.17,121.14-456.45,7.93-81.53-69.49-126.95-175.54-121.19-282.61,2.02-42.86,12.07-85.35,29.37-124.65,8.72-19.68,19.21-38.61,31.29-56.48,30.51-41.44,91.28-.3,64.2,43.4-20.35,27.66-35.82,58.91-44.85,92.13-28.32,99.99,4.42,212.84,81.52,282.73,77.21,72.81,195.49,95.71,294.91,58.69,140.89-50.41,221.36-203.68,185.65-348.75-46.66-193.68-267.11-289.76-442.14-195.78-6.24,3.12-11.13-5.7-5.22-9.37h0Z"/></svg></button>
     <a class="btn small" href="#beta">Rejoindre la bêta</a>
@@ -469,12 +477,10 @@ main{transition:opacity .22s ease}
     <div class="menu-head"><svg viewBox="0 0 922 322" aria-label="Lyftu"><use href="#logo"/></svg></div>
     <nav class="menu-links" aria-label="Sections">
       <a href="#probleme"><small>01</small>Le problème</a>
-      <a href="#promesse"><small>02</small>La promesse</a>
-      <a href="#solution"><small>03</small>La solution</a>
-      <a href="#preuves"><small>04</small>Le marché</a>
-      <a href="#concurrents"><small>05</small>La concurrence</a>
-      <a href="#avis"><small>06</small>Les avis</a>
-      <a href="#pro"><small>07</small>Professionnels</a>
+      <a href="#solution"><small>02</small>La solution</a>
+      <a href="#promesse"><small>03</small>La promesse</a>
+      <a href="#avantages"><small>04</small>Nos avantages</a>
+      <a href="#beta"><small>05</small>Rejoindre la bêta</a>
     </nav>
     <div class="menu-foot">
       <div class="audience audience-menu"><span class="audience-label">Je suis un</span>
@@ -494,7 +500,7 @@ main{transition:opacity .22s ease}
   <div class="aura" id="aura" aria-hidden="true"></div>
   <div class="hero-inner">
     <h1 class="reveal"><span class="sr-only">Lyftu</span><svg viewBox="0 0 922 322" aria-hidden="true"><use href="#logo"/></svg></h1>
-    <p class="slogan reveal" style="--d:2">Le sport, <b>après la pause.</b></p>
+    <p class="slogan reveal" style="--d:2">Vos progrès comptent, <b>nos pros aussi.</b></p>
     <div class="audience reveal" style="--d:3">
       <span class="audience-label">Je suis un</span>
       <div class="switch" role="radiogroup" aria-label="Je suis un">
@@ -503,7 +509,7 @@ main{transition:opacity .22s ease}
         <button type="button" role="radio" aria-checked="false" data-audience="pro">professionnel</button>
       </div>
     </div>
-    <p class="audience-line reveal" style="--d:4"><span data-for="sportif">Retrouvez vos séances et gardez le lien avec votre coach ou votre kiné.</span><span data-for="pro">Suivez vos patients et vos clients, même entre deux séances.</span></p>
+    <p class="audience-line reveal" style="--d:4"><span data-for="sportif">Retrouvez vos séances et faites-vous accompagner par nos pros qualifiés.</span><span data-for="pro">Suivez vos clients, même entre deux séances.</span></p>
   </div>
   <a class="scroll-hint" href="#probleme">Découvrir<i></i></a>
 </header>
@@ -513,37 +519,23 @@ main{transition:opacity .22s ease}
     <div class="split">
       <div>
         <p class="kicker reveal">Le problème</p>
-        <h2 class="reveal" style="--d:1"><span data-for="sportif">Entre deux séances, on décroche.</span><span data-for="pro">Entre deux séances, vous perdez le fil.</span></h2>
-        <p class="lead reveal" style="--d:2"><span data-for="sportif">Votre coach ou votre kiné vous donne un programme. Puis vous rentrez chez vous avec une feuille, une vidéo reçue par message ou quelques notes… et la motivation retombe.</span><span data-for="pro">Vous préparez un programme, vous l'envoyez en PDF ou par message… puis plus rien jusqu'au prochain rendez-vous. Impossible de savoir s'il est vraiment suivi.</span></p>
+        <h2 class="reveal" style="--d:1"><span data-for="sportif">Sans suivi, la motivation s'essouffle.</span><span data-for="pro">Des contacts, mais peu de vrais prospects.</span></h2>
+        <p class="lead reveal" style="--d:2"><span data-for="sportif">Entre deux séances, personne ne voit vos efforts. Sans retour ni objectif à tenir, on repousse une séance, puis deux… et on finit par décrocher.</span><span data-for="pro">Beaucoup de curieux, peu de demandes prêtes à s'engager. Trouver des clients motivés vous prend un temps que vous préféreriez passer à les accompagner.</span></p>
       </div>
       <div>
-        <div class="stat reveal"><span>Jusqu'à</span><strong>70 %</strong><p>des patients ne suivent pas leur programme d'exercices à domicile.</p><small class="source">Source : Essery et al., <i>Disability and Rehabilitation</i>, 2016 (revue systématique).</small></div>
+        <div class="stat reveal" data-for="sportif"><span>Jusqu'à</span><strong>70 %</strong><p>des patients ne suivent pas leur programme d'exercices à domicile.</p><small class="source">Source : Essery et al., <i>Disability and Rehabilitation</i>, 2016 (revue systématique).</small></div>
+        <div class="stat reveal" data-for="pro"><span>Plus de 2 pros sur 3</span><strong>70 %</strong><p>des pros du sport estiment manquer de vrais prospects, tièdes ou chauds.</p><small class="source">Source : à compléter.</small></div>
         <ul class="pains" data-for="sportif">
-          <li class="reveal" style="--d:1"><div><b>Un programme qui s'éparpille</b>Papier, PDF, captures d'écran : rien n'est au même endroit.</div></li>
-          <li class="reveal" style="--d:2"><div><b>Un geste dont on doute</b>Seul chez soi, difficile de savoir si l'on fait bien le mouvement.</div></li>
-          <li class="reveal" style="--d:3"><div><b>Un professionnel sans nouvelles</b>Jusqu'au prochain rendez-vous, il ne sait pas comment ça se passe.</div></li>
+          <li class="reveal" style="--d:1"><div><b>Personne pour vous suivre</b>Votre pro n'a pas de nouvelles jusqu'au prochain rendez-vous.</div></li>
+          <li class="reveal" style="--d:2"><div><b>Des progrès invisibles</b>Sans bilan, difficile de voir le chemin parcouru.</div></li>
+          <li class="reveal" style="--d:3"><div><b>Une motivation qui retombe</b>Sans rappel ni objectif, les séances sautent une à une.</div></li>
         </ul>
         <ul class="pains" data-for="pro">
-          <li class="reveal" style="--d:1"><div><b>Des programmes dispersés</b>PDF, messages, vidéos : rien n'est centralisé, ni pour vous ni pour vos clients.</div></li>
-          <li class="reveal" style="--d:2"><div><b>Aucune visibilité</b>Vous ne savez pas ce qui a été fait, ni comment ça s'est passé.</div></li>
-          <li class="reveal" style="--d:3"><div><b>Des ajustements trop tardifs</b>Les difficultés se découvrent seulement au rendez-vous suivant.</div></li>
+          <li class="reveal" style="--d:1"><div><b>Des contacts peu qualifiés</b>Beaucoup de demandes qui ne donnent pas suite.</div></li>
+          <li class="reveal" style="--d:2"><div><b>Une acquisition qui prend du temps</b>Bouche-à-oreille, réseaux, relances : chaque client se gagne à la main.</div></li>
+          <li class="reveal" style="--d:3"><div><b>Des clients qui décrochent</b>Sans suivi entre deux séances, ils finissent par ne plus revenir.</div></li>
         </ul>
       </div>
-    </div>
-  </section>
-
-  <section class="promise wrap" id="promesse">
-    <p class="kicker reveal">La promesse</p>
-    <h2 class="reveal" style="--d:1"><span data-for="sportif">Votre programme dans la poche.<br><em>Votre pro dans la boucle.</em></span><span data-for="pro">Vos programmes chez eux.<br><em>Leurs retours chez vous.</em></span></h2>
-    <div class="pillars" data-for="sportif">
-      <div class="pillar reveal" style="--d:1"><span>01</span><h3>Toujours le bon programme</h3><p>Les séances préparées par votre coach ou votre kiné, à jour, sur votre téléphone.</p></div>
-      <div class="pillar reveal" style="--d:2"><span>02</span><h3>Le bon geste, chez vous</h3><p>Chaque exercice expliqué pas à pas, avec chrono et compteur de répétitions.</p></div>
-      <div class="pillar reveal" style="--d:3"><span>03</span><h3>Un lien qui continue</h3><p>Après chaque séance, votre ressenti arrive chez votre professionnel.</p></div>
-    </div>
-    <div class="pillars" data-for="pro">
-      <div class="pillar reveal" style="--d:1"><span>01</span><h3>Créez en quelques minutes</h3><p>Des séances à partir de vos propres exercices, réutilisables d'un client à l'autre.</p></div>
-      <div class="pillar reveal" style="--d:2"><span>02</span><h3>Suivez l'assiduité</h3><p>Séances faites, répétitions, ressenti : tout remonte après chaque séance.</p></div>
-      <div class="pillar reveal" style="--d:3"><span>03</span><h3>Adaptez au bon moment</h3><p>Ajustez le programme dès qu'un client bloque, sans attendre le rendez-vous.</p></div>
     </div>
   </section>
 
@@ -551,12 +543,13 @@ main{transition:opacity .22s ease}
     <div class="split" data-for="sportif">
       <div>
         <p class="kicker reveal">La solution</p>
-        <h2 class="reveal" style="--d:1">Lyftu, l'appli de vos séances.</h2>
-        <p class="lead reveal" style="--d:2">Une application qui relie ce que prescrit votre professionnel à ce que vous faites vraiment chez vous. Essayez-la directement dans le téléphone.</p>
+        <h2 class="reveal" style="--d:1">Lyftu vous suit entre chaque séance.</h2>
+        <p class="lead reveal" style="--d:2">Un pro qualifié construit votre programme, et l'appli vous garde en mouvement jusqu'à la séance suivante.</p>
         <ol class="steps reveal" style="--d:3">
-          <li><span>01</span><div><b>Recevez</b>votre programme, préparé par votre coach ou votre kiné.</div></li>
-          <li><span>02</span><div><b>Réalisez</b>chaque exercice, guidé, avec chrono et répétitions.</div></li>
-          <li><span>03</span><div><b>Partagez</b>votre ressenti pour que le programme s'adapte.</div></li>
+          <li><span>01</span><div><b>Notifications en temps réel</b>Rappels de séance, messages et ajustements de votre pro, dès qu'ils arrivent.</div></li>
+          <li><span>02</span><div><b>Des pros vérifiés</b>Diplôme BPJEPS (ou numéro RPPS pour les kinés) contrôlé avant leur arrivée sur Lyftu.</div></li>
+          <li><span>03</span><div><b>Des bilans réguliers</b>Votre ressenti après chaque séance, pour que votre pro ajuste le programme.</div></li>
+          <li><span>04</span><div><b>Des récompenses</b>Points, niveaux et badges pour garder le rythme semaine après semaine.</div></li>
         </ol>
         <button class="btn reveal demo-start" style="--d:4" data-view="exercise">Essayer une séance <span class="arrow">↗</span></button>
         <small class="demo-note">Démonstration fictive, pas un programme de rééducation prescrit.</small>
@@ -568,12 +561,12 @@ main{transition:opacity .22s ease}
     <div class="split" data-for="pro">
       <div>
         <p class="kicker reveal">La solution</p>
-        <h2 class="reveal" style="--d:1">Lyftu, votre suivi entre deux séances.</h2>
-        <p class="lead reveal" style="--d:2">Un espace pour préparer vos programmes et suivre chaque client, relié à l'application de vos sportifs.</p>
+        <h2 class="reveal" style="--d:1">Un suivi approfondi, client par client.</h2>
+        <p class="lead reveal" style="--d:2">Avec nos offres, vous proposez à vos clients un suivi approfondi et régulier, y compris entre deux séances.</p>
         <ol class="steps reveal" style="--d:3">
-          <li><span>01</span><div><b>Créez</b>vos séances avec vos propres exercices.</div></li>
-          <li><span>02</span><div><b>Invitez</b>vos clients sur Lyftu en un lien.</div></li>
-          <li><span>03</span><div><b>Suivez</b>leurs retours et adaptez le programme.</div></li>
+          <li><span>01</span><div><b>Construisez</b>un programme sur mesure pour chaque client.</div></li>
+          <li><span>02</span><div><b>Suivez</b>ses séances, ses ressentis et ses bilans au fil des semaines.</div></li>
+          <li><span>03</span><div><b>Ajustez</b>au bon moment, sans attendre le prochain rendez-vous.</div></li>
         </ol>
         <a class="btn reveal" style="--d:4" href="#beta">Rejoindre la bêta pro <span class="arrow">↗</span></a>
         <small class="demo-note">Tableau de suivi de démonstration, données fictives.</small>
@@ -593,76 +586,34 @@ main{transition:opacity .22s ease}
     </div>
   </section>
 
-  <section class="market wrap" id="preuves">
-    <div class="head-row">
-      <div><p class="kicker reveal">Le marché</p><h2 class="reveal" style="--d:1">Un besoin qui existe déjà.</h2></div>
-      <p class="lead reveal" style="--d:2">Les pratiquants sont là, les professionnels aussi. Ce qui manque, c'est le lien entre les deux au quotidien.</p>
+  <section class="promise wrap" id="promesse">
+    <p class="kicker reveal">La promesse</p>
+    <h2 class="reveal" style="--d:1"><span data-for="sportif">Des pros qualifiés.<br><em>Vérifiés par nos soins.</em></span><span data-for="pro">x % de prospects chauds.<br><em>Pas des curieux.</em></span></h2>
+    <div class="pillars" data-for="sportif">
+      <div class="pillar reveal" style="--d:1"><span>01</span><h3>Des diplômes contrôlés</h3><p>Chaque pro est vérifié par notre équipe avant d'apparaître sur Lyftu : BPJEPS pour les coachs, RPPS pour les kinés.</p></div>
+      <div class="pillar reveal" style="--d:2"><span>02</span><h3>Un vrai accompagnement</h3><p>Votre programme, vos bilans et vos progrès au même endroit, suivis par un pro qui vous connaît.</p></div>
+      <div class="pillar reveal" style="--d:3"><span>03</span><h3>Une motivation qui tient</h3><p>Rappels, retours de votre pro et récompenses : de quoi ne pas lâcher entre deux séances.</p></div>
     </div>
-    <div class="figures">
-      <div class="figure reveal" style="--d:1"><strong>111 400</strong><p>kinésithérapeutes en activité en France.</p><small class="source">DREES, répertoire RPPS, 1<sup>er</sup> janvier 2026.</small></div>
-      <div class="figure reveal" style="--d:2"><strong>61 %</strong><p>des Français de 15 ans et plus font du sport chaque semaine.</p><small class="source">INJEP, Baromètre national des pratiques sportives 2025.</small></div>
-      <div class="figure reveal" style="--d:3"><strong>3 M+</strong><p>téléchargements de PhysiApp, l'application patient de Physitrack : les patients adoptent déjà ce type d'outil.</p><small class="source">Physitrack, 2026.</small></div>
+    <div class="pillars" data-for="pro">
+      <div class="pillar reveal" style="--d:1"><span>01</span><h3>Des demandes qualifiées</h3><p>Chaque sportif arrive avec son objectif, son sport et ses disponibilités.</p></div>
+      <div class="pillar reveal" style="--d:2"><span>02</span><h3>Des clients qui restent</h3><p>Le suivi régulier entre deux séances fidélise vos clients.</p></div>
+      <div class="pillar reveal" style="--d:3"><span>03</span><h3>Plus de temps pour coacher</h3><p>Moins de prospection, plus d'accompagnement.</p></div>
     </div>
   </section>
 
-  <section class="competition wrap" id="concurrents">
+  <section class="advantages wrap" id="avantages">
     <div class="head-row">
-      <div><p class="kicker reveal">La concurrence</p><h2 class="reveal" style="--d:1">Ce qui existe aujourd'hui.</h2></div>
-      <p class="lead reveal" style="--d:2">Les outils actuels sont pensés soit pour la santé, soit pour le fitness. Lyftu réunit le kiné et le coach autour du même pratiquant.</p>
+      <div><p class="kicker reveal">Nos avantages</p><h2 class="reveal" style="--d:1"><span data-for="sportif">Pourquoi choisir Lyftu.</span><span data-for="pro">Ce que Lyftu vous apporte.</span></h2></div>
+      <p class="lead reveal" style="--d:2"><span data-for="sportif">Un accompagnement de qualité, sans mauvaise surprise.</span><span data-for="pro">Plus de visibilité, et des clients qui viennent à vous.</span></p>
     </div>
-    <div class="compare-card reveal" style="--d:1">
-      <table class="compare">
-        <thead><tr><th scope="col"><span class="sr-only">Critère</span></th><th scope="col" class="is-lyftu"><svg viewBox="0 0 922 322" aria-label="Lyftu"><use href="#logo"/></svg></th><th scope="col">Physitrack<small>kinés, santé</small></th><th scope="col">Trainerize<small>coachs, fitness</small></th><th scope="col">Papier / PDF<small>+ messages</small></th></tr></thead>
-        <tbody>
-          <tr><td>Conçu pour les kinés</td><td class="is-lyftu yes">✓</td><td class="yes">✓</td><td class="no">—</td><td class="txt">Possible</td></tr>
-          <tr><td>Conçu pour les coachs</td><td class="is-lyftu yes">✓</td><td class="no">—</td><td class="yes">✓</td><td class="txt">Possible</td></tr>
-          <tr><td>Kiné et coach dans la même appli</td><td class="is-lyftu yes">✓</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
-          <tr><td>Exercices guidés sur téléphone</td><td class="is-lyftu yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">—</td></tr>
-          <tr><td>Retour du pratiquant au pro</td><td class="is-lyftu yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">—</td></tr>
-          <tr><td>Prix pour le professionnel</td><td class="is-lyftu txt">Bêta en test</td><td class="txt">dès 18,99 $/mois</td><td class="txt">gratuit (1 client), puis dès 10 $/mois</td><td class="txt">gratuit</td></tr>
-        </tbody>
-      </table>
+    <div class="adv-grid" data-for="sportif">
+      <div class="adv reveal" style="--d:1"><i aria-hidden="true">€</i><h3>Transparence financière</h3><p>Le prix de chaque pro est affiché avant toute demande. Pas de frais cachés.</p></div>
+      <div class="adv reveal" style="--d:2"><i aria-hidden="true">↗</i><h3>Accessible à tous</h3><p>Pas d'abonnement nécessaire : vous payez seulement le suivi que vous choisissez.</p></div>
+      <div class="adv reveal" style="--d:3"><i aria-hidden="true">★</i><h3>Confiance</h3><p>Avis, notes et diplômes de chaque pro, visibles avant de vous engager.</p></div>
     </div>
-    <p class="compare-note">Prix publics relevés en décembre 2026 sur les sites de Physitrack et de Trainerize.</p>
-  </section>
-
-  <section class="opinions wrap" id="avis">
-    <div class="head-row">
-      <div><p class="kicker reveal">Les avis</p><h2 class="reveal" style="--d:1">Ce qu'en disent les premiers utilisateurs.</h2></div>
-      <p class="lead reveal" style="--d:2">Les retours recueillis pendant nos entretiens avec des pratiquants et des professionnels.</p>
-    </div>
-    <div class="reviews">
-      <figure class="review reveal" style="--d:1"><span class="sample">EXEMPLE</span><blockquote>J'avais mes exercices sur une feuille que je perdais tout le temps. Là, tout est dans mon téléphone.</blockquote><figcaption><b>Prénom N.</b>Pratiquante en reprise après une blessure</figcaption></figure>
-      <figure class="review reveal" style="--d:2"><span class="sample">EXEMPLE</span><blockquote>Je vois enfin si mes patients font leurs exercices entre deux séances.</blockquote><figcaption><b>Prénom N.</b>Kinésithérapeute</figcaption></figure>
-      <figure class="review reveal" style="--d:3"><span class="sample">EXEMPLE</span><blockquote>Mes clients gardent le rythme même quand on ne se voit pas.</blockquote><figcaption><b>Prénom N.</b>Coach sportif</figcaption></figure>
-    </div>
-    <p class="reviews-note">Témoignages d'exemple, à remplacer par les verbatims des entretiens.</p>
-  </section>
-
-  <section class="pro wrap" id="pro">
-    <div class="split" data-for="sportif">
-      <div><p class="kicker reveal">Professionnels</p><h2 class="reveal" style="--d:1">Pour ceux qui accompagnent.</h2></div>
-      <div>
-        <p class="lead reveal" style="--d:1">Une seule plateforme pour vos programmes et le suivi de vos clients, y compris lorsque vous ne les voyez pas en personne.</p>
-        <ul class="checks">
-          <li class="reveal" style="--d:2">Créer des séances avec vos propres exercices.</li>
-          <li class="reveal" style="--d:3">Inviter vos clients sur Lyftu.</li>
-          <li class="reveal" style="--d:4">Consulter leurs retours et adapter le programme.</li>
-        </ul>
-        <button type="button" class="btn ghost reveal" style="--d:5" data-set-audience="pro" data-goto="#probleme">Voir l'espace professionnel <span class="arrow">↗</span></button>
-      </div>
-    </div>
-    <div class="split" data-for="pro">
-      <div><p class="kicker reveal">Vos sportifs</p><h2 class="reveal" style="--d:1">Et de leur côté&nbsp;?</h2></div>
-      <div>
-        <p class="lead reveal" style="--d:1">Vos clients retrouvent vos séances dans une appli simple, faite pour s'entraîner seul à la maison.</p>
-        <ul class="checks">
-          <li class="reveal" style="--d:2">Le programme que vous avez préparé, toujours à jour.</li>
-          <li class="reveal" style="--d:3">Chaque exercice guidé, avec chrono et répétitions.</li>
-          <li class="reveal" style="--d:4">Leur ressenti envoyé après chaque séance.</li>
-        </ul>
-        <button type="button" class="btn ghost reveal" style="--d:5" data-set-audience="sportif" data-goto="#solution">Voir l'appli sportif <span class="arrow">↗</span></button>
-      </div>
+    <div class="adv-grid adv-grid--two" data-for="pro">
+      <div class="adv reveal" style="--d:1"><i aria-hidden="true">◎</i><h3>Visibilité boostée</h3><p>Votre fiche mise en avant auprès des sportifs de votre ville et de votre discipline.</p></div>
+      <div class="adv reveal" style="--d:2"><i aria-hidden="true">+</i><h3>Acquisition de nouveaux clients</h3><p>Des demandes de suivi qualifiées arrivent directement dans votre espace pro.</p></div>
     </div>
   </section>
 
@@ -873,7 +824,7 @@ function build(){
   const secs=[...document.querySelectorAll('main>section')];
   /* Place libre entre deux sections : on mesure le bas du contenu précédent et le haut du contenu suivant
      (animations d'apparition neutralisées le temps de la mesure) pour que la boucle n'empiète sur aucun texte */
-  const CONTENT='h1,h2,h3,p,li,small,strong,.btn,.kicker,.stat,.figure,.pillar,.review,.compare-card,.device,.dash,.beta-card,table,.switch,.scroll-hint';
+  const CONTENT='h1,h2,h3,p,li,small,strong,.btn,.kicker,.stat,.figure,.pillar,.review,.compare-card,.device,.dash,.beta-card,.adv,table,.switch,.scroll-hint';
   document.documentElement.classList.add('measuring');
   const box=el=>{let a=1e9,b=-1e9;el.querySelectorAll(CONTENT).forEach(n=>{const rs=n.getClientRects();if(!rs.length)return;const r=n.getBoundingClientRect();if(!r.height)return;a=Math.min(a,r.top+scrollY);b=Math.max(b,r.bottom+scrollY)});return{a,b}};
   const blocks=[hero,...secs].map(box);
