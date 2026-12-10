@@ -1999,3 +1999,8 @@ body.is-pro .top-actions{grid-column:3}
 .pro-empty{align-content:center}
 .pro-nav[hidden]{display:none}
 .pro-share{display:inline-flex;align-items:center;white-space:nowrap}
+
+/* ---------- Icônes de sport ---------- */
+svg.sp-ic{width:1.15em;height:1.15em;margin-right:.4em;vertical-align:-.2em}
+.mk-sports li,.pf-tags li{display:inline-flex;align-items:center}
+.mk-sports svg.sp-ic{width:1em;height:1em;margin-right:.3em}

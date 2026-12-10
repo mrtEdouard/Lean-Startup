@@ -8,6 +8,8 @@ const sports = {
   other: { label: "Autre", short: "SPORT", metrics: [] },
   program: { label: "Séance Lyftu", short: "LYFTU", metrics: [] },
 };
+const SPORT_IC = { football: "s-football", rugby: "i-rugby", running: "s-running", strength: "s-strength", tennis: "s-tennis", other: "i-mat" };
+const sportIc = k => SPORT_IC[k] ? `<svg class="ico sp-ic" aria-hidden="true"><use href="#${SPORT_IC[k]}"/></svg>` : "";
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let state = load(), filter = "all", toastTimer;
@@ -474,7 +476,7 @@ document.addEventListener("click", e => {
 });
 function renderFilters() {
   const options = [["all", "Tout"], ["plan", "Programme de Jean"], ...state.profile.sports.map(s => [s, sports[s].label])];
-  $("#filters").innerHTML = options.map(([k, l]) => `<button class="filter ${filter === k ? "active" : ""}" data-filter="${k}">${l}</button>`).join("");
+  $("#filters").innerHTML = options.map(([k, l]) => `<button class="filter ${filter === k ? "active" : ""}" data-filter="${k}">${sportIc(k)}${l}</button>`).join("");
   $$("[data-filter]").forEach(b => b.addEventListener("click", () => { filter = b.dataset.filter; renderFilters(); renderTimeline() }));
 }
 
@@ -855,7 +857,7 @@ function renderMarket() {
       <div class="mk-body"><p class="mk-role">${x.role}</p><h3>${x.name}</h3><p class="mk-spec">${x.spec}</p>
       ${(() => { const st = proStats(k), b = badgesOf(k).filter(b => b.k !== "call").slice(0, 2); return `<p class="mk-rate">${st.n ? `<b>★ ${rate(st.rating)}</b> (${st.n} avis)` : "Nouveau"}</p>${b.length ? `<ul class="mk-badges">${b.map(b => `<li class="is-${b.k}">${badgeIcon(b.k)}${b.label}</li>`).join("")}</ul>` : ""}` })()}
       <p class="mk-where">${x.city} · ${x.where}</p>
-      <ul class="mk-sports">${x.sports.map(s => `<li>${sports[s].label}</li>`).join("")}</ul>
+      <ul class="mk-sports">${x.sports.map(s => `<li>${sportIc(s)}${sports[s].label}</li>`).join("")}</ul>
       <div class="mk-foot"><p class="mk-price"><b>${x.price} €</b> / séance</p><span class="mk-spots">${x.spots} place${x.spots > 1 ? "s" : ""}</span></div></div></article>` }).join("")
     || `<p class="muted">Aucun pro pour ce filtre pour l’instant.</p>`;
   $$("#mk-grid .mk-card").forEach((el, i) => el.classList.toggle("is-spon", boosted.includes(list[i])));
@@ -1181,7 +1183,7 @@ function openSettings() {
     <div class="field-row"><label class="field"><span>Spécialité</span><input id="ps-spec" maxlength="40" value="${safe(x.spec)}" required></label>
       <label class="field"><span>Ville</span><input id="ps-city" maxlength="40" value="${safe(x.city)}" required></label></div>
     <fieldset class="ps-chips"><legend>Où tu suis tes clients</legend>${PLACES.map(p => `<label><input type="checkbox" name="ps-where" value="${p}"${here.includes(p.toLowerCase()) ? " checked" : ""}><span>${p}</span></label>`).join("")}</fieldset>
-    <fieldset class="ps-chips"><legend>Sports</legend>${Object.entries(sports).filter(([k]) => !["other", "program"].includes(k)).map(([k, sp]) => `<label><input type="checkbox" name="ps-sport" value="${k}"${x.sports.includes(k) ? " checked" : ""}><span>${sp.label}</span></label>`).join("")}</fieldset>
+    <fieldset class="ps-chips"><legend>Sports</legend>${Object.entries(sports).filter(([k]) => !["other", "program"].includes(k)).map(([k, sp]) => `<label><input type="checkbox" name="ps-sport" value="${k}"${x.sports.includes(k) ? " checked" : ""}><span>${sportIc(k)}${sp.label}</span></label>`).join("")}</fieldset>
     <div class="field-row"><label class="field"><span>Tarif (€ / séance)</span><input id="ps-price" type="number" min="10" max="500" value="${x.price}" required></label>
       <label class="field"><span>Places ce mois-ci</span><input id="ps-spots" type="number" min="0" max="30" value="${x.spots}" required></label></div>
     <label class="sw ps-switch"><span><b>Offrir le premier appel</b></span><input type="checkbox" id="ps-call"${proStats(ME_PRO).freeCall ? " checked" : ""}></label>
@@ -1297,7 +1299,7 @@ function openProDialog(k) {
       <p class="pf-kicker">${x.city} · ${where.join(" · ")}</p>
       <h3 class="pf-headline">${x.headline}</h3>
       ${bd.length ? `<ul class="pf-bdgs" aria-label="Badges">${bd.map(b => `<li class="is-${b.k}"><button type="button" data-bdg aria-expanded="false" aria-label="${b.label}">${badgeIcon(b.k)}</button><span class="pf-tip" role="tooltip">${b.label}</span></li>`).join("")}</ul>` : ""}
-      <ul class="pf-tags">${x.sports.map(k2 => `<li>${sports[k2].label}</li>`).join("")}<li>${x.spec}</li></ul>
+      <ul class="pf-tags">${x.sports.map(k2 => `<li>${sportIc(k2)}${sports[k2].label}</li>`).join("")}<li>${x.spec}</li></ul>
       <section><h4>À propos de ${x.first}</h4><p>${x.bio}</p></section>
       <section><h4>Le suivi</h4>
         <p>Réponse sous 48 h, appel de 30 min${st.freeCall ? " offert" : ""}, puis ton programme dans l’app, ajusté après tes bilans. Tu ne paies qu’une fois d’accord.</p></section>
