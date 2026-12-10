@@ -25,9 +25,10 @@
       <div class="auth-tabs" role="tablist"><button role="tab" class="on" data-auth="in" aria-selected="true">Connexion</button><button role="tab" data-auth="up" aria-selected="false">Inscription</button></div>
       <form id="login-form" class="auth-form">
         <h1>Bon retour.</h1>
-        <fieldset><legend>Je me connecte en tant que</legend><div class="chips"><label><input type="radio" name="as" value="athlete" checked><span>Sportif</span></label><label><input type="radio" name="as" value="pro"><span>Pro</span></label></div></fieldset>
-        <label class="field"><span>Email</span><input type="email" required autocomplete="email" placeholder="camille@exemple.fr"></label>
-        <label class="field"><span>Mot de passe</span><input type="password" required minlength="6" autocomplete="current-password"></label>
+        <fieldset><legend>Comptes de démo</legend><div class="acc-list" id="acc-list"></div></fieldset>
+        <label class="field"><span>Email</span><input type="email" name="email" required autocomplete="email"></label>
+        <label class="field"><span>Mot de passe</span><input type="password" name="pwd" required minlength="6" autocomplete="current-password"></label>
+        <p class="of-err" id="login-err" role="alert"></p>
         <button class="btn btn--green btn--wide">Se connecter <span aria-hidden="true">→</span></button>
       </form>
       <form id="signup-form" class="auth-form" hidden>

@@ -2004,3 +2004,17 @@ body.is-pro .top-actions{grid-column:3}
 svg.sp-ic{width:1.15em;height:1.15em;margin-right:.4em;vertical-align:-.2em}
 .mk-sports li,.pf-tags li{display:inline-flex;align-items:center}
 .mk-sports svg.sp-ic{width:1em;height:1em;margin-right:.3em}
+
+/* ---------- Connexion : comptes de démo ---------- */
+.acc-list{display:grid;gap:8px}
+.acc{position:relative;display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;transition:box-shadow .2s,background .2s}
+.acc input{position:absolute;opacity:0;pointer-events:none}
+.acc:has(input:checked){box-shadow:inset 0 0 0 2px var(--ink);background:var(--white)}
+.acc:has(input:focus-visible){outline:2px solid var(--green);outline-offset:2px}
+.acc-pic{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;overflow:hidden;background:var(--paper-2);font-weight:600;font-size:.9rem}
+.acc-pic img{width:100%;height:100%;object-fit:cover}
+.acc-txt{display:grid;gap:2px;min-width:0}
+.acc-txt b{font-weight:600}
+.acc-txt small{color:var(--muted);font-size:.82rem}
+#login-err:empty{display:none}
+[data-theme="dark"] .acc:has(input:checked){box-shadow:inset 0 0 0 2px var(--green);background:transparent}

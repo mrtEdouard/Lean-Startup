@@ -223,6 +223,43 @@ function demoState() {
     ],
   };
 }
+/* ---------- Comptes de démo ----------
+   Un seul « monde » est actif : le sportif connecté et Jean (le pro) partagent le même état,
+   pour que la demande de l'un apparaisse chez l'autre. Chaque sportif garde sa progression à part. */
+const DEMO_PWD = "lyftu2026";
+const ACCOUNTS = {
+  "camille@lyftu.fr": { as: "athlete", world: "camille", name: "Camille Martin", sub: "Sportive, déjà suivie par Jean", pic: "assets/img/camille.png" },
+  "nathan@lyftu.fr": { as: "athlete", world: "nathan", name: "Nathan Roche", sub: "Nouveau sportif, sans pro" },
+  "jean@lyftu.fr": { as: "pro", name: "Jean Dupont", sub: "Pro : préparateur physique", pic: "assets/img/pros/jean.jpg" },
+};
+function nathanState() {
+  return { profile: { name: "Nathan", lastName: "Roche", sports: ["football", "running"], goal: "Reprendre après une entorse", frequency: 3 },
+    activities: seed("football"), planStart: iso(), plan: {}, planOverride: [], pros: {}, notifs: [], prosSeeded: true, newcomer: true };
+}
+const ATH_KEYS = ["profile", "activities", "plan", "planStart", "planOverride", "liveId", "pros", "notifs", "newcomer", "prosSeeded", "timeSeeded", "faceSeeded", "shareSeeded", "shareFree"];
+function switchWorld(w) {
+  if (!state.world && state.profile) state.world = state.profile.name === "Camille" && state.profile.lastName === "Martin" ? "camille" : "custom";
+  if (state.world === w && state.profile) return;
+  if (state.profile && state.world) {
+    const snap = { progC: state.progs?.camille }; ATH_KEYS.forEach(k => snap[k] = state[k]);
+    try { localStorage.setItem(KEY + ":" + state.world, JSON.stringify(snap)) } catch {}
+  }
+  let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY + ":" + w)) } catch {}
+  ATH_KEYS.forEach(k => delete state[k]); if (state.progs) delete state.progs.camille;
+  Object.assign(state, saved || (w === "nathan" ? nathanState() : demoState()));
+  if (saved?.progC) (state.progs = state.progs || {}).camille = saved.progC;
+  delete state.progC; state.world = w;
+}
+function resetDemo() {
+  Object.keys(localStorage).filter(k => k === KEY || k.startsWith(KEY + ":")).forEach(k => localStorage.removeItem(k));
+  location.reload();
+}
+// Le pro qui suit le sportif : celui qu'il a payé, sinon celui qui le suit.
+function coachKey() {
+  const ks = proKeys(), on = k => state.pros[k].status === "linked";
+  return ks.find(k => on(k) && state.pros[k].paid) || ks.find(on) || ME_PRO;
+}
+const coachFirst = () => PROS[coachKey()].first;
 function migrate() {
   if (!state.profile) return;
   if (!state.prosSeeded) {
@@ -271,6 +308,7 @@ $("#onboarding-form").addEventListener("submit", event => {
   state.profile = { name: $("#name").value.trim(), lastName: $("#lastname").value.trim(), sports: selected, goal: $("#goal").value, frequency: Number($("#frequency").value) };
   state.activities = seed(selected[0]); state.planStart = iso(); state.plan = {}; state.planOverride = []; delete state.liveId; if (state.progs) delete state.progs.camille;
   state.pros = {}; state.notifs = []; state.prosSeeded = true; state.newcomer = true;
+  state.world = "custom"; state.account = state.account || "nouveau";
   delete state.fresh; migrate(); save(); showApp();
   if (state.pendingInvite) { const k = state.pendingInvite; delete state.pendingInvite; receiveInvite(k) }
 });
@@ -359,7 +397,7 @@ function renderWeek() {
     const d = planDate(next), n = Math.round((new Date(d + "T12:00:00") - new Date(today + "T12:00:00")) / 864e5);
     const when = n === 0 ? "aujourd’hui" : n === 1 ? "demain" : longDay.format(new Date(d + "T12:00:00"));
     st = n === 0 ? "today" : "ahead";
-    html = `<p class="label">${sessionLabel(next)} · ${when} · prévue par Jean</p><h2>${next.title}</h2><p class="next-meta">${next.exercises.length} exercice${next.exercises.length > 1 ? "s" : ""} · environ ${next.minutes} min</p>
+    html = `<p class="label">${sessionLabel(next)} · ${when} · prévue par ${coachFirst()}</p><h2>${next.title}</h2><p class="next-meta">${next.exercises.length} exercice${next.exercises.length > 1 ? "s" : ""} · environ ${next.minutes} min</p>
       <div class="next-preview">${next.exercises.map(([nm, f, ds, , sp]) => `<div>${exMedia(f, nm, sp?.img)}<span>${safe(nm)}</span><b>${ds}</b></div>`).join("")}</div>
       <div class="next-actions"><button class="btn btn--green btn--play" ${next.live ? "data-start" : `data-soon="${next.id}"`}>${play}Lancer la séance</button></div>`;
   } else if (!PLAN.length) {
@@ -370,7 +408,7 @@ function renderWeek() {
     else html = `<p class="label">Pas encore de programme</p><h2>Trouve le pro qui va te suivre, ${safe(state.profile.name)}.</h2><p class="next-meta">Ostéo, préparateur physique ou coach : il construit ton programme et l’ajuste chaque semaine d’après tes bilans.</p><div class="next-actions"><button class="btn btn--green" data-go="market">Trouver un pro</button></div>`;
   } else {
     st = "rest";
-    html = `<p class="label">Programme terminé</p><h2>Bien joué, ${safe(state.profile.name)}.</h2><p class="next-meta">Jean prépare la suite de ton programme.</p>`;
+    html = `<p class="label">Programme terminé</p><h2>Bien joué, ${safe(state.profile.name)}.</h2><p class="next-meta">${coachFirst()} prépare la suite de ton programme.</p>`;
   }
   // Mot du pro : masqué sans pro ; à l'arrivée, son message d'offre plutôt qu'un bilan de semaine.
   const jl = state.pros?.jean, fresh = jl?.paid && dayDiff(jl.since, iso()) < 7;
@@ -446,7 +484,7 @@ function renderTimeline() {
           <div class="cal-nav"><button data-month="-1" aria-label="Mois précédent"><svg class="ico ico--back" aria-hidden="true"><use href="#i-chevron"/></svg></button><button data-month="0">Aujourd’hui</button><button data-month="1" aria-label="Mois suivant"><svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg></button></div>
         </div>
         <div class="cal-grid">${["lun", "mar", "mer", "jeu", "ven", "sam", "dim"].map(d => `<span class="cal-wd">${d}</span>`).join("")}${cells.join("")}</div>
-        <div class="log-legend"><span><i class="dot is-free"></i>Activité libre</span><span><i class="dot is-done"></i>Séance faite</span><span><i class="dot is-upcoming"></i>Prévue par Jean</span><span><i class="dot is-missed"></i>Manquée</span></div>
+        <div class="log-legend"><span><i class="dot is-free"></i>Activité libre</span><span><i class="dot is-done"></i>Séance faite</span><span><i class="dot is-upcoming"></i>Prévue par ${coachFirst()}</span><span><i class="dot is-missed"></i>Manquée</span></div>
       </div>
       <aside class="day" id="day"></aside>
     </div>`;
@@ -475,7 +513,7 @@ document.addEventListener("click", e => {
   if (matchMedia("(max-width:999px)").matches) $("#day").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
 });
 function renderFilters() {
-  const options = [["all", "Tout"], ["plan", "Programme de Jean"], ...state.profile.sports.map(s => [s, sports[s].label])];
+  const options = [["all", "Tout"], ["plan", `Programme de ${coachFirst()}`], ...state.profile.sports.map(s => [s, sports[s].label])];
   $("#filters").innerHTML = options.map(([k, l]) => `<button class="filter ${filter === k ? "active" : ""}" data-filter="${k}">${sportIc(k)}${l}</button>`).join("");
   $$("[data-filter]").forEach(b => b.addEventListener("click", () => { filter = b.dataset.filter; renderFilters(); renderTimeline() }));
 }
@@ -520,7 +558,7 @@ function postCard(a) {
   return `<article class="post${a.plan ? " is-program" : ""}">
     <div class="post-fig">${icon(a)}</div>
     <div class="post-body">
-      <p class="post-kicker">${dateLabel(a.date)}${a.plan ? " · programme de Jean" : ""}</p>
+      <p class="post-kicker">${dateLabel(a.date)}${a.plan ? ` · programme de ${coachFirst()}` : ""}</p>
       <h3>${safe(a.plan ? a.plan.title : label(a))}</h3>
       <div class="post-nums"><span><b>${a.duration}</b> min</span><span><b>${a.intensity}</b>/10 ressenti</span></div>
       ${metric ? `<p class="post-metric">${metric}</p>` : ""}
@@ -581,7 +619,7 @@ function renderProfile() {
           <span class="info" tabindex="0" role="button" aria-label="Comment gagner de l’XP">i<span class="info-pop" role="tooltip"><b>Gagner de l’XP</b><span>Activité enregistrée <em>+40</em></span><span>Séance du programme <em>+120</em></span><span>Semaine où l’objectif est atteint <em>+150</em></span></span></span></p>
         <h2>${pr.rank}</h2>
         <p class="rk-xp"><b>${pr.xp.toLocaleString("fr-FR")}</b> XP</p>
-        <p class="rk-gap">${pr.next ? `Il te manque <b>${gap} XP</b> pour l’écusson ${pr.next[0]}. ${need <= 1 ? "Une séance du programme de Jean suffit." : `Environ ${need} séances du programme de Jean.`}` : "Tu as tous les écussons."}</p>
+        <p class="rk-gap">${pr.next ? `Il te manque <b>${gap} XP</b> pour l’écusson ${pr.next[0]}. ${need <= 1 ? `Une séance du programme de ${coachFirst()} suffit.` : `Environ ${need} séances du programme de Jean.`}` : "Tu as tous les écussons."}</p>
       </div>
     </div>
     <div class="course" aria-label="Parcours des rangs">
@@ -634,7 +672,7 @@ function wrappedSlides(scope) {
     top && { theme: "paper", html: `<p class="st-kick">${scope === "day" ? "Au programme" : "Ton sport n°1"}</p><div class="st-fig">${top[0] === "program" ? '<svg class="squig"><use href="#squiggle-static"/></svg>' : figure(SPORT_FIG[top[0]] || "jack")}</div><h2>${top[0] === "program" ? "Ton programme" : sports[top[0]].label}</h2><p class="st-foot">${top[1]} minutes${scope === "day" ? "" : " au total"}.</p>` },
     scope === "week" && { theme: "lime", html: `<p class="st-kick">Objectif de la semaine</p><strong class="st-big" data-count="${Math.min(100, Math.round(count / freq * 100))}" data-suffix=" %">0</strong><p class="st-foot">${count} séance${s(count)} sur ${freq} visée${s(freq)}.</p>` },
     scope !== "day" && longest && { theme: "ink", html: `<p class="st-kick">Ta plus longue séance</p><strong class="st-big" data-count="${longest.duration}" data-suffix=" min">0</strong><p class="st-foot">${safe(label(longest))} · ${dateLabel(longest.date)}</p>` },
-    count && { theme: "green", html: `<p class="st-kick">Effort ressenti moyen</p><strong class="st-big">${avg}<small>/10</small></strong><p class="st-foot">Ça reste entre toi et Jean : ce chiffre n’apparaît pas sur l’image partagée.</p>` },
+    count && { theme: "green", html: `<p class="st-kick">Effort ressenti moyen</p><strong class="st-big">${avg}<small>/10</small></strong><p class="st-foot">Ça reste entre toi et ${coachFirst()} : ce chiffre n’apparaît pas sur l’image partagée.</p>` },
     { theme: "ink", share: scope, html: `<div class="st-share"><div class="st-share-text"><p class="st-kick">À partager</p><h2>Défie<br>tes potes.</h2><div class="st-actions"><button class="btn btn--green" data-story="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l4 4h-3v8h-2V7H8l4-4Zm-7 9h2v7h10v-7h2v9H5v-9Z"/></svg>Partager en story</button><button class="btn btn--ghost" data-story="close">Fermer</button></div></div><div class="st-card"><img alt="Aperçu de la story à partager"></div></div>` },
   ].filter(Boolean);
 }
@@ -807,6 +845,13 @@ $("#consent-form").addEventListener("click", e => {
 // Démo : le pro accepte la demande au bout de quelques secondes.
 function settle() {
   let changed = false;
+  proKeys().forEach(k => {
+    const r = state.pros[k]; if (k === ME_PRO || r.status !== "requested" || Date.now() - r.at < 8000) return;
+    const sp = r.req?.sport || state.profile.sports[0], freq = r.req?.freq || 3, t = TPL[tplFor(sp)].s, n = Math.max(t.length, freq * 2), step = Math.round(7 / freq);
+    const sessions = Array.from({ length: n }, (_, i) => { const [title, , ex] = t[i % t.length]; return { id: id(), title, min: sessMinutes(ex), ex: ex.map(exCopy), date: addDays(iso(), i * step) } });
+    Object.assign(r, { status: "offer", offer: { price: PROS[k].price, sessions, note: `Voilà ce que je te propose pour « ${r.req?.goal || state.profile.goal} ». On ajuste après chaque bilan.`, at: Date.now(), goal: r.req?.goal } });
+    notifPush({ kind: "offer", pro: k }); notify(`${PROS[k].first} t’a envoyé une offre.`); changed = true;
+  });
   proKeys().forEach(k => { const r = state.pros[k]; if (r.status === "pending" && Date.now() - r.at >= 4500) { state.pros[k] = { status: "linked", since: iso(), share: r.share }; notifPush({ kind: "info", pro: k, text: `${PROS[k].first} a accepté ta demande et voit maintenant tes séances.` }); notify(`${PROS[k].name} a accepté ta demande.`); changed = true } });
   if (changed) { save(); render() }
 }
@@ -1804,15 +1849,17 @@ function applyMode() {
     <p class="menu-h">Changer de compte</p>
     <button class="menu-it${pro ? "" : " is-on"}" data-mode="athlete" role="menuitemradio" aria-checked="${!pro}"><span>Compte sportif<small>${safe([me.name, me.lastName].filter(Boolean).join(" "))}</small></span></button>
     <button class="menu-it${pro ? " is-on" : ""}" data-mode="pro" role="menuitemradio" aria-checked="${pro}"><span>Compte pro<small>${PROS[ME_PRO].name}</small></span></button>
+    <button class="menu-it" data-reset-demo>Réinitialiser la démo</button>
     <button class="menu-it menu-out" data-logout>Se déconnecter</button>`;
 }
 function toggleMenu(force) { const m = $("#me-menu"), show = force ?? m.hidden; m.hidden = !show; $("#me-btn").setAttribute("aria-expanded", show) }
 function setMode(mode) { state.mode = mode; save(); render(); go(mode === "pro" ? "pro" : "dashboard"); notify(mode === "pro" ? `Espace pro de ${PROS[ME_PRO].name}.` : "Retour à ton compte sportif.") }
-function showAuth() { $("#app").hidden = true; $("#onboarding").hidden = true; $("#auth").hidden = false; scrollTo(0, 0) }
+function showAuth() { $("#app").hidden = true; $("#onboarding").hidden = true; $("#auth").hidden = false; renderAccounts(state.world === "nathan" ? "nathan@lyftu.fr" : state.mode === "pro" ? "jean@lyftu.fr" : "camille@lyftu.fr"); scrollTo(0, 0) }
 document.addEventListener("click", e => {
   if (e.target.closest("#me-btn")) { toggleMenu(); return }
   const md = e.target.closest("[data-mode]"); if (md) { toggleMenu(false); if (md.dataset.mode !== (state.mode || "athlete")) setMode(md.dataset.mode); return }
-  if (e.target.closest("[data-logout]")) { toggleMenu(false); state.loggedOut = true; save(); showAuth(); return }
+  if (e.target.closest("[data-logout]")) { toggleMenu(false); delete state.account; save(); showAuth(); return }
+  if (e.target.closest("[data-reset-demo]")) { if (confirm("Remettre toute la démo à zéro ?")) resetDemo(); return }
   if (e.target.closest("#me-menu [data-view]")) { toggleMenu(false); return }
   if (!e.target.closest("#me-menu")) toggleMenu(false);
 });
@@ -1822,16 +1869,27 @@ $$("[data-auth]").forEach(b => b.addEventListener("click", () => {
   $$("[data-auth]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", x === b) });
   $("#login-form").hidden = up; $("#signup-form").hidden = !up;
 }));
+function renderAccounts(sel = "camille@lyftu.fr") {
+  const f = $("#login-form");
+  $("#acc-list").innerHTML = Object.entries(ACCOUNTS).map(([m, a]) => `<label class="acc"><input type="radio" name="acc" value="${m}"${m === sel ? " checked" : ""}>
+    <span class="acc-pic">${a.pic ? `<img src="${a.pic}" alt="">` : a.name.split(" ").map(w => w[0]).join("")}</span><span class="acc-txt"><b>${a.name}</b><small>${a.sub}</small></span></label>`).join("");
+  f.email.value = sel; f.pwd.value = DEMO_PWD;
+}
+$("#login-form").addEventListener("change", e => { if (e.target.name === "acc") { const f = $("#login-form"); f.email.value = e.target.value; f.pwd.value = DEMO_PWD; $("#login-err").textContent = "" } });
 $("#login-form").addEventListener("submit", e => {
-  e.preventDefault(); const as = e.target.querySelector("[name=as]:checked").value;
-  delete state.loggedOut; state.mode = as;
-  if (!state.profile) state = { ...demoState(), mode: as };
-  delete state.fresh; migrate(); save(); $("#auth").hidden = true; showApp(); go(as === "pro" ? "pro" : "dashboard");
+  e.preventDefault(); const f = e.target, mail = f.email.value.trim().toLowerCase(), a = ACCOUNTS[mail];
+  if (!a) { $("#login-err").textContent = "Compte inconnu. Choisis un compte de démo ou crée un compte."; return }
+  if (f.pwd.value !== DEMO_PWD) { $("#login-err").textContent = "Mot de passe incorrect."; return }
+  $("#login-err").textContent = "";
+  if (a.as === "athlete") switchWorld(a.world); else if (!state.profile) switchWorld("camille");
+  delete state.loggedOut; delete state.fresh; state.account = mail; state.mode = a.as;
+  migrate(); save(); $("#auth").hidden = true; showApp(); go(a.as === "pro" ? "pro" : "dashboard");
+  notify(a.as === "pro" ? `Connecté en tant que ${a.name}.` : `Bonjour ${a.name.split(" ")[0]} !`);
 });
 $("#signup-form").addEventListener("submit", e => {
   e.preventDefault(); const as = e.target.querySelector("[name=as]:checked").value;
-  if (as === "pro") { state = { ...demoState(), mode: "pro" }; migrate(); save(); $("#auth").hidden = true; showApp(); go("pro"); notify("Ton espace pro est prêt."); return }
-  state = { profile: null, activities: [], fresh: true }; save(); $("#auth").hidden = true; $("#onboarding").hidden = false;
+  if (as === "pro") { if (!state.profile) switchWorld("camille"); Object.assign(state, { mode: "pro", account: "jean@lyftu.fr" }); delete state.loggedOut; migrate(); save(); $("#auth").hidden = true; showApp(); go("pro"); notify("Ton espace pro est prêt."); return }
+  switchWorld("custom"); ATH_KEYS.forEach(k => delete state[k]); Object.assign(state, { profile: null, activities: [], fresh: true, mode: "athlete" }); delete state.loggedOut; save(); $("#auth").hidden = true; $("#onboarding").hidden = false;
 });
 
 /* ---------- Ajout manuel ---------- */
@@ -1968,12 +2026,12 @@ function renderEnd() {
         <div class="pl-totals"><div><span>Durée</span><strong>${minutes} min</strong></div><div><span>Séries validées</span><strong>${P.sets}<small>/${SESSION.exercises.reduce((n, x) => n + x.sets, 0)}</small></strong></div><div><span>${P.vol ? "Charge totale" : "Répétitions"}</span><strong>${P.vol ? Math.round(P.vol) + " kg" : P.totalReps}</strong></div></div>
       </div>
       <form class="pl-feel" id="pl-feel">
-        ${P.sent ? `<div class="pl-sent"><span class="avatar"><img class="face" src="assets/img/pros/jean.jpg" alt="Jean Dupont"></span><p style="margin:0">Bilan transmis à <b>Jean Dupont</b>. Il pourra ajuster votre prochaine séance.</p></div><button type="button" class="btn btn--green btn--wide" data-a="home" style="margin-top:22px">Retour à l’accueil</button>` : `
+        ${P.sent ? `<div class="pl-sent"><span class="avatar"><img class="face" src="${proSrc(coachKey())}" alt=""></span><p style="margin:0">Bilan transmis à <b>${PROS[coachKey()].name}</b>. Il pourra ajuster votre prochaine séance.</p></div><button type="button" class="btn btn--green btn--wide" data-a="home" style="margin-top:22px">Retour à l’accueil</button>` : `
         <fieldset><legend>Comment c’était ?</legend><p class="sub">Effort ressenti, de 1 à 10.</p>
         <div class="rpe" role="radiogroup">${Array.from({ length: 10 }, (_, k) => `<button type="button" data-rpe="${k + 1}" style="--h:${k + 1}" aria-pressed="${P.rpe === k + 1}">${k + 1}</button>`).join("")}</div>
         <div class="rpe-scale"><span>Très facile</span><span>Modéré</span><span>Maximal</span></div></fieldset>
-        <textarea id="pl-note" placeholder="Un mot pour Jean ? Gêne, douleur, sensations…" aria-label="Commentaire pour votre professionnel"></textarea>
-        <button class="btn btn--green btn--wide" ${P.rpe ? "" : "disabled style=\"opacity:.45;pointer-events:none\""}>Envoyer mon bilan à Jean <span aria-hidden="true">→</span></button>`}
+        <textarea id="pl-note" placeholder="Un mot pour ${coachFirst()} ? Gêne, douleur, sensations…" aria-label="Commentaire pour votre professionnel"></textarea>
+        <button class="btn btn--green btn--wide" ${P.rpe ? "" : "disabled style=\"opacity:.45;pointer-events:none\""}>Envoyer mon bilan à ${coachFirst()} <span aria-hidden="true">→</span></button>`}
       </form>
     </div>
     <div></div>`;
@@ -2013,14 +2071,19 @@ document.addEventListener("keydown", e => {
 const inviteCode = new URLSearchParams(location.search).get("invite");
 const invited = inviteCode && proByCode(inviteCode);
 if (inviteCode) history.replaceState(null, "", location.pathname + location.hash);
-if (state.loggedOut) showAuth();
+if (state.fresh && !state.account && !invited) { delete state.fresh; save() }
+if (!state.account && !state.fresh && invited) { switchWorld("custom"); ATH_KEYS.forEach(k => delete state[k]); Object.assign(state, { profile: null, activities: [], fresh: true, mode: "athlete" }) }
+if (!state.account && !state.fresh) showAuth();
 else if (state.fresh) {
   $("#onboarding").hidden = false;
   if (invited) { state.pendingInvite = invited; save(); const x = PROS[invited]; $("#onb-invite").innerHTML = `${proPic(invited)}<p><b>${x.name}</b>, ${x.role.toLowerCase()}, t’invite sur Lyftu. Crée ton espace, puis choisis ce que ${x.first} pourra voir.</p>`; $("#onb-invite").hidden = false }
 } else {
   if (!state.profile) state = demoState(); migrate(); save(); showApp();
   if (invited) receiveInvite(invited);
-  settle(); setTimeout(settle, 5000);
   stripeReturn();
+}
+setInterval(() => { if (state.account && state.profile) settle() }, 2500);
+if (state.account && state.profile) {
+  settle();
 }
 document.addEventListener("keydown", e => { const pop = $("#fi-pop"); if (e.key === "Escape" && pop && !pop.hidden) { pop.hidden = true; const b = $("[data-fi-info]"); b?.setAttribute("aria-expanded", "false"); b?.focus() } });
