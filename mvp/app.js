@@ -555,13 +555,16 @@ function renderProfile() {
     if (r.status === "offer") return `<article class="pro-slide is-offer">${idb}<p class="pro-next"><b>${x.first} t’a envoyé une offre.</b> ${r.offer.sessions.length} séances à ${r.offer.price} €, soit ${offTot(r.offer)} €.</p><div class="pro-actions"><button class="btn btn--green btn--sm" data-offer="${k}">Voir l’offre</button></div>${contactHtml(k)}</article>`;
     return `<article class="pro-slide is-wait">${idb}<p class="pro-next"><b>Demande envoyée.</b> ${x.first} doit l’accepter avant de voir tes séances.</p><p class="pro-meta">Envoyée ${ago(r.at)}</p></article>`;
   });
-  slides.push(`<article class="pro-slide pro-add"><p class="pro-next"><b>Ton coach ou ton ostéo t’a donné un code ?</b></p>
-    <form class="pro-code" id="pro-code-form"><input id="pro-code" placeholder="Ex. SAMI-9D3F" autocomplete="off" autocapitalize="characters" aria-label="Code du pro"><button class="btn btn--ink btn--sm">Valider</button></form><p class="error" id="pro-code-error"></p></article>`);
   const n = proKeys().length;
+  if (!n) slides.push(`<article class="pro-slide pro-empty"><p class="pro-next"><b>Pas encore de pro.</b> Entre le code que ton coach ou ton ostéo t’a donné, ou trouves-en un.</p></article>`);
   $("#pro-card").innerHTML = `
-    <div class="pro-head"><p class="label">${n === 1 ? "Mon professionnel" : n ? `Mes professionnels · ${n}` : "Mes professionnels"}</p><div class="pro-nav"><button data-pro="-1" aria-label="Précédent"><svg class="ico ico--back" aria-hidden="true"><use href="#i-chevron"/></svg></button><button data-pro="1" aria-label="Suivant"><svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg></button></div></div>
+    <div class="pro-head"><p class="label">${n === 1 ? "Mon professionnel" : n ? `Mes professionnels · ${n}` : "Mes professionnels"}</p><div class="pro-nav"${slides.length > 1 ? "" : " hidden"}><button data-pro="-1" aria-label="Précédent"><svg class="ico ico--back" aria-hidden="true"><use href="#i-chevron"/></svg></button><button data-pro="1" aria-label="Suivant"><svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg></button></div></div>
     <div class="pro-track">${slides.join("")}</div>
-    <div class="pro-dots">${slides.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>`;
+    ${slides.length > 1 ? `<div class="pro-dots">${slides.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>` : ""}
+    <div class="pro-add"${n ? "" : " data-open"}>
+      <div class="pro-add-btns"><button class="btn btn--ink btn--sm" data-pro-add aria-expanded="${!n}" aria-controls="pro-code-form"><span aria-hidden="true">+</span> Ajouter un pro</button><button class="btn btn--ghost-ink btn--sm" data-go="market">Trouver un pro</button></div>
+      <form class="pro-code" id="pro-code-form"><input id="pro-code" placeholder="Code, ex. SAMI-9D3F" autocomplete="off" autocapitalize="characters" aria-label="Code du pro"><button class="btn btn--green btn--sm">Valider</button></form><p class="error" id="pro-code-error"></p>
+    </div>`;
   $("#summary-pros").innerHTML = proKeys().filter(k => state.pros[k].status === "linked").map(k => `${PROS[k].name} · ${PROS[k].role.toLowerCase()}`).join("<br>") || "Aucun pour l’instant";
   const track = $("#pro-card .pro-track");
   track.addEventListener("scroll", () => { const i = Math.round(track.scrollLeft / track.clientWidth); $$("#pro-card .pro-dots i").forEach((d, k) => d.classList.toggle("on", k === i)) }, { passive: true });
@@ -1186,6 +1189,11 @@ function openSettings() {
     <footer class="dialog-actions">${state.proEdit ? `<button type="button" class="linkish ps-reset" data-ps-reset>Tout réinitialiser</button>` : ""}<button type="button" class="btn btn--ghost-ink" data-ps-close>Annuler</button><button class="btn btn--green">Enregistrer</button></footer></form>`;
   $("#ps-dlg").showModal(); $("#ps-dlg h2").focus();
 }
+document.addEventListener("click", e => {
+  const pa = e.target.closest("[data-pro-add]"); if (!pa) return;
+  const box = pa.closest(".pro-add"), open = !box.hasAttribute("data-open");
+  box.toggleAttribute("data-open", open); pa.setAttribute("aria-expanded", open); if (open) $("#pro-code").focus();
+});
 document.addEventListener("click", e => {
   const bb = e.target.closest("[data-bdg]");
   $$(".pf-bdgs li.is-open").forEach(li => { if (!bb || li !== bb.parentNode) { li.classList.remove("is-open"); li.firstChild.setAttribute("aria-expanded", "false") } });

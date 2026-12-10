@@ -1986,3 +1986,16 @@ svg.ico{display:inline-block;flex:none;width:1.2em;height:1.2em;vertical-align:-
 .of-err{margin:10px 0 0;font-size:.85rem;color:#b42318}
 .of-err:empty{display:none}
 body.is-pro .top-actions{grid-column:3}
+
+/* ---------- Ajouter un pro : visible sous la carte, plus caché dans le carrousel ---------- */
+.pro-add{display:grid;gap:12px;margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.pro-add-btns{display:flex;flex-wrap:wrap;gap:8px}
+.pro-add .pro-code{display:none}
+.pro-add[data-open] .pro-code{display:flex}
+.pro-code{gap:8px;min-width:0}
+.pro-code input{flex:1;min-width:0}
+.pro-code .btn{flex:none}
+.pro-add .error:empty{display:none}
+.pro-empty{align-content:center}
+.pro-nav[hidden]{display:none}
+.pro-share{display:inline-flex;align-items:center;white-space:nowrap}
