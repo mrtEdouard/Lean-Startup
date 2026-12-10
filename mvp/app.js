@@ -556,8 +556,7 @@ function renderProfile() {
     return `<article class="pro-slide is-wait">${idb}<p class="pro-next"><b>Demande envoyée.</b> ${x.first} doit l’accepter avant de voir tes séances.</p><p class="pro-meta">Envoyée ${ago(r.at)}</p></article>`;
   });
   slides.push(`<article class="pro-slide pro-add"><p class="pro-next"><b>Ton coach ou ton ostéo t’a donné un code ?</b></p>
-    <form class="pro-code" id="pro-code-form"><input id="pro-code" placeholder="Ex. SAMI-9D3F" autocomplete="off" autocapitalize="characters" aria-label="Code du pro"><button class="btn btn--ink btn--sm">Valider</button></form><p class="error" id="pro-code-error"></p>
-    <p class="pro-meta">Tu peux aussi ouvrir le lien d’invitation qu’il t’a envoyé. Pas encore de pro ? La marketplace arrive bientôt.</p></article>`);
+    <form class="pro-code" id="pro-code-form"><input id="pro-code" placeholder="Ex. SAMI-9D3F" autocomplete="off" autocapitalize="characters" aria-label="Code du pro"><button class="btn btn--ink btn--sm">Valider</button></form><p class="error" id="pro-code-error"></p></article>`);
   const n = proKeys().length;
   $("#pro-card").innerHTML = `
     <div class="pro-head"><p class="label">${n === 1 ? "Mon professionnel" : n ? `Mes professionnels · ${n}` : "Mes professionnels"}</p><div class="pro-nav"><button data-pro="-1" aria-label="Précédent"><svg class="ico ico--back" aria-hidden="true"><use href="#i-chevron"/></svg></button><button data-pro="1" aria-label="Suivant"><svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg></button></div></div>
@@ -574,7 +573,7 @@ function renderProfile() {
       <div class="rk-crest">${crest(pr.ri)}</div>
       <div class="rk-next">
         <p class="label rk-label">Niveau ${pr.ri + 1} sur ${RANKS.length}
-          <span class="info" tabindex="0" role="button" aria-label="Comment gagner de l’XP">i<span class="info-pop" role="tooltip"><b>Gagner de l’XP</b><span>Activité enregistrée <em>+40</em></span><span>Séance du programme <em>+120</em></span><span>Semaine où l’objectif est atteint <em>+150</em></span><small>Les séances prévues par ton pro rapportent le plus : c’est la régularité qui compte, pas le volume.</small></span></span></p>
+          <span class="info" tabindex="0" role="button" aria-label="Comment gagner de l’XP">i<span class="info-pop" role="tooltip"><b>Gagner de l’XP</b><span>Activité enregistrée <em>+40</em></span><span>Séance du programme <em>+120</em></span><span>Semaine où l’objectif est atteint <em>+150</em></span></span></span></p>
         <h2>${pr.rank}</h2>
         <p class="rk-xp"><b>${pr.xp.toLocaleString("fr-FR")}</b> XP</p>
         <p class="rk-gap">${pr.next ? `Il te manque <b>${gap} XP</b> pour l’écusson ${pr.next[0]}. ${need <= 1 ? "Une séance du programme de Jean suffit." : `Environ ${need} séances du programme de Jean.`}` : "Tu as tous les écussons."}</p>
@@ -631,7 +630,7 @@ function wrappedSlides(scope) {
     scope === "week" && { theme: "lime", html: `<p class="st-kick">Objectif de la semaine</p><strong class="st-big" data-count="${Math.min(100, Math.round(count / freq * 100))}" data-suffix=" %">0</strong><p class="st-foot">${count} séance${s(count)} sur ${freq} visée${s(freq)}.</p>` },
     scope !== "day" && longest && { theme: "ink", html: `<p class="st-kick">Ta plus longue séance</p><strong class="st-big" data-count="${longest.duration}" data-suffix=" min">0</strong><p class="st-foot">${safe(label(longest))} · ${dateLabel(longest.date)}</p>` },
     count && { theme: "green", html: `<p class="st-kick">Effort ressenti moyen</p><strong class="st-big">${avg}<small>/10</small></strong><p class="st-foot">Ça reste entre toi et Jean : ce chiffre n’apparaît pas sur l’image partagée.</p>` },
-    { theme: "ink", share: scope, html: `<div class="st-share"><div class="st-share-text"><p class="st-kick">À partager</p><h2>Défie<br>tes potes.</h2><p class="st-foot">Une image au format story, avec tes minutes, tes séances et ton rang. Ni ressenti, ni notes, ni infos sur ton suivi.</p><div class="st-actions"><button class="btn btn--green" data-story="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l4 4h-3v8h-2V7H8l4-4Zm-7 9h2v7h10v-7h2v9H5v-9Z"/></svg>Partager en story</button><button class="btn btn--ghost" data-story="close">Fermer</button></div></div><div class="st-card"><img alt="Aperçu de la story à partager"></div></div>` },
+    { theme: "ink", share: scope, html: `<div class="st-share"><div class="st-share-text"><p class="st-kick">À partager</p><h2>Défie<br>tes potes.</h2><div class="st-actions"><button class="btn btn--green" data-story="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l4 4h-3v8h-2V7H8l4-4Zm-7 9h2v7h10v-7h2v9H5v-9Z"/></svg>Partager en story</button><button class="btn btn--ghost" data-story="close">Fermer</button></div></div><div class="st-card"><img alt="Aperçu de la story à partager"></div></div>` },
   ].filter(Boolean);
 }
 
@@ -1071,7 +1070,7 @@ function renderFiche() {
         <div><dt>Fidélité</dt><dd>${s.renew}<small> %</small></dd><p>continuent après le premier mois</p></div>
       </dl>
     </section>
-    <section class="fi-panel" data-fi-panel="avis" role="tabpanel"${fiTab === "avis" ? "" : " hidden"}><p class="fi-note fi-note--top">Seuls les sportifs suivis depuis au moins 2 semaines peuvent noter. Ta réponse est publique.</p>
+    <section class="fi-panel" data-fi-panel="avis" role="tabpanel"${fiTab === "avis" ? "" : " hidden"}>
       <ul class="rv-list">${rv.map(r => reviewHtml(r, k, true)).join("")}</ul></section>
     <section class="fi-panel" data-fi-panel="prog" role="tabpanel"${fiTab === "prog" ? "" : " hidden"}>
       <p class="fi-lv">Niveau <em>${L.lv.name}</em></p>
@@ -1079,14 +1078,12 @@ function renderFiche() {
         <p><b>${nf(L.xp)} points</b>${L.next ? ` · encore ${nf(L.next.min - L.xp)} pour passer ${L.next.name}` : " · niveau maximum"} · +${month} ce mois-ci
         <button class="fi-i" data-fi-info aria-expanded="false" aria-controls="fi-pop" aria-label="Comment gagner des points">i</button></p>
         <div class="fi-pop" id="fi-pop" hidden>
-      <div><h2>Ce qui rapporte des points</h2><ul class="fi-rules">${XP_RULES.map(([t, p]) => `<li><span>${t}</span><b>+${p}</b></li>`).join("")}</ul>
-        <p class="fi-note">Ne rapportent rien : le nombre de séances prescrites ou de messages envoyés. On récompense le suivi, pas le volume.</p></div>
+      <div><h2>Ce qui rapporte des points</h2><ul class="fi-rules">${XP_RULES.map(([t, p]) => `<li><span>${t}</span><b>+${p}</b></li>`).join("")}</ul></div>
       <div><h2>Derniers points</h2><ul class="fi-log">${log.slice(0, 7).map(x => `<li><span>${safe(x.text)}<small>${agoD(x.at)}</small></span><b>+${x.pts}</b></li>`).join("")}</ul></div>
 </div></div>
       <p class="fi-next">${lead}</p>
       <details class="fi-more"><summary>Les 4 niveaux et leurs avantages</summary>
       <ol class="fi-ladder">${PRO_LEVELS.map((l, j) => `<li class="${j === L.i ? "is-now" : j < L.i ? "is-past" : ""}"><span class="fi-ln">${j + 1}</span><b>${l.name}</b><span class="fi-lmin">${nf(l.min)} pts</span><span class="fi-perks">${l.perks.join(" · ")}</span>${j === L.i ? `<em>Toi</em>` : ""}</li>`).join("")}</ol>
-      <p class="fi-note">Les niveaux ne baissent pas.</p>
       </details>
       <details class="fi-more"><summary>Critères des badges</summary>
       <ol class="fi-rows">${BADGES.map(b => { const g = b.goals(s), ok = g.filter(x => x[2]).length, won = ok === g.length;
@@ -1095,7 +1092,6 @@ function renderFiche() {
           <p class="fi-crit">${g.map(([l, need, m, v]) => `<span class="${m ? "is-ok" : ""}">${l} <b>${v}</b> <i>/ ${need}</i></span>`).join("")}</p>
           <div class="fi-state">${b.k === "call" ? `<label class="sw fi-sw"><span class="sr">Offrir le premier appel</span><input type="checkbox" data-free-call${s.freeCall ? " checked" : ""}></label>`
             : won ? `<span class="fi-won">Obtenu</span>` : `<span class="fi-steps" aria-label="${ok} sur ${g.length}">${g.map(x => `<i class="${x[2] ? "on" : ""}"></i>`).join("")}</span>`}</div></li>` }).join("")}</ol>
-      <p class="fi-note">Recalculés chaque lundi sur les 30 derniers jours. Un badge perdu revient dès que le critère est de nouveau atteint.</p>
       </details>
     </section>`;
 }
@@ -1176,8 +1172,8 @@ function openSettings() {
   psPhoto = x.photo;
   $("#ps-body").innerHTML = `<form id="ps-form"><header class="dialog-head"><div><p class="label">Paramètres</p><h2 tabindex="-1">Modifier mon profil</h2></div><button type="button" class="icon-btn" data-ps-close aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></header>
     <div class="ps-photo"><img id="ps-img" src="${proSrc(ME_PRO, true)}" alt=""><div><label class="btn btn--ghost-ink ps-up">Changer la photo<input type="file" id="ps-file" accept="image/*" hidden></label>
-      ${x.photo ? `<button type="button" class="linkish" data-ps-nophoto>Remettre la photo d’origine</button>` : ""}<small>Une photo de face, souriante, en couleur : c’est ce qui donne envie de te contacter.</small></div></div>
-    <label class="field"><span>Accroche</span><textarea id="ps-headline" rows="2" maxlength="160" required>${safe(x.headline)}</textarea><small class="ps-hint">Visible en tête de ta fiche publique. 160 caractères maximum.</small></label>
+      ${x.photo ? `<button type="button" class="linkish" data-ps-nophoto>Remettre la photo d’origine</button>` : ""}</div></div>
+    <label class="field"><span>Accroche</span><textarea id="ps-headline" rows="2" maxlength="160" required>${safe(x.headline)}</textarea></label>
     <label class="field"><span>À propos</span><textarea id="ps-bio" rows="3" maxlength="400" required>${safe(x.bio)}</textarea></label>
     <div class="field-row"><label class="field"><span>Spécialité</span><input id="ps-spec" maxlength="40" value="${safe(x.spec)}" required></label>
       <label class="field"><span>Ville</span><input id="ps-city" maxlength="40" value="${safe(x.city)}" required></label></div>
@@ -1185,7 +1181,7 @@ function openSettings() {
     <fieldset class="ps-chips"><legend>Sports</legend>${Object.entries(sports).filter(([k]) => !["other", "program"].includes(k)).map(([k, sp]) => `<label><input type="checkbox" name="ps-sport" value="${k}"${x.sports.includes(k) ? " checked" : ""}><span>${sp.label}</span></label>`).join("")}</fieldset>
     <div class="field-row"><label class="field"><span>Tarif (€ / séance)</span><input id="ps-price" type="number" min="10" max="500" value="${x.price}" required></label>
       <label class="field"><span>Places ce mois-ci</span><input id="ps-spots" type="number" min="0" max="30" value="${x.spots}" required></label></div>
-    <label class="sw ps-switch"><span><b>Offrir le premier appel</b><small>15 minutes gratuites pour faire connaissance, affiché sur ta fiche.</small></span><input type="checkbox" id="ps-call"${proStats(ME_PRO).freeCall ? " checked" : ""}></label>
+    <label class="sw ps-switch"><span><b>Offrir le premier appel</b></span><input type="checkbox" id="ps-call"${proStats(ME_PRO).freeCall ? " checked" : ""}></label>
     <p class="ps-err" id="ps-err" role="alert"></p>
     <footer class="dialog-actions">${state.proEdit ? `<button type="button" class="linkish ps-reset" data-ps-reset>Tout réinitialiser</button>` : ""}<button type="button" class="btn btn--ghost-ink" data-ps-close>Annuler</button><button class="btn btn--green">Enregistrer</button></footer></form>`;
   $("#ps-dlg").showModal(); $("#ps-dlg h2").focus();
@@ -1268,7 +1264,7 @@ $("#rv-dlg").addEventListener("click", e => { if (e.target === $("#rv-dlg")) $("
 
 function openProDialog(k) {
   const x = PROS[k], r = state.pros?.[k];
-  const cta = state.mode === "pro" && k === ME_PRO ? `<p class="pd-wait">C’est ta fiche publique, telle que les sportifs la voient.</p>`
+  const cta = state.mode === "pro" && k === ME_PRO ? `<p class="pd-wait">Aperçu de ta fiche publique.</p>`
     : r?.status === "linked" ? `<button class="btn btn--ghost-ink" data-manage="${k}">${x.first} te suit déjà · Partage</button>`
     : r?.status === "pending" ? `<p class="pd-wait">Demande envoyée. ${x.first} doit l’accepter.</p>`
     : r?.status === "requested" ? `<p class="pd-wait">Demande envoyée. En attente de l’offre de ${x.first}.</p>${contactHtml(k)}`
@@ -1295,12 +1291,10 @@ function openProDialog(k) {
       ${bd.length ? `<ul class="pf-bdgs" aria-label="Badges">${bd.map(b => `<li class="is-${b.k}"><button type="button" data-bdg aria-expanded="false" aria-label="${b.label}">${badgeIcon(b.k)}</button><span class="pf-tip" role="tooltip">${b.label}</span></li>`).join("")}</ul>` : ""}
       <ul class="pf-tags">${x.sports.map(k2 => `<li>${sports[k2].label}</li>`).join("")}<li>${x.spec}</li></ul>
       <section><h4>À propos de ${x.first}</h4><p>${x.bio}</p></section>
-      <section><h4>Comment se passe le suivi</h4>
-        <p>Tu envoies ta demande avec ton objectif et tes disponibilités. ${x.first} te répond sous 48 h, puis vous faites un premier appel de 30 minutes pour caler le rythme${st.freeCall ? ", offert" : ""}.</p>
-        <p>Ensuite, ton programme arrive dans l’app. Après chaque séance tu laisses un bilan (ressenti, notes) et ${x.first} ajuste la suite chaque semaine.</p>
-        <p class="pf-fine">Sans engagement. Tu ne paies qu’après l’accord de ${x.first}.</p></section>
+      <section><h4>Le suivi</h4>
+        <p>Réponse sous 48 h, appel de 30 min${st.freeCall ? " offert" : ""}, puis ton programme dans l’app, ajusté après tes bilans. Tu ne paies qu’une fois d’accord.</p></section>
       <section id="pf-avis"><h4>${rv.length ? `Avis · ${rate(st.rating)}/5 sur ${rv.length}` : "Avis"}</h4>
-        ${rv.length ? `<p class="pf-fine">Seuls les sportifs suivis au moins 2 semaines peuvent noter.</p><ul class="rv-list">${rv.map(r => reviewHtml(r, k)).join("")}</ul>` : `<p>Pas encore d’avis.</p>`}</section>
+        ${rv.length ? `<ul class="rv-list">${rv.map(r => reviewHtml(r, k)).join("")}</ul>` : `<p>Pas encore d’avis.</p>`}</section>
     </div>`;
   $("#pro-dialog").showModal(); $("#pro-dialog h2").focus();
   $("[data-pf-avis]", $("#pro-dialog"))?.addEventListener("click", ev => { ev.preventDefault(); $("#pf-avis").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" }) });
@@ -1427,7 +1421,7 @@ function renderProView() {
     <form id="pv-form" class="pv-form"><input id="pv-client" placeholder="Prénom du client" required maxlength="40" autocomplete="off"><button class="btn btn--ink">Créer le lien</button></form>
     ${last ? `<div class="pv-link"><p>Lien pour <b>${safe(last.name)}</b> · code <b>${last.code}</b></p><code id="pv-url">${location.origin}${location.pathname}?invite=${last.code}</code>
       <div class="pro-actions"><button class="btn btn--green btn--sm" id="pv-copy">Copier le lien</button>${navigator.share ? `<button class="btn btn--ghost-ink btn--sm" id="pv-share"><svg class="ico" aria-hidden="true"><use href="#i-share"/></svg>Envoyer…</button>` : ""}</div></div>` : ""}
-    <p class="pv-fine">Valable ${INVITE_DAYS} jours, une seule fois. Ton client choisit ce que tu verras : tu ne vois rien avant son accord.</p>`;
+    <p class="pv-fine">Valable ${INVITE_DAYS} jours, une seule fois.</p>`;
   if (pdOpen) openDrawer(pdOpen, clients);
 }
 /* ---------- Éditeur de programme (pro) : ajuster ou créer ---------- */
@@ -1965,7 +1959,7 @@ function renderEnd() {
       </div>
       <form class="pl-feel" id="pl-feel">
         ${P.sent ? `<div class="pl-sent"><span class="avatar"><img class="face" src="assets/img/jean.png" alt="Jean Dupont"></span><p style="margin:0">Bilan transmis à <b>Jean Dupont</b>. Il pourra ajuster votre prochaine séance.</p></div><button type="button" class="btn btn--green btn--wide" data-a="home" style="margin-top:22px">Retour à l’accueil</button>` : `
-        <fieldset><legend>Comment c’était ?</legend><p class="sub">Effort ressenti, de 1 à 10. Votre préparateur le voit avec la séance.</p>
+        <fieldset><legend>Comment c’était ?</legend><p class="sub">Effort ressenti, de 1 à 10.</p>
         <div class="rpe" role="radiogroup">${Array.from({ length: 10 }, (_, k) => `<button type="button" data-rpe="${k + 1}" style="--h:${k + 1}" aria-pressed="${P.rpe === k + 1}">${k + 1}</button>`).join("")}</div>
         <div class="rpe-scale"><span>Très facile</span><span>Modéré</span><span>Maximal</span></div></fieldset>
         <textarea id="pl-note" placeholder="Un mot pour Jean ? Gêne, douleur, sensations…" aria-label="Commentaire pour votre professionnel"></textarea>

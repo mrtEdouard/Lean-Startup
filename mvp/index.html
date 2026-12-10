@@ -51,7 +51,6 @@
     <form class="onb-form" id="onboarding-form">
       <p class="label">Votre espace</p>
       <h1>Créons votre suivi.</h1>
-      <p class="muted">Trois réponses, et votre tableau de bord se cale sur vous.</p>
       <div class="onb-invite" id="onb-invite" hidden></div>
 
       <div class="field-row"><label class="field"><span>Votre prénom</span><input id="name" placeholder="Camille" autocomplete="given-name" required></label><label class="field"><span>Votre nom</span><input id="lastname" placeholder="Martin" autocomplete="family-name"></label></div>
@@ -143,12 +142,12 @@
             </div>
             <div class="wk-strip" id="wk-strip"></div>
           </div>
-          <div class="wk-add"><p>Un match, un footing, une séance en salle ? Note-le : Jean le verra avec ton programme.</p><button class="btn btn--ink" data-add>+ Ajouter une activité</button></div>
+          <div class="wk-add"><button class="btn btn--ink" data-add>+ Ajouter une activité</button></div>
         </article>
       </section>
 
       <section class="view" id="activities">
-        <header class="page-head"><div><p class="label">Journal et programme</p><h1>Mes activités.</h1><p class="muted">Ce que tu as fait, et ce que Jean a prévu pour la suite.</p></div><button class="btn btn--ink add">+ Ajouter une activité</button></header>
+        <header class="page-head"><div><p class="label">Journal et programme</p><h1>Mes activités.</h1></div><button class="btn btn--ink add">+ Ajouter une activité</button></header>
         <div class="filters" id="filters"></div>
         <div class="timeline" id="timeline"></div>
       </section>
@@ -200,7 +199,7 @@
       </section>
       <section class="view" id="market">
         <header class="mk-head">
-          <div><p class="label">Marketplace</p><h1>Trouve le pro qui te suit.</h1><p class="muted">Pas un PDF de plus : un programme fait pour toi, et un pro qui lit tes bilans et l’ajuste chaque semaine.</p></div>
+          <div><p class="label">Marketplace</p><h1>Trouve le pro qui te suit.</h1></div>
         </header>
         <div class="mk-bar">
           <div class="chips mk-kinds" id="mk-kinds" role="radiogroup" aria-label="Spécialité"></div>
