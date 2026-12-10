@@ -98,7 +98,7 @@ fieldset{min-width:0;margin:0;padding:0;border:0}
 main{padding:clamp(20px,4vh,48px) var(--pad) 120px;max-width:1440px;margin:auto}
 .view{display:none}
 .view.active{display:block}
-.view.active>*{animation:rise .8s var(--ease) both}
+.view.active>*{animation:rise .8s var(--ease) backwards}
 .view.active>*:nth-child(2){animation-delay:.06s}
 .view.active>*:nth-child(3){animation-delay:.12s}
 .view.active>*:nth-child(4){animation-delay:.18s}
@@ -999,7 +999,7 @@ body.is-pro .for-athlete,body:not(.is-pro) .for-pro{display:none!important}
 .pf-card{position:sticky;top:0;align-self:start;overflow:hidden;border-radius:20px;background:var(--white);box-shadow:0 0 0 1px var(--line),0 24px 50px -30px rgba(23,23,23,.35)}
 .pf-pic{margin:0;aspect-ratio:1;background:var(--ink)}
 .pf-pic img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 30%;}
-.pf-pic span{display:grid;place-items:center;height:100%;color:var(--green);font-size:3rem;font-weight:700}
+.pf-pic > span:not(.lvb){display:grid;place-items:center;height:100%;color:var(--green);font-size:3rem;font-weight:700}
 .pf-cbody{display:grid;gap:4px;padding:18px 20px 20px;text-align:center}
 .pf-cbody h2{margin:0;font-size:1.7rem;outline:0}
 .pf-role{margin:0;font-size:.9rem;color:var(--muted)}
@@ -1965,6 +1965,60 @@ html[data-theme=dark] .theme-toggle .sun{opacity:0;transform:rotate(-90deg) scal
 .pf-tip{top:calc(100% + 8px);bottom:auto;transform:translate(-50%,-4px)}
 .pf-tip::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:var(--ink)}
 
+/* ---------- Icônes dessinées de la DA (sprite #i-*) ---------- */
+svg.ico{display:inline-block;flex:none;width:1.2em;height:1.2em;vertical-align:-.22em;fill:currentColor!important;stroke:none!important}
+.ico--back{transform:scaleX(-1)}
+.tabbar svg.ico{width:26px;height:26px}
+.tabbar .tab-play svg.ico{width:22px;height:22px;margin-left:2px}
+.pd-nav svg.ico{width:20px;height:20px}
+.icon-btn svg.ico{width:16px;height:16px;vertical-align:middle}
+.pd-pager svg.ico,.mk-pager svg.ico,.cal-nav svg.ico,.pro-nav svg.ico{width:12px;height:12px;vertical-align:-1px}
+.pd-chev{width:auto;height:auto;border:0;transform:none;color:var(--muted)}
+.pd-chev svg.ico{width:12px;height:12px}
+.pd-search svg.ico{width:16px;height:16px}
+.pro-share svg.ico,#pv-share svg.ico{width:14px;height:14px;margin-right:6px}
+
+/* ---------- Paiement Stripe ---------- */
+.of-stripe{display:flex;align-items:flex-start;gap:10px;margin:14px 0 0;font-size:.85rem;line-height:1.45}
+.of-stripe svg{flex:none;width:18px;height:18px;margin-top:1px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.of-testcard{margin:8px 0 0;padding:10px 12px;border-radius:10px;background:var(--paper-2);font-size:.8rem;color:var(--muted)}
+.of-testcard b{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.of-err{margin:10px 0 0;font-size:.85rem;color:#b42318}
+.of-err:empty{display:none}
+body.is-pro .top-actions{grid-column:3}
+
+/* ---------- Ajouter un pro : visible sous la carte, plus caché dans le carrousel ---------- */
+.pro-add{display:grid;gap:12px;margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.pro-add-btns{display:flex;flex-wrap:wrap;gap:8px}
+.pro-add .pro-code{display:none}
+.pro-add[data-open] .pro-code{display:flex}
+.pro-code{gap:8px;min-width:0}
+.pro-code input{flex:1;min-width:0}
+.pro-code .btn{flex:none}
+.pro-add .error:empty{display:none}
+.pro-empty{align-content:center}
+.pro-nav[hidden]{display:none}
+.pro-share{display:inline-flex;align-items:center;white-space:nowrap}
+
+/* ---------- Icônes de sport ---------- */
+svg.sp-ic{width:1.15em;height:1.15em;margin-right:.4em;vertical-align:-.2em}
+.mk-sports li,.pf-tags li{display:inline-flex;align-items:center}
+.mk-sports svg.sp-ic{width:1em;height:1em;margin-right:.3em}
+
+/* ---------- Connexion : comptes de démo ---------- */
+.acc-list{display:grid;gap:8px}
+.acc{position:relative;display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;transition:box-shadow .2s,background .2s}
+.acc input{position:absolute;opacity:0;pointer-events:none}
+.acc:has(input:checked){box-shadow:inset 0 0 0 2px var(--ink);background:var(--white)}
+.acc:has(input:focus-visible){outline:2px solid var(--green);outline-offset:2px}
+.acc-pic{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;overflow:hidden;background:var(--paper-2);font-weight:600;font-size:.9rem}
+.acc-pic img{width:100%;height:100%;object-fit:cover}
+.acc-txt{display:grid;gap:2px;min-width:0}
+.acc-txt b{font-weight:600}
+.acc-txt small{color:var(--muted);font-size:.82rem}
+#login-err:empty{display:none}
+[data-theme="dark"] .acc:has(input:checked){box-shadow:inset 0 0 0 2px var(--green);background:transparent}
+
 /* ---------- Icônes de la DA (sprite #i-…) ---------- */
 .ic{display:inline-block;flex:none;width:1em;height:1em;vertical-align:-.14em;fill:currentColor!important;stroke:none!important;overflow:visible}
 .ic--prev{transform:scaleX(-1)}
@@ -2031,6 +2085,33 @@ html[data-theme=dark] .sk-c-green,html[data-theme=dark] .sk-c-legend{--wc:#1cec8
 .ig-stats .ig-flame.sk-c-off{color:var(--muted)}
 @media (max-width:640px){.streak{grid-template-columns:1fr;justify-items:center;text-align:center}.sk-mult{justify-content:center}.sk-weeks{margin:0 auto}}
 @media (prefers-reduced-motion:reduce){.streak .sk-ico,.streak .sk-halo,.sk-legend .sk-disc::after{animation:none!important}}
+
+/* ---------- Badge de niveau pro (style des flammes de streak) ---------- */
+.lv-1{--fc:#b9bbb5;--glow:.12}
+.lvb{--sk:64px;position:absolute;z-index:3;left:50%;bottom:calc(var(--sk) * -.5 - 6px);transform:translateX(-50%);display:grid;justify-items:center;pointer-events:none}
+.lvb .sk-badge{margin:0}
+.lvb .sk-ico{position:relative;width:52%;height:52%;color:var(--fc);filter:drop-shadow(0 0 calc(var(--sk) * .1 * var(--glow)) var(--fc))}
+.lvb.sk-legend .sk-badge .sk-ico{fill:url(#flame-legend)!important}
+.lvb-n{position:relative;margin-top:-10px;padding:3px 10px;border-radius:999px;background:var(--fc);color:#121412;font-size:.72rem;font-weight:700;letter-spacing:.02em;white-space:nowrap;box-shadow:0 0 0 3px var(--white),0 0 calc(16px * var(--glow)) -2px var(--fc)}
+.lvb.lv-1 .lvb-n{background:#3a3c39;color:#e4e5e0}
+.lvb.sk-spark .sk-badge .sk-ico,.lvb.sk-green .sk-badge .sk-ico,.lvb.sk-legend .sk-badge .sk-ico{animation:lv-shine 3.2s ease-in-out infinite}
+.lvb.sk-spark .sk-halo{animation:sk-pulse 2.8s ease-in-out infinite}
+@keyframes lv-shine{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+/* fiche publique : à cheval entre la photo et le nom */
+.pf-pic{position:relative}
+.pf-pic .lvb{--sk:68px}
+.pf-pic + .pf-cbody{padding-top:52px}
+/* ma fiche : sous l'avatar rond */
+#pd-fiche .ig-pp{position:relative}
+#pd-fiche .ig-pp .lvb{--sk:50px;bottom:-30px}
+#pd-fiche .ig-pp .lvb-n{font-size:.66rem;padding:2px 8px}
+#pd-fiche .ig-top,#pd-fiche .ig-head{padding-bottom:18px}
+/* cartes marketplace : en coin de photo */
+.lvb--sm{--sk:42px;left:auto;right:10px;bottom:10px;transform:none}
+.lvb--sm .lvb-n{display:none}
+.lvb--sm .sk-halo{inset:-22%}
+[data-theme="dark"] .lvb-n{box-shadow:0 0 0 3px var(--paper),0 0 calc(16px * var(--glow)) -2px var(--fc)}
+@media (prefers-reduced-motion:reduce){.lvb .sk-ico,.lvb .sk-halo,.lvb .sk-disc::after{animation:none!important}}
 
 /* ---------- Abonnements pro ---------- */
 .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}

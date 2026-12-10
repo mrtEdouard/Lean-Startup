@@ -254,6 +254,50 @@ h3{font-family:var(--body);font-weight:600}
 .checks li{display:flex;gap:16px;align-items:baseline;padding:16px 0;border-top:1px solid var(--line);font-size:18px;font-weight:500}
 .checks li::before{content:"✓";color:var(--green-text);font-weight:700}
 
+/* Soutien : Rémy Cabella */
+.backer{padding-top:clamp(110px,14vh,170px);padding-bottom:clamp(60px,8vh,100px)}
+.cab{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:end;gap:clamp(24px,4vw,60px);border-bottom:1px solid var(--line)}
+.cab-txt{position:relative;z-index:2;align-self:center;padding-block:clamp(20px,4vw,60px)}
+.cab h2{font-size:clamp(56px,8vw,128px);line-height:.9}
+.cab-role{margin:18px 0 30px;font-size:clamp(17px,1.4vw,21px);color:var(--muted)}
+.cab-inj{list-style:none;margin:0 0 30px;padding:0;display:grid;max-width:480px}
+.cab-inj li{display:grid;grid-template-columns:118px 1fr;gap:14px;padding:14px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.45;color:var(--soft)}
+.cab-inj li:last-child{border-bottom:1px solid var(--line)}
+.cab-inj b{font-weight:600;color:var(--text)}
+.cab-tag{display:inline-flex;align-items:center;gap:10px;padding:11px 20px;border-radius:999px;background:var(--green);color:#0b0c0b;font-size:15px;font-weight:600}
+.cab-tag::before{content:"";width:8px;height:8px;border-radius:50%;background:#0b0c0b;animation:cab-pulse 1.8s ease-in-out infinite}
+@keyframes cab-pulse{50%{opacity:.25}}
+.cab-fig{position:relative;margin:0;align-self:end;justify-self:end;width:100%;max-width:680px}
+.cab-sq{position:absolute;z-index:-1;left:-4%;bottom:6%;width:108%;height:92%;color:var(--green);pointer-events:none}
+.cab-pic{position:relative;display:block;width:100%;height:auto}
+.olv{display:grid;grid-template-columns:minmax(200px,260px) minmax(0,1fr);gap:clamp(32px,6vw,110px);margin-top:clamp(90px,12vh,150px);padding-top:clamp(40px,5vw,64px);border-top:1px solid var(--line)}
+.olv-id{margin:0;align-self:start;position:sticky;top:110px}
+.olv-id img{width:100%;max-width:240px;height:auto;aspect-ratio:1;border-radius:18px;object-fit:cover}
+.olv-id figcaption{display:grid;gap:4px;margin-top:18px}
+.olv-id b{font-family:var(--title);font-size:22px;font-weight:600;letter-spacing:-.01em}
+.olv-id span{color:var(--muted);font-size:15px;line-height:1.4}
+.olv-q{position:relative;margin:0 0 clamp(36px,4vw,56px);font-family:var(--title);font-size:clamp(30px,3.6vw,56px);font-weight:600;line-height:1.08;letter-spacing:-.03em;max-width:22ch}
+.olv-mark{position:absolute;left:-.62em;top:-.02em;color:var(--green-text)}
+.olv-tl{list-style:none;margin:0 0 clamp(32px,4vw,48px);padding:0;display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,3vw,40px);max-width:820px}
+.olv-tl li{display:grid;gap:8px;padding-top:16px;border-top:2px solid var(--green)}
+.olv-tl b{font-weight:600}
+.olv-tl span{color:var(--soft);line-height:1.5}
+.olv-need{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,3vw,40px);max-width:820px}
+.olv-need p{margin:0;color:var(--muted);font-size:16px;line-height:1.55;font-style:italic}
+@media (max-width:700px){
+  .backer{padding-top:70px}
+  .cab{grid-template-columns:1fr;gap:0}
+  .cab-txt{padding-bottom:10px}
+  .cab-inj li{grid-template-columns:96px 1fr;font-size:14px}
+  .olv{grid-template-columns:1fr;gap:28px}
+  .olv-id{position:static;display:flex;align-items:center;gap:18px}
+  .olv-id img{width:96px;border-radius:14px}
+  .olv-id figcaption{margin:0}
+  .olv-mark{position:static;margin-right:.1em}
+  .olv-tl,.olv-need{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){.cab-tag::before{animation:none}}
+
 /* Bêta */
 .beta{padding-bottom:clamp(90px,12vh,140px)}
 .beta-card{position:relative;overflow:hidden;border-radius:32px;padding:clamp(32px,6vw,90px);background:radial-gradient(120% 140% at 0% 100%,#00f078 0%,#0c6e47 36%,#0b1a14 70%,#0b0c0b 100%);border:1px solid #1f3a2c}
@@ -503,7 +547,7 @@ main{transition:opacity .22s ease}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="logo" viewBox="40 366 922 322"><g fill="currentColor"><g><g><circle cx="73.08" cy="543.89" r="25.89"/><path d="M116.86,527.69c-8.61,10.09-16.71,22.59-11.91,36.69,3.14,9.66,11.62,15.69,21.02,17.98,7.36,1.85,14.47,2.36,21.73,2.94,10.25.77,34.47,1.92,45.02,2.5,15.23.73,30.15,1.76,45.65,1.87,7.81-.16,15.16-.06,23.09-3.96,8.28-4.19,13.88-12.58,15.79-21.51,1.45-6.36.51-14.58-1.01-20.1-2.1-8.28-5.45-15.77-8.49-23.48-5.4-13.15-10.4-26.36-13.97-39.89-7.12-26.67-9.47-54.42-7.29-81.99,0,0,1.03-13.22,1.42-18.16h-40.42c-.35,5.49-.99,15.32-.99,15.32-3.42,47.92,6.28,95.72,25.92,139.37,2.02,5.09,4.98,11.25,6.65,16.86-14.68.41-29.88-.75-44.69-1.13-10.15-.46-34.52-1.21-44.28-1.84-1.52-.1-3.12-.2-4.73-.32,1.16-1.39,2.34-2.78,3.47-4.17,3.22-3.86,6.62-7.97,9.91-12.39,13.52-17.82,22.5-39.46,26.65-61.25,5.14-25.05,3.9-50.79,1.6-75.99h-33.49s1.01,14.64,1.01,14.64c2.25,31.02-.43,63.74-16.6,90.77-5.85,9.97-13.51,18.22-21.09,27.23ZM245.42,551.75c.17-.05.21-.04.12-.02-.03,0-.08.02-.12.02ZM240.17,556.87s0,0,0,0c0,0,0,.01,0,.02-.01,0-.01-.01,0-.02ZM138.97,557.77s.02-.04.03-.06c0,.01,0,.03-.01.04,0,0,0,.01-.02.01Z"/></g><rect x="339.87" y="376.7" width="5.9" height="213.79"/></g><g><path d="M434.57,560.83v-183.91h-28.91v212.81h86.75v-28.9h-57.85ZM407.67,587.73h0s82.75,0,82.75,0h0s-82.75,0-82.75,0Z"/><path d="M590.42,466.96h-1.31l-.52,1.2-34.56,79.67-34.56-79.67-.52-1.2h-31.18l1.22,2.8,49.84,114.52-41.02,93.07-1.24,2.81h31.19l.52-1.2,38.3-87.31.74-1.49.03-.05.02-.05,4.6-10.72,47.12-109.58,1.2-2.79h-29.85ZM564.75,590.8l-38.32,87.36,38.32-87.36.76-1.53-.76,1.53Z"/><path d="M642.81,438.31v151.81h28.91v-95.02h37.16v-28.91h-37.16v-27.88c0-9.36,3.64-18.24,10.25-24.99,6.67-6.81,15.51-10.56,24.91-10.56h2v-28.91h-2c-35.33,0-64.07,28.91-64.07,64.45ZM644.81,588.12h0s24.91,0,24.91,0h0s-24.91,0-24.91,0Z"/><path d="M762.89,466.19v-89.27h-28.9v151.81c0,35.33,28.74,64.07,64.07,64.07h2v-28.91h-2c-19.39,0-35.17-15.77-35.17-35.16v-33.63h37.17v-28.91h-37.17ZM735.99,528.73h0c0,3.2.24,6.34.71,9.41-.47-3.07-.71-6.21-.71-9.41ZM738.76,547.12c.6,1.94,1.29,3.84,2.08,5.69-.78-1.85-1.47-3.75-2.08-5.69ZM760.84,578.42c1.59,1.2,3.24,2.32,4.95,3.36-1.71-1.04-3.36-2.16-4.95-3.36Z"/><path d="M951.68,466.96h-26.9v61.77c0,19.39-15.95,35.16-35.55,35.16-9.47,0-18.33-3.64-24.93-10.24-6.6-6.6-10.24-15.45-10.24-24.93v-61.77h-28.9v61.77c0,17.21,6.64,33.33,18.69,45.38,12.05,12.05,28.17,18.69,45.38,18.69s33.41-6.64,45.56-18.68c12.18-12.08,18.89-28.19,18.89-45.39v-61.77h-2ZM926.78,528.73v-59.77h0v59.77c0,10.35-4.22,19.64-11.02,26.34,6.8-6.7,11.02-16,11.02-26.34ZM914.26,556.47c-.73.64-1.48,1.26-2.26,1.84.78-.59,1.53-1.2,2.26-1.84ZM889.23,590.8h0c3.23,0,6.41-.24,9.51-.71-3.1.47-6.28.71-9.51.71ZM907.8,588.03c-1.96.6-3.95,1.11-5.98,1.52,2.03-.41,4.03-.92,5.98-1.52,3.91-1.2,7.66-2.77,11.2-4.68-3.54,1.9-7.29,3.48-11.2,4.68ZM951.68,528.73c0,14.01-4.62,26.88-12.41,37.22-2.4,3.18-5.1,6.13-8.05,8.79-1.48,1.33-3.02,2.59-4.63,3.78,1.6-1.19,3.15-2.45,4.63-3.78,2.96-2.66,5.66-5.61,8.05-8.79,7.79-10.35,12.41-23.22,12.41-37.22v-59.77h0v59.77Z"/></g></g></symbol>
+  <symbol id="squiggle-cab" viewBox="0 140 950 680"><path class="sq-body" d="M50 350 C58 342 81 315 100 305 C119 295 143 291 165 292 C187 293 213 301 230 312 C247 323 259 336 268 360 C277 384 284 422 285 455 C286 488 280 526 272 560 C264 594 250 631 235 660 C220 689 198 720 180 735 C162 750 140 755 125 750 C110 745 95 725 88 705 C81 685 80 658 85 630 C90 602 104 572 120 540 C136 508 158 472 180 440 C202 408 225 374 250 345 C275 316 302 289 330 265 C358 241 392 216 420 200 C448 184 474 166 495 168 C516 170 539 188 545 210 C551 232 539 270 530 300 C521 330 502 360 490 390 C478 420 458 452 455 480 C452 508 460 543 470 560 C480 577 498 584 515 580 C532 576 549 558 570 535 C591 512 617 472 640 440 C663 408 688 370 710 345 C732 320 750 302 770 290 C790 278 812 268 830 272 C848 276 873 290 880 315 C887 340 878 387 870 420 C862 453 844 483 830 515 C816 547 796 581 785 610 C774 639 761 665 762 690 C763 715 776 747 790 760 C804 773 826 776 845 770 C864 764 887 742 905 725 C923 708 947 675 955 665" pathLength="1" fill="none" stroke="currentColor" stroke-width="76" stroke-linejoin="round"/></symbol><symbol id="logo" viewBox="40 366 922 322"><g fill="currentColor"><g><g><circle cx="73.08" cy="543.89" r="25.89"/><path d="M116.86,527.69c-8.61,10.09-16.71,22.59-11.91,36.69,3.14,9.66,11.62,15.69,21.02,17.98,7.36,1.85,14.47,2.36,21.73,2.94,10.25.77,34.47,1.92,45.02,2.5,15.23.73,30.15,1.76,45.65,1.87,7.81-.16,15.16-.06,23.09-3.96,8.28-4.19,13.88-12.58,15.79-21.51,1.45-6.36.51-14.58-1.01-20.1-2.1-8.28-5.45-15.77-8.49-23.48-5.4-13.15-10.4-26.36-13.97-39.89-7.12-26.67-9.47-54.42-7.29-81.99,0,0,1.03-13.22,1.42-18.16h-40.42c-.35,5.49-.99,15.32-.99,15.32-3.42,47.92,6.28,95.72,25.92,139.37,2.02,5.09,4.98,11.25,6.65,16.86-14.68.41-29.88-.75-44.69-1.13-10.15-.46-34.52-1.21-44.28-1.84-1.52-.1-3.12-.2-4.73-.32,1.16-1.39,2.34-2.78,3.47-4.17,3.22-3.86,6.62-7.97,9.91-12.39,13.52-17.82,22.5-39.46,26.65-61.25,5.14-25.05,3.9-50.79,1.6-75.99h-33.49s1.01,14.64,1.01,14.64c2.25,31.02-.43,63.74-16.6,90.77-5.85,9.97-13.51,18.22-21.09,27.23ZM245.42,551.75c.17-.05.21-.04.12-.02-.03,0-.08.02-.12.02ZM240.17,556.87s0,0,0,0c0,0,0,.01,0,.02-.01,0-.01-.01,0-.02ZM138.97,557.77s.02-.04.03-.06c0,.01,0,.03-.01.04,0,0,0,.01-.02.01Z"/></g><rect x="339.87" y="376.7" width="5.9" height="213.79"/></g><g><path d="M434.57,560.83v-183.91h-28.91v212.81h86.75v-28.9h-57.85ZM407.67,587.73h0s82.75,0,82.75,0h0s-82.75,0-82.75,0Z"/><path d="M590.42,466.96h-1.31l-.52,1.2-34.56,79.67-34.56-79.67-.52-1.2h-31.18l1.22,2.8,49.84,114.52-41.02,93.07-1.24,2.81h31.19l.52-1.2,38.3-87.31.74-1.49.03-.05.02-.05,4.6-10.72,47.12-109.58,1.2-2.79h-29.85ZM564.75,590.8l-38.32,87.36,38.32-87.36.76-1.53-.76,1.53Z"/><path d="M642.81,438.31v151.81h28.91v-95.02h37.16v-28.91h-37.16v-27.88c0-9.36,3.64-18.24,10.25-24.99,6.67-6.81,15.51-10.56,24.91-10.56h2v-28.91h-2c-35.33,0-64.07,28.91-64.07,64.45ZM644.81,588.12h0s24.91,0,24.91,0h0s-24.91,0-24.91,0Z"/><path d="M762.89,466.19v-89.27h-28.9v151.81c0,35.33,28.74,64.07,64.07,64.07h2v-28.91h-2c-19.39,0-35.17-15.77-35.17-35.16v-33.63h37.17v-28.91h-37.17ZM735.99,528.73h0c0,3.2.24,6.34.71,9.41-.47-3.07-.71-6.21-.71-9.41ZM738.76,547.12c.6,1.94,1.29,3.84,2.08,5.69-.78-1.85-1.47-3.75-2.08-5.69ZM760.84,578.42c1.59,1.2,3.24,2.32,4.95,3.36-1.71-1.04-3.36-2.16-4.95-3.36Z"/><path d="M951.68,466.96h-26.9v61.77c0,19.39-15.95,35.16-35.55,35.16-9.47,0-18.33-3.64-24.93-10.24-6.6-6.6-10.24-15.45-10.24-24.93v-61.77h-28.9v61.77c0,17.21,6.64,33.33,18.69,45.38,12.05,12.05,28.17,18.69,45.38,18.69s33.41-6.64,45.56-18.68c12.18-12.08,18.89-28.19,18.89-45.39v-61.77h-2ZM926.78,528.73v-59.77h0v59.77c0,10.35-4.22,19.64-11.02,26.34,6.8-6.7,11.02-16,11.02-26.34ZM914.26,556.47c-.73.64-1.48,1.26-2.26,1.84.78-.59,1.53-1.2,2.26-1.84ZM889.23,590.8h0c3.23,0,6.41-.24,9.51-.71-3.1.47-6.28.71-9.51.71ZM907.8,588.03c-1.96.6-3.95,1.11-5.98,1.52,2.03-.41,4.03-.92,5.98-1.52,3.91-1.2,7.66-2.77,11.2-4.68-3.54,1.9-7.29,3.48-11.2,4.68ZM951.68,528.73c0,14.01-4.62,26.88-12.41,37.22-2.4,3.18-5.1,6.13-8.05,8.79-1.48,1.33-3.02,2.59-4.63,3.78,1.6-1.19,3.15-2.45,4.63-3.78,2.96-2.66,5.66-5.61,8.05-8.79,7.79-10.35,12.41-23.22,12.41-37.22v-59.77h0v59.77Z"/></g></g></symbol>
 </svg>
 <div id="cursor" class="is-out" aria-hidden="true"><span class="c-dot"></span><span class="c-ring"></span></div>
 <div class="hero-glow" aria-hidden="true"></div>
@@ -602,7 +646,7 @@ main{transition:opacity .22s ease}
     <p class="kicker reveal">La promesse</p>
     <h2 class="reveal" style="--d:1"><span data-for="sportif">Des pros qualifiés.<br><em>Vérifiés par nos soins.</em></span><span data-for="pro">20 % de prospects tièdes.<br><em>10 % de prospects chauds.</em></span></h2>
     <div class="pillars" data-for="sportif">
-      <div class="pillar reveal" style="--d:1"><span>01</span><h3>Des diplômes contrôlés</h3><p>Chaque pro est vérifié par notre équipe avant d'apparaître sur Lyftu : BPJEPS pour les coachs, RPPS pour les kinés.</p></div>
+      <div class="pillar reveal" style="--d:1"><span>01</span><h3>Des diplômes contrôlés</h3><p>Chaque pro est vérifié par notre équipe avant d'apparaître sur Lyftu : BPJEPS pour les coachs, numéro ADELI pour les ostéopathes.</p></div>
       <div class="pillar reveal" style="--d:2"><span>02</span><h3>Un vrai accompagnement</h3><p>Votre programme, vos bilans et vos progrès au même endroit, suivis par un pro qui vous connaît.</p></div>
       <div class="pillar reveal" style="--d:3"><span>03</span><h3>Une motivation qui tient</h3><p>Rappels, retours de votre pro et récompenses : de quoi ne pas lâcher entre deux séances.</p></div>
     </div>
@@ -621,7 +665,7 @@ main{transition:opacity .22s ease}
         <p class="lead reveal" style="--d:2">Un pro qualifié construit votre programme, et l'appli vous garde en mouvement jusqu'à la séance suivante.</p>
         <ol class="steps steps--shots reveal" style="--d:3">
           <li class="is-on" data-slide-for="0"><span>01</span><div><b>Notifications en temps réel</b>Rappels de séance, messages et ajustements de votre pro, dès qu'ils arrivent.</div></li>
-          <li data-slide-for="1"><span>02</span><div><b>Des pros vérifiés</b>Diplôme BPJEPS (ou numéro RPPS pour les kinés) contrôlé avant leur arrivée sur Lyftu.</div></li>
+          <li data-slide-for="1"><span>02</span><div><b>Des pros vérifiés</b>Diplôme BPJEPS (ou numéro ADELI pour les ostéopathes) contrôlé avant leur arrivée sur Lyftu.</div></li>
           <li data-slide-for="2"><span>03</span><div><b>Des bilans réguliers</b>Votre ressenti après chaque séance, pour que votre pro ajuste le programme.</div></li>
           <li data-slide-for="3"><span>04</span><div><b>Des récompenses</b>Points, niveaux et badges pour garder le rythme semaine après semaine.</div></li>
         </ol>
@@ -671,6 +715,41 @@ main{transition:opacity .22s ease}
       <div class="adv reveal" style="--d:1"><i aria-hidden="true">◎</i><h3>Visibilité boostée</h3><p>Votre fiche mise en avant auprès des sportifs de votre ville et de votre discipline.</p></div>
       <div class="adv reveal" style="--d:2"><i aria-hidden="true">+</i><h3>Acquisition de nouveaux clients</h3><p>Des demandes de suivi qualifiées arrivent directement dans votre espace pro.</p></div>
     </div>
+  </section>
+
+  <section class="backer wrap" id="soutien" aria-label="Rémy Cabella soutient Lyftu">
+    <div class="cab reveal">
+      <div class="cab-txt">
+        <p class="kicker">Ils soutiennent Lyftu</p>
+        <h2>Rémy<br>Cabella</h2>
+        <p class="cab-role">Footballeur professionnel</p>
+        <ul class="cab-inj" aria-label="Ses grandes blessures">
+          <li><b>Montpellier</b>Rupture des ligaments croisés du genou droit à l’entraînement : saison terminée.</li>
+          <li><b>Août 2019</b>Rupture des ligaments croisés du genou gauche avec Krasnodar : près d’un an sans jouer.</li>
+        </ul>
+        <span class="cab-tag">Interview à venir</span>
+      </div>
+      <figure class="cab-fig"><svg class="cab-sq" aria-hidden="true" preserveAspectRatio="none"><use href="#squiggle-cab"/></svg><img class="cab-pic" src="img/cabella.webp" alt="Rémy Cabella" width="560" height="459" loading="lazy"></figure>
+    </div>
+
+    <article class="olv" aria-label="Témoignage d’Olivier Rostal">
+      <figure class="olv-id reveal">
+        <img src="img/olivier.webp" alt="Olivier Rostal" width="240" height="240" loading="lazy">
+        <figcaption><b>Olivier Rostal</b><span>Powerlifter depuis 6 ans, suivi par le même coach</span></figcaption>
+      </figure>
+      <div class="olv-body">
+        <p class="kicker reveal">Témoignage</p>
+        <blockquote class="olv-q reveal" style="--d:1"><span class="olv-mark" aria-hidden="true">«</span>À chaque squat, une pensée intrusive&nbsp;: est-ce que ça va casser&nbsp;? […] Est-ce que je peux faire confiance à mon corps&nbsp;?</blockquote>
+        <ol class="olv-tl reveal" style="--d:2">
+          <li><b>Mai 2026</b><span>Squat à 190 kg en compétition&nbsp;: déchirure des deux tendons quadricipitaux et des deux quadriceps.</span></li>
+          <li><b>Aujourd’hui</b><span>Il marche et a repris le squat, le développé couché et le soulevé de terre.</span></li>
+        </ol>
+        <div class="olv-need reveal" style="--d:3">
+          <p>«&nbsp;J’ai besoin de pouvoir poser une question à mon [ostéopathe] ou à mon coach sur ce que je ressens à un instant précis, surtout pour être rassuré.&nbsp;»</p>
+          <p>«&nbsp;Aujourd’hui, c’est moi qui fais l’intermédiaire […] on peut oublier des mots ou créer des malentendus.&nbsp;»</p>
+        </div>
+      </div>
+    </article>
   </section>
 
   <section class="beta wrap" id="beta">
