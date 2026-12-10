@@ -925,7 +925,7 @@ function renderFiche() {
       <p class="fi-stats"><span><b>${s.n ? rate(s.rating) : "–"}</b> sur 5, ${s.n} avis</span><span>Réponse en <b>${respTxt(s.resp)}</b></span><span><b>${s.done}</b> suivis menés au bout</span><span><b>${s.renew} %</b> continuent après un mois</span></p></header>
     <section class="fi-sec"><h2>Niveaux</h2>
       <ol class="fi-ladder">${PRO_LEVELS.map((l, j) => `<li class="${j === L.i ? "is-now" : j < L.i ? "is-past" : ""}"><span class="fi-ln">${j + 1}</span><b>${l.name}</b><span class="fi-lmin">${nf(l.min)} pts</span><span class="fi-perks">${l.perks.join(" · ")}</span>${j === L.i ? `<em>Toi</em>` : ""}</li>`).join("")}</ol>
-      <p class="fi-note">Les niveaux ne baissent pas. Commissions de démo, à valider avec le modèle économique.</p></section>
+      <p class="fi-note">Les niveaux ne baissent pas.</p></section>
     <section class="fi-sec"><h2>Badges</h2><p class="fi-next">${lead}</p>
       <ol class="fi-rows">${BADGES.map(b => { const g = b.goals(s), ok = g.filter(x => x[2]).length, won = ok === g.length;
         return `<li class="fi-row${won ? " is-won" : ""}">
@@ -943,7 +943,6 @@ function openOffer(k, step = "offer") {
   const head = `<header class="dialog-head"><div><p class="label">${step === "pay" ? "Paiement" : "Offre de suivi"}</p><h2 tabindex="-1">${step === "pay" ? "Confirme ton abonnement" : `Ton programme avec ${x.first}`}</h2></div><button type="button" class="icon-btn" data-of-close aria-label="Fermer">×</button></header>`;
   $("#offer-body").innerHTML = step === "pay" ? head + `
     <div class="of-sum"><div><span>Suivi avec ${x.name}</span><b>${o.price},00 €</b></div><div><span>Engagement</span><b>Aucun, résiliable chaque mois</b></div><div class="of-tot"><span>À payer aujourd’hui</span><b>${o.price},00 €</b></div></div>
-    <p class="of-demo">Démo : le paiement est simulé, aucune carte n’est demandée.</p>
     <footer class="dialog-actions"><button type="button" class="btn btn--ghost-ink" data-of-back>Retour</button><button type="button" class="btn btn--green" data-of-confirm="${k}">Confirmer le paiement</button></footer>`
   : head + `
     <div class="cs-pro">${proPic(k)}<div><b>${x.name}</b><span>${x.role}</span></div></div>
@@ -1057,9 +1056,9 @@ function openProDialog(k) {
       <section><h4>Comment se passe le suivi</h4>
         <p>Tu envoies ta demande avec ton objectif et tes disponibilités. ${x.first} te répond sous 48 h, puis vous faites un premier appel de 30 minutes pour caler le rythme${st.freeCall ? ", offert" : ""}.</p>
         <p>Ensuite, ton programme arrive dans l’app. Après chaque séance tu laisses un bilan (ressenti, notes) et ${x.first} ajuste la suite chaque semaine.</p>
-        <p class="pf-fine">Sans engagement. Tu ne paies qu’après l’accord de ${x.first}. Le paiement n’est pas actif dans la démo.</p></section>
+        <p class="pf-fine">Sans engagement. Tu ne paies qu’après l’accord de ${x.first}.</p></section>
       <section id="pf-avis"><h4>${rv.length ? `Avis · ${rate(st.rating)}/5 sur ${rv.length}` : "Avis"}</h4>
-        ${rv.length ? `<p class="pf-fine">Seuls les sportifs suivis au moins 2 semaines peuvent noter. Démo : avis d’exemple, sauf le tien.</p><ul class="rv-list">${rv.map(r => reviewHtml(r, k)).join("")}</ul>` : `<p>Pas encore d’avis.</p>`}</section>
+        ${rv.length ? `<p class="pf-fine">Seuls les sportifs suivis au moins 2 semaines peuvent noter.</p><ul class="rv-list">${rv.map(r => reviewHtml(r, k)).join("")}</ul>` : `<p>Pas encore d’avis.</p>`}</section>
     </div>`;
   $("#pro-dialog").showModal(); $("#pro-dialog h2").focus();
   $("[data-pf-avis]", $("#pro-dialog"))?.addEventListener("click", ev => { ev.preventDefault(); $("#pf-avis").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" }) });
@@ -1171,7 +1170,7 @@ function renderProView() {
     : `<tr class="is-invite">
       <td><div class="pd-cl">${avatar({ name: i.name })}<div><b>${safe(i.name)}</b><span>Code ${i.code}</span></div></div></td>
       <td><span class="mk-tag">Invitation envoyée</span></td><td colspan="3"><span class="pd-muted">Expire dans ${inviteLeft(i)} jour${inviteLeft(i) > 1 ? "s" : ""} · rien n’est partagé avant son accord</span></td>
-      <td colspan="2"><button class="pv-act" data-toast="Lien renvoyé à ${safe(i.name)} (démo).">Renvoyer</button></td></tr>`);
+      <td colspan="2"><button class="pv-act" data-toast="Lien renvoyé à ${safe(i.name)}.">Renvoyer</button></td></tr>`);
   // Toujours 15 lignes : le tableau garde la même hauteur, quel que soit le filtre.
   if (!items.length) rows.push(`<tr class="pd-blank"><td colspan="7" class="pd-empty">Aucun client ne correspond à ces filtres.</td></tr>`);
   while (rows.length < PD_PAGE) rows.push(`<tr class="pd-blank" aria-hidden="true"><td colspan="7"></td></tr>`);
@@ -1486,7 +1485,7 @@ function openDrawer(key, clients = proClients()) {
       </section>
       <p class="pdx-share"><span>Partagé avec toi</span>${["Séances", c.share.feel && "Ressenti et notes", c.share.free && "Activités libres"].filter(Boolean).map(x => `<em>${x}</em>`).join("")}${c.share.feel ? "" : `<em class="is-off">Ressenti non partagé</em>`}</p>
     </div>
-    <footer class="pdx-foot">${!c.total ? `<button class="btn btn--green" data-pe-open="${c.key}" data-pe-mode="new">Créer son programme</button>` : c.done >= c.total ? `<button class="btn btn--green" data-pe-open="${c.key}" data-pe-mode="new">Préparer la suite</button><button class="btn btn--ghost-ink" data-pe-open="${c.key}">Voir le programme</button>` : `<button class="btn btn--ink" data-pe-open="${c.key}">Ajuster le programme</button>`}${c.missed ? `<button class="btn btn--ghost-ink" data-toast="Relance envoyée à ${safe(c.first)} (démo).">Relancer ${safe(c.first)}</button>` : ""}</footer>`;
+    <footer class="pdx-foot">${!c.total ? `<button class="btn btn--green" data-pe-open="${c.key}" data-pe-mode="new">Créer son programme</button>` : c.done >= c.total ? `<button class="btn btn--green" data-pe-open="${c.key}" data-pe-mode="new">Préparer la suite</button><button class="btn btn--ghost-ink" data-pe-open="${c.key}">Voir le programme</button>` : `<button class="btn btn--ink" data-pe-open="${c.key}">Ajuster le programme</button>`}${c.missed ? `<button class="btn btn--ghost-ink" data-toast="Relance envoyée à ${safe(c.first)}.">Relancer ${safe(c.first)}</button>` : ""}</footer>`;
   $("#pd-drawer").hidden = false; $("#pd-scrim").hidden = false;
   $$("#pv-rows tr").forEach(r => r.classList.toggle("is-sel", r.dataset.client === key));
 }
@@ -1586,7 +1585,7 @@ $("#login-form").addEventListener("submit", e => {
 });
 $("#signup-form").addEventListener("submit", e => {
   e.preventDefault(); const as = e.target.querySelector("[name=as]:checked").value;
-  if (as === "pro") { state = { ...demoState(), mode: "pro" }; migrate(); save(); $("#auth").hidden = true; showApp(); go("pro"); notify("L’inscription pro ouvre avec la bêta : voici l’espace pro de démo."); return }
+  if (as === "pro") { state = { ...demoState(), mode: "pro" }; migrate(); save(); $("#auth").hidden = true; showApp(); go("pro"); notify("Ton espace pro est prêt."); return }
   state = { profile: null, activities: [], fresh: true }; save(); $("#auth").hidden = true; $("#onboarding").hidden = false;
 });
 
@@ -1596,7 +1595,7 @@ function renderMetrics() { const sport = sports[$("#activity-sport").value]; $("
 $$(".add").forEach(b => b.addEventListener("click", () => { prepareForm(); $("#activity-dialog").showModal() }));
 document.addEventListener("click", e => {
   if (e.target.closest("[data-add]")) { prepareForm(); $("#activity-dialog").showModal(); return }
-  if (e.target.closest("[data-soon]")) { notify("Dans la démo, seule la séance 3 se lance."); return }
+  if (e.target.closest("[data-soon]")) { notify("Cette séance se lancera le jour prévu."); return }
   const d = e.target.closest("[data-day-go]"); if (!d) return;
   selDay = d.dataset.dayGo; selMonth = selDay.slice(0, 7); renderTimeline(); go("activities");
 });
@@ -1681,7 +1680,7 @@ function renderPlayer() {
   else if (P.phase === "rest") actions = `<button class="btn btn--ghost" data-a="more">+ 15 s</button><button class="btn btn--green" data-a="rest-skip">Passer le repos</button>`;
   else if (x.type === "reps") actions = `<div class="pl-adj"><span>Fait</span><button data-a="r-" aria-label="Une répétition de moins">−</button><b>${P.cur.reps} reps</b><button data-a="r+" aria-label="Une répétition de plus">+</button>${x.kg ? `<button data-a="k-" aria-label="2,5 kg de moins">−</button><b>${kgTxt(P.cur.kg)}</b><button data-a="k+" aria-label="2,5 kg de plus">+</button>` : ""}</div><button class="btn btn--green" data-a="end-set">Valider la série ${P.set}/${x.sets} ✓</button>`;
   else actions = `<button class="btn btn--green" data-a="end-set">Valider la série ${P.set}/${x.sets} ✓</button>`;
-  const hint = P.phase === "work" ? "Espace : valider la série" : P.phase === "ready" && next ? `Ensuite : ${next.name}` : "Exemple fictif · pas une prescription";
+  const hint = P.phase === "work" ? "Espace : valider la série" : P.phase === "ready" && next ? `Ensuite : ${next.name}` : "";
 
   player.innerHTML = `
     <div class="pl-top">
@@ -1724,7 +1723,7 @@ function renderEnd() {
         <div class="pl-totals"><div><span>Durée</span><strong>${minutes} min</strong></div><div><span>Séries validées</span><strong>${P.sets}<small>/${SESSION.exercises.reduce((n, x) => n + x.sets, 0)}</small></strong></div><div><span>${P.vol ? "Charge totale" : "Répétitions"}</span><strong>${P.vol ? Math.round(P.vol) + " kg" : P.totalReps}</strong></div></div>
       </div>
       <form class="pl-feel" id="pl-feel">
-        ${P.sent ? `<div class="pl-sent"><span class="avatar"><img class="face" src="assets/img/jean.png" alt="Jean Dupont"></span><p style="margin:0">Bilan transmis à <b>Jean Dupont</b>. Il pourra ajuster votre prochaine séance.<br><small style="color:rgba(255,255,255,.5)">Démonstration : rien n’est réellement envoyé.</small></p></div><button type="button" class="btn btn--green btn--wide" data-a="home" style="margin-top:22px">Retour à l’accueil</button>` : `
+        ${P.sent ? `<div class="pl-sent"><span class="avatar"><img class="face" src="assets/img/jean.png" alt="Jean Dupont"></span><p style="margin:0">Bilan transmis à <b>Jean Dupont</b>. Il pourra ajuster votre prochaine séance.</p></div><button type="button" class="btn btn--green btn--wide" data-a="home" style="margin-top:22px">Retour à l’accueil</button>` : `
         <fieldset><legend>Comment c’était ?</legend><p class="sub">Effort ressenti, de 1 à 10. Votre préparateur le voit avec la séance.</p>
         <div class="rpe" role="radiogroup">${Array.from({ length: 10 }, (_, k) => `<button type="button" data-rpe="${k + 1}" style="--h:${k + 1}" aria-pressed="${P.rpe === k + 1}">${k + 1}</button>`).join("")}</div>
         <div class="rpe-scale"><span>Très facile</span><span>Modéré</span><span>Maximal</span></div></fieldset>
