@@ -12,6 +12,22 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let state = load(), filter = "all", toastTimer;
 
+/* ---------- Thème clair / sombre (même préférence que la landing : lyftu-theme) ---------- */
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  const dark = theme === "dark";
+  $$(".theme-toggle").forEach(b => { b.setAttribute("aria-label", dark ? "Passer en mode clair" : "Passer en mode sombre"); b.setAttribute("aria-pressed", String(dark)) });
+  const meta = $('meta[name="theme-color"]'); if (meta) meta.content = dark ? "#0f0f0e" : "#f4f3ee";
+}
+function setTheme(theme) {
+  try { localStorage.setItem("lyftu-theme", theme) } catch {}
+  if (document.startViewTransition && !reduceMotion) document.startViewTransition(() => applyTheme(theme));
+  else applyTheme(theme);
+}
+applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+$$(".theme-toggle").forEach(b => b.addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark")));
+addEventListener("storage", e => { if (e.key === "lyftu-theme" && e.newValue) applyTheme(e.newValue) });
+
 function load() { try { return JSON.parse(localStorage.getItem(KEY)) || { profile: null, activities: [] } } catch { return { profile: null, activities: [] } } }
 function save() { localStorage.setItem(KEY, JSON.stringify(state)) }
 function iso(offset = 0) { const d = new Date(); d.setDate(d.getDate() + offset); return d.toISOString().slice(0, 10) }

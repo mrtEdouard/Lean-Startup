@@ -1712,3 +1712,91 @@ body.is-pro main{max-width:none;padding-top:0}
 .mk-pager:empty{display:none}
 @media (max-width:640px){.mk-photo .mk-spon{top:8px;right:8px;font-size:.56rem}}
 #market .mk-bar,#market .mk-meta{scroll-margin-top:96px}
+/* ---------- Tableau de bord pro : respiration entre les blocs ---------- */
+#pd-dash{display:grid;gap:clamp(18px,2.2vw,26px);min-width:0}
+.pd-head{padding-bottom:clamp(2px,.6vw,8px)}
+.pd-kpis{gap:clamp(12px,1.4vw,18px)}
+.pd-kpi{gap:6px;padding:20px 22px}
+.pd-kpi b{margin:2px 0}
+.pd-tools{padding:16px 20px}
+@media (max-width:760px){#pd-dash{gap:16px}.pd-kpis{gap:10px}.pd-kpi{padding:16px 18px}.pd-tools{padding:14px 16px}}
+
+/* ============ Mode sombre ============
+   Les couleurs passent par les variables : en sombre, --ink devient le texte clair et
+   --paper / --white les fonds sombres. Les blocs déjà noirs en clair (carte séance, lecteur,
+   récaps, pied de page, espace pro…) gardent exactement leur rendu : on y remet les
+   variables d'origine. */
+html[data-theme=dark]{
+  --ink:#f2f1ec;--ink-2:#d8d7d0;--paper:#0f0f0e;--paper-2:#1f1f1d;--white:#181817;
+  --line:rgba(242,241,236,.12);--line-strong:rgba(242,241,236,.6);--muted:#9d9c95;--green-deep:#1cec84;
+  color-scheme:dark;
+}
+html[data-theme=dark] :is(.onb-visual,.next,.player,.story,.site-foot,.mk-photo,.pd-photo,.pdx-hero,.pe-noimg,.tabbar,.info-pop){
+  --ink:#171717;--ink-2:#262624;--paper:#f4f3ee;--paper-2:#e9e8e1;--white:#fffefb;
+  --line:rgba(23,23,23,.12);--line-strong:rgba(23,23,23,.85);--muted:#6d6d67;--green-deep:#0a8a4a;
+  color-scheme:dark;
+}
+/* les blocs noirs se détachent du fond par un liseré très léger */
+html[data-theme=dark] :is(.next,.tabbar){outline:1px solid rgba(255,255,255,.08);outline-offset:-1px}
+html[data-theme=dark] .site-foot{border-top:1px solid rgba(255,255,255,.07)}
+html[data-theme=dark] .info-pop{box-shadow:0 20px 40px -18px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.1)}
+/* texte foncé sur les aplats vert et jaune */
+html[data-theme=dark] :is(.btn--green,.avatar,.rpe button[aria-pressed=true],.ig-edit,.pro-pic,.nf-pic,.bell-n,.cs-check svg,.hl-ring--lime,.mk-tag.is-on){color:#171717}
+html[data-theme=dark] .hl-ring{background:#232321}
+html[data-theme=dark] .hl-ring--green{background:var(--green)}
+html[data-theme=dark] .hl-ring--lime{background:var(--lime)}
+html[data-theme=dark] .hl-ring--green svg{color:#171717}
+/* ombres, hachures et liserés codés en noir */
+html[data-theme=dark] dialog::backdrop{background:rgba(0,0,0,.62)}
+html[data-theme=dark] :is(.menu,.notif-panel){box-shadow:0 24px 60px -20px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.08)}
+html[data-theme=dark] .mk-card:hover{box-shadow:0 20px 40px -24px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.08)}
+html[data-theme=dark] .pv-card{box-shadow:0 0 0 1px rgba(255,255,255,.06)}
+html[data-theme=dark] .pv-card:hover{box-shadow:0 18px 40px -26px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.1)}
+html[data-theme=dark] .crest{filter:drop-shadow(0 18px 24px rgba(0,0,0,.5))}
+html[data-theme=dark] .course::before{background:repeating-linear-gradient(90deg,rgba(242,241,236,.3) 0 6px,transparent 6px 12px)}
+html[data-theme=dark] .course-stop::before{box-shadow:inset 0 0 0 2px rgba(242,241,236,.4)}
+html[data-theme=dark] .cell:hover{background:rgba(242,241,236,.05)}
+html[data-theme=dark] .bub.is-missed{background:repeating-linear-gradient(135deg,transparent 0 3px,rgba(242,241,236,.25) 3px 4.5px);box-shadow:inset 0 0 0 2px rgba(242,241,236,.3)}
+html[data-theme=dark] .cell.is-sel .bub.is-missed{box-shadow:inset 0 0 0 2px rgba(23,23,23,.4)}
+html[data-theme=dark] .cal-day.is-out{color:rgba(242,241,236,.28)}
+html[data-theme=dark] .dot.is-missed{background:#5e5d58}
+html[data-theme=dark] .wk-d.is-today>span:first-child{color:rgba(23,23,23,.6)}
+html[data-theme=dark] .sw input{box-shadow:inset 0 0 0 1px rgba(242,241,236,.18)}
+html[data-theme=dark] .pv-d i{box-shadow:inset 0 0 0 1.5px rgba(242,241,236,.18)}
+html[data-theme=dark] :is(.cs-check,.mk-spots){color:var(--green)}
+html[data-theme=dark] :is(.error,.cs-stop,.menu-out){color:#ff8a7a}
+html[data-theme=dark] .mk-tag.is-warn{background:rgba(255,138,122,.14);color:#ffa497}
+
+/* Espace pro, éditeur, fiches et tunnel (version du 10/12) */
+html[data-theme=dark] :is(.pd-kpi,.pd-panel){box-shadow:0 0 0 1px rgba(242,241,236,.07)}
+html[data-theme=dark] :is(.pd-tabs button.is-on,.pd-search,.pd-select){box-shadow:inset 0 0 0 1px rgba(242,241,236,.12)}
+html[data-theme=dark] .pe-seg button.is-on{box-shadow:0 1px 3px rgba(0,0,0,.5),inset 0 0 0 1px rgba(242,241,236,.12)}
+html[data-theme=dark] :is(.pd-week i,.pd-dweek i,.pd-legend i,.pdx-week i){box-shadow:inset 0 0 0 1.5px rgba(242,241,236,.2)}
+html[data-theme=dark] .pdx-week span.is-today small{color:rgba(23,23,23,.6)}
+html[data-theme=dark] .pdx-week span.is-today i{box-shadow:inset 0 0 0 1.5px rgba(23,23,23,.4)}
+html[data-theme=dark] .pd-scrim{background:rgba(0,0,0,.55)}
+html[data-theme=dark] .pd-drawer{box-shadow:-24px 0 60px -30px rgba(0,0,0,.9),-1px 0 0 rgba(242,241,236,.08)}
+html[data-theme=dark] .fi-pop{box-shadow:0 0 0 1px var(--line),0 30px 60px -24px rgba(0,0,0,.8)}
+html[data-theme=dark] .pe-mini{background:rgba(24,24,23,.9)}
+html[data-theme=dark] .mk-tag.is-hot{background:rgba(222,254,90,.14);color:var(--lime)}
+html[data-theme=dark] .pe-it em.is-late{background:rgba(255,138,122,.14);color:#ffa497}
+html[data-theme=dark] :is(.pe-del,.pdx-rpe.is-hot){color:#ff8a7a}
+html[data-theme=dark] .pdx-rpe.is-warm{color:var(--lime)}
+html[data-theme=dark] .rq [aria-invalid=true]{border-color:#ff8a7a!important}
+html[data-theme=dark] .rv.is-mine{background:rgba(28,236,132,.09)}
+
+html[data-theme=dark] .pf-x{background:rgba(24,24,23,.88);color:var(--ink);box-shadow:0 0 0 1px rgba(242,241,236,.12)}
+
+/* ---------- Bouton clair / sombre (icônes soleil et lune de la DA) ---------- */
+.theme-toggle{display:grid;place-items:center;width:42px;height:42px;padding:0;border:0;border-radius:50%;background:var(--paper-2);color:var(--ink);transition:background .25s,color .25s,transform .35s var(--ease)}
+.theme-toggle:hover{background:var(--ink);color:var(--white);transform:rotate(-12deg)}
+.theme-toggle svg{grid-area:1/1;width:20px;height:20px;transition:opacity .35s ease,transform .55s cubic-bezier(.2,.8,.2,1)}
+.theme-toggle .moon{opacity:0;transform:rotate(90deg) scale(.55)}
+html[data-theme=dark] .theme-toggle .moon{opacity:1;transform:none}
+html[data-theme=dark] .theme-toggle .sun{opacity:0;transform:rotate(-90deg) scale(.55)}
+.theme-toggle--float{position:absolute;top:max(18px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));z-index:5}
+@media (max-width:760px){.theme-toggle{width:38px;height:38px}.theme-toggle svg{width:18px;height:18px}}
+@media (prefers-reduced-motion:reduce){.theme-toggle svg{transition:opacity .2s}}
+/* fondu entre les deux thèmes (navigateurs compatibles) */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
+.onboarding{position:relative}
