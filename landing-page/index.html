@@ -482,6 +482,8 @@ main{transition:opacity .22s ease}
 .tag.warn{background:#ff7a5a22;color:#ff9b80}
 .feedback{min-height:1.5em;margin:4px 0 0;color:var(--lime);font-weight:500}
 .form .invalid{border-color:#ff9b80!important}
+.form .other-field:not([hidden]){animation:other-in .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes other-in{from{opacity:0;transform:translateY(-6px)}}
 
 @media(max-width:640px){
   .audience{gap:10px}
@@ -690,7 +692,8 @@ main{transition:opacity .22s ease}
         <form class="form signup" data-kind="pro" novalidate>
           <div class="name-row"><input type="text" name="prenom" placeholder="Prénom" aria-label="Prénom" autocomplete="given-name" required><input type="text" name="nom" placeholder="Nom" aria-label="Nom" autocomplete="family-name" required></div>
           <input type="email" name="email" autocomplete="email" placeholder="E-mail professionnel" aria-label="Adresse e-mail professionnelle" required>
-          <select name="metier" aria-label="Votre métier" required><option value="">Votre métier</option><option>Kinésithérapeute</option><option>Coach sportif</option><option>Préparateur physique</option><option>Enseignant en APA</option><option>Autre</option></select>
+          <select name="metier" aria-label="Votre métier" required><option value="">Votre métier</option><option>Diététicien</option><option>Coach sportif</option><option>Préparateur physique</option><option>Enseignant en APA</option><option value="autre">Autre</option></select>
+          <input type="text" name="metier_autre" class="other-field" placeholder="Précisez votre métier" aria-label="Précisez votre métier" autocomplete="organization-title" hidden>
           <div class="name-row"><input type="text" name="structure" placeholder="Cabinet ou structure" aria-label="Cabinet ou structure" autocomplete="organization"><input type="text" name="ville" placeholder="Ville" aria-label="Ville" autocomplete="address-level2"></div>
           <select name="clients" aria-label="Nombre de clients suivis"><option value="">Clients suivis (facultatif)</option><option>Moins de 10</option><option>10 à 30</option><option>30 à 60</option><option>Plus de 60</option></select>
           <button class="btn">Rejoindre la bêta pro <span class="arrow">↗</span></button>
@@ -760,6 +763,11 @@ placeThumbs();
 addEventListener('resize',placeThumbs);
 
 /* ---------- Formulaires d'inscription (prototype, rien n'est envoyé) ---------- */
+/* « Autre » métier : un champ libre apparaît */
+document.querySelectorAll('form.signup select[name=metier]').forEach(s=>s.addEventListener('change',()=>{
+  const o=s.form.querySelector('[name=metier_autre]'),on=s.value==='autre';
+  o.hidden=!on;o.required=on;if(on)o.focus();else{o.value='';o.classList.remove('invalid')}
+}));
 document.querySelectorAll('form.signup').forEach(f=>f.addEventListener('submit',e=>{
   e.preventDefault();
   let ok=true;f.querySelectorAll('[required]').forEach(el=>{const bad=!el.value.trim()||(el.type==='email'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(el.value));el.classList.toggle('invalid',bad);if(bad&&ok){el.focus();ok=false}});
