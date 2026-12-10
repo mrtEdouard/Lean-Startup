@@ -131,6 +131,34 @@ const PROS = {
   julie: { headline: "Coach musculation à Lille : on reprend les bases en douceur, la technique d’abord, les charges ensuite.", first: "Julie", name: "Julie Perrin", role: "Coach musculation", kind: "coach", img: "julie.png", code: "JULIE-6N4D", quote: "Technique d’abord, charges ensuite.",
     city: "Lille", where: "Visio et salle", sports: ["strength", "other"], spec: "Reprise en douceur, posture", price: 45, spots: 3, bio: "Je reprends avec toi les bases de la musculation, avec des retours sur ta technique à partir de tes notes et vidéos." },
 };
+
+// Annuaire étendu (profils fictifs, visages générés). sponsored : a payé une mise en avant.
+Object.assign(PROS, {
+  maxime: { headline: "Coach sportif à Montpellier : une remise en forme qui tient dans un agenda chargé, 3 séances courtes par semaine.", first: "Maxime", name: "Maxime Rey", role: "Coach sportif", kind: "coach", img: "maxime.png", code: "MAX-2T8K", quote: "On vise la régularité, pas la perfection.",
+    city: "Montpellier", where: "Salle et visio", sports: ["strength", "running"], spec: "Remise en forme", price: 45, spots: 4, sponsored: true, bio: "Ancien commercial reconverti, je sais ce que c’est de caser le sport entre deux réunions. Mes programmes tiennent en 30 minutes." },
+  antoine: { headline: "Préparateur physique à Toulouse : je prépare les joueurs de foot et de rugby à encaisser une saison complète.", first: "Antoine", name: "Antoine Lefort", role: "Préparateur physique", kind: "prep", img: "antoine.png", code: "ANT-5R1M", quote: "La saison se gagne en août.",
+    city: "Toulouse", where: "Terrain et visio", sports: ["football", "rugby"], spec: "Préparation d’avant-saison", price: 55, spots: 3, bio: "Préparateur en club amateur depuis 8 ans. Je construis la condition physique avant la reprise, puis j’entretiens pendant la saison." },
+  bastien: { headline: "Coach running et trail à Montpellier : du premier trail court à l’ultra, on construit le volume sans se blesser.", first: "Bastien", name: "Bastien Morel", role: "Coach running", kind: "coach", img: "bastien.png", code: "BAST-7W3P", quote: "Le dénivelé se travaille aussi en descente.",
+    city: "Montpellier", where: "Visio", sports: ["running"], spec: "Trail et ultra", price: 39, spots: 6, bio: "Traileur passionné, je prépare des coureurs sur des formats de 20 à 100 km, avec un vrai travail de renfo." },
+  mireille: { headline: "Kiné à Marseille : épaule, dos, je te garde en mouvement entre deux séances au cabinet.", first: "Mireille", name: "Mireille Okafor", role: "Kinésithérapeute", kind: "kine", img: "mireille.png", code: "MIR-4H6D", quote: "Un peu chaque jour vaut mieux que beaucoup le dimanche.",
+    city: "Marseille", where: "Cabinet et visio", sports: ["running", "tennis", "other"], spec: "Épaule, dos", price: 70, spots: 2, bio: "Vingt ans de cabinet. Je prolonge le travail fait ensemble avec des exercices simples, que j’ajuste selon tes retours." },
+  karim: { headline: "Préparateur physique à Montpellier : vitesse, appuis, explosivité, pour ceux qui veulent passer un cap.", first: "Karim", name: "Karim Benyahia", role: "Préparateur physique", kind: "prep", img: "karim.png", code: "KAR-9B2F", quote: "La vitesse, ça s’entraîne.",
+    city: "Montpellier", where: "Terrain et salle", sports: ["football", "strength"], spec: "Vitesse et explosivité", price: 60, spots: 2, sponsored: true, bio: "Diplômé STAPS, je travaille avec des footballeurs de R1 à N3 sur la vitesse et la prévention des ischios." },
+  lou: { headline: "Coach running à Rennes : tu n’as jamais couru ? Parfait, on commence par marcher.", first: "Lou", name: "Lou Marchand", role: "Coach running", kind: "coach", img: "lou.png", code: "LOU-3K5S", quote: "Personne n’est trop lent pour courir.",
+    city: "Rennes", where: "Visio", sports: ["running"], spec: "Course pour débutants", price: 32, spots: 8, bio: "J’accompagne celles et ceux qui débutent, du premier footing de 10 minutes au premier 5 km." },
+  philippe: { headline: "Kiné du sport à Nice : après une entorse, je t’accompagne jusqu’au retour sur le terrain.", first: "Philippe", name: "Philippe Arnaud", role: "Kinésithérapeute du sport", kind: "kine", img: "philippe.png", code: "PHI-6M8T", quote: "Le retour au terrain se prépare, il ne se décrète pas.",
+    city: "Nice", where: "Cabinet et visio", sports: ["rugby", "football"], spec: "Retour au terrain après entorse", price: 72, spots: 1, bio: "Kiné d’un club de rugby pendant dix ans. Je fais le lien entre la rééducation et la reprise avec le groupe." },
+  amina: { headline: "Coach à Lyon : renforcement, posture, mobilité, pour se sentir bien dans son corps au quotidien.", first: "Amina", name: "Amina Diallo", role: "Coach musculation", kind: "coach", img: "amina.png", code: "AMI-1P4V", quote: "La posture, c’est 23 heures par jour.",
+    city: "Lyon", where: "Salle et visio", sports: ["strength", "other"], spec: "Renforcement et posture", price: 42, spots: 5, bio: "Je travaille beaucoup avec des personnes qui ont mal au dos à cause du bureau. Renfo doux, mobilité, habitudes." },
+  theo: { headline: "Coach tennis à Montpellier : le physique du joueur, déplacements, gainage, prévention du coude.", first: "Théo", name: "Théo Fournier", role: "Coach tennis", kind: "coach", img: "theo.png", code: "THEO-8N2C", quote: "Bien bouger, c’est déjà bien frapper.",
+    city: "Montpellier", where: "Court et visio", sports: ["tennis"], spec: "Physique du joueur de tennis", price: 45, spots: 4, bio: "Moniteur diplômé d’État, je m’occupe de la partie physique pour des joueurs classés de 30 à 15." },
+  margaux: { headline: "Préparatrice physique à Bordeaux : prévenir les blessures des coureurs avant qu’elles arrivent.", first: "Margaux", name: "Margaux Leroy", role: "Préparatrice physique", kind: "prep", img: "margaux.png", code: "MAR-5D7Q", quote: "Le renfo, c’est l’assurance du coureur.",
+    city: "Bordeaux", where: "Visio", sports: ["running", "strength"], spec: "Prévention des blessures", price: 52, spots: 3, bio: "Je construis des routines de renfo courtes pour coureurs, adaptées à ton volume de course de la semaine." },
+  sofia: { headline: "Kiné à Montpellier : genou et cheville, je t’aide à reprendre en confiance après la rééducation.", first: "Sofia", name: "Sofia Mercier", role: "Kinésithérapeute", kind: "kine", img: "sofia.png", code: "SOF-2G9H", quote: "La confiance revient avec les répétitions.",
+    city: "Montpellier", where: "Cabinet et visio", sports: ["football", "running"], spec: "Genou et cheville", price: 68, spots: 2, sponsored: true, bio: "Kiné du sport, je suis surtout des footballeurs et des coureurs entre la fin de la rééducation et la reprise." },
+  laurent: { headline: "Coach musculation à Paris : reprendre la muscu après 40 ans, sans se faire mal.", first: "Laurent", name: "Laurent Vidal", role: "Coach musculation", kind: "coach", img: "laurent.png", code: "LAU-4F1J", quote: "On n’a plus 20 ans, et alors ?",
+    city: "Paris", where: "Salle et visio", sports: ["strength"], spec: "Reprise après 40 ans", price: 49, spots: 3, bio: "J’ai repris moi-même à 42 ans. Technique propre, progression lente, et beaucoup de mobilité." },
+});
 function proContact(k) {
   const i = Object.keys(PROS).indexOf(k), x = PROS[k], slug = x.name.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, ".");
   return { phone: `06 39 98 ${String(12 + i * 7).padStart(2, "0")} ${String(30 + i * 5).padStart(2, "0")}`, email: `${slug}@example.com` };
@@ -780,25 +808,40 @@ document.addEventListener("submit", e => {
 });
 
 /* ---------- Marketplace : on choisit un pro qui suit, pas un programme ---------- */
-let mkKind = "all", mkSport = "all";
+let mkKind = "all", mkSport = "all", mkPage = 0;
+const MK_PAGE = 10, MK_SPON = 2;
+// Classement : correspondance avec tes sports, puis note (avec un minimum d'avis), puis réactivité.
+function mkScore(k) { const x = PROS[k], st = proStats(k), mine = state.profile?.sports || []; return x.sports.filter(s => mine.includes(s)).length * 2 + (st.n ? st.rating * Math.min(1, st.n / 3) : 3.5) + (st.resp <= 60 ? .6 : st.resp <= 1440 ? .3 : 0) }
 function proStatusTag(k) { const r = state.pros?.[k]; return r?.status === "linked" ? `<span class="mk-tag is-on">Te suit déjà</span>` : r?.status === "offer" ? `<span class="mk-tag is-on">Offre reçue</span>` : ["pending", "requested"].includes(r?.status) ? `<span class="mk-tag">Demande envoyée</span>` : r?.status === "invited" ? `<span class="mk-tag">T’a invité</span>` : "" }
 function renderMarket() {
   $("#mk-kinds").innerHTML = Object.entries(KINDS).map(([k, l]) => `<label><input type="radio" name="mk-kind" value="${k}"${k === mkKind ? " checked" : ""}><span>${l}</span></label>`).join("");
   const opts = [["all", "Tous les sports"], ...state.profile.sports.map(s => [s, sports[s].label])];
   $("#mk-sport").innerHTML = opts.map(([v, l]) => `<option value="${v}"${v === mkSport ? " selected" : ""}>${l}</option>`).join("");
-  const list = Object.keys(PROS).filter(k => (mkKind === "all" || PROS[k].kind === mkKind) && (mkSport === "all" || PROS[k].sports.includes(mkSport)));
+  const all = Object.keys(PROS).filter(k => (mkKind === "all" || PROS[k].kind === mkKind) && (mkSport === "all" || PROS[k].sports.includes(mkSport)));
+  // Mises en avant payées : au plus 2, en tête de la première page, en rotation chaque jour, toujours signalées.
+  const day = Math.floor(Date.now() / 864e5), sp = all.filter(k => PROS[k].sponsored), boosted = sp.map((_, i) => sp[(i + day) % sp.length]).slice(0, MK_SPON);
+  const organic = all.filter(k => !boosted.includes(k)).sort((p, q) => mkScore(q) - mkScore(p));
+  const pages = Math.max(1, Math.ceil((organic.length + boosted.length) / MK_PAGE)); mkPage = Math.min(mkPage, pages - 1);
+  const list = mkPage === 0 ? [...boosted, ...organic.slice(0, MK_PAGE - boosted.length)] : organic.slice(mkPage * MK_PAGE - boosted.length, (mkPage + 1) * MK_PAGE - boosted.length);
+  $("#mk-count").textContent = `${all.length} pro${all.length > 1 ? "s" : ""}`;
   $("#mk-grid").innerHTML = list.map(k => { const x = PROS[k];
     return `<article class="mk-card"><button class="mk-open" data-pro-open="${k}" aria-label="Voir le profil de ${x.name}"></button>
-      <div class="mk-photo">${x.img ? `<img src="assets/img/${x.img}" alt="">` : `<span class="mk-ini">${x.name.split(" ").map(w => w[0]).join("")}</span>`}${proStatusTag(k)}</div>
+      <div class="mk-photo">${x.img ? `<img src="assets/img/${x.img}" alt="">` : `<span class="mk-ini">${x.name.split(" ").map(w => w[0]).join("")}</span>`}${proStatusTag(k)}${boosted.includes(k) ? `<span class="mk-spon">Sponsorisé</span>` : ""}</div>
       <div class="mk-body"><p class="mk-role">${x.role}</p><h3>${x.name}</h3><p class="mk-spec">${x.spec}</p>
       ${(() => { const st = proStats(k), b = badgesOf(k).filter(b => b.k !== "call").slice(0, 2); return `<p class="mk-rate">${st.n ? `<b>★ ${rate(st.rating)}</b> (${st.n} avis)` : "Nouveau"}</p>${b.length ? `<ul class="mk-badges">${b.map(b => `<li class="is-${b.k}">${badgeIcon(b.k)}${b.label}</li>`).join("")}</ul>` : ""}` })()}
       <p class="mk-where">${x.city} · ${x.where}</p>
       <ul class="mk-sports">${x.sports.map(s => `<li>${sports[s].label}</li>`).join("")}</ul>
       <div class="mk-foot"><p class="mk-price"><b>${x.price} €</b> / mois</p><span class="mk-spots">${x.spots} place${x.spots > 1 ? "s" : ""}</span></div></div></article>` }).join("")
     || `<p class="muted">Aucun pro pour ce filtre pour l’instant.</p>`;
+  $$("#mk-grid .mk-card").forEach((el, i) => el.classList.toggle("is-spon", boosted.includes(list[i])));
+  $("#mk-pager").innerHTML = pages > 1 ? `<button data-mk-page="${mkPage - 1}" ${mkPage ? "" : "disabled"} aria-label="Page précédente">‹</button>${Array.from({ length: pages }, (_, i) => `<button data-mk-page="${i}" class="${i === mkPage ? "is-on" : ""}"${i === mkPage ? ' aria-current="page"' : ""} aria-label="Page ${i + 1}">${i + 1}</button>`).join("")}<button data-mk-page="${mkPage + 1}" ${mkPage < pages - 1 ? "" : "disabled"} aria-label="Page suivante">›</button>` : "";
 }
-$("#mk-kinds").addEventListener("change", e => { mkKind = e.target.value; renderMarket() });
-$("#mk-sport").addEventListener("change", e => { mkSport = e.target.value; renderMarket() });
+document.addEventListener("click", e => {
+  const p = e.target.closest("[data-mk-page]"); if (p && !p.disabled) { mkPage = +p.dataset.mkPage; renderMarket(); $("#market .mk-bar").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); return }
+  const r = e.target.closest("[data-mk-rank]"); if (r) { const box = $("#mk-rank"); box.hidden = !box.hidden; r.setAttribute("aria-expanded", !box.hidden) }
+});
+$("#mk-kinds").addEventListener("change", e => { mkKind = e.target.value; mkPage = 0; renderMarket() });
+$("#mk-sport").addEventListener("change", e => { mkSport = e.target.value; mkPage = 0; renderMarket() });
 /* ---------- Réputation des pros : statistiques, badges, avis ---------- */
 // Démo : chiffres et avis d'exemple pour des pros fictifs. Dans le produit, tout est calculé sur les 30 derniers jours.
 const PRO_STATS = {
@@ -806,6 +849,12 @@ const PRO_STATS = {
   sami: { resp: 300, done: 3, renew: 60, freeCall: true }, claire: { resp: 50, done: 22, renew: 78, freeCall: false },
   ines: { resp: 180, done: 9, renew: 74, freeCall: true }, nathalie: { resp: 30, done: 31, renew: 85, freeCall: false },
   sacha: { resp: 600, done: 4, renew: 55, freeCall: true }, julie: { resp: 70, done: 11, renew: 69, freeCall: false },
+  maxime: { resp: 45, done: 8, renew: 74, freeCall: true }, antoine: { resp: 240, done: 12, renew: 66, freeCall: false },
+  bastien: { resp: 90, done: 15, renew: 80, freeCall: true }, mireille: { resp: 600, done: 27, renew: 77, freeCall: false },
+  karim: { resp: 35, done: 7, renew: 71, freeCall: false }, lou: { resp: 120, done: 2, renew: 50, freeCall: true },
+  philippe: { resp: 1500, done: 24, renew: 82, freeCall: false }, amina: { resp: 55, done: 9, renew: 76, freeCall: true },
+  theo: { resp: 180, done: 5, renew: 63, freeCall: false }, margaux: { resp: 50, done: 13, renew: 79, freeCall: true },
+  sofia: { resp: 80, done: 10, renew: 72, freeCall: false }, laurent: { resp: 300, done: 6, renew: 68, freeCall: false },
 };
 const DEMO_REVIEWS = {
   jean: [
@@ -834,6 +883,16 @@ const DEMO_REVIEWS = {
     { id: "n3", who: "Paul M.", stars: 5, weeks: 18, d: -100, text: "Le meilleur suivi que j’ai eu, et pourtant j’en ai eu plusieurs." },
   ],
   sacha: [{ id: "a1", who: "Chloé D.", stars: 4, weeks: 10, d: -25, text: "Plan bien construit pour mon premier semi. Réponses parfois lentes." }],
+  maxime: [{ id: "x1", who: "Julien B.", stars: 5, weeks: 10, d: -11, text: "Trois séances de 30 minutes, c’est exactement ce que je pouvais tenir. Maxime adapte quand j’ai une semaine chargée." }, { id: "x2", who: "Clara V.", stars: 4, weeks: 6, d: -48, text: "Motivant et clair. J’aurais aimé un peu plus de variété." }],
+  antoine: [{ id: "x3", who: "Mathis R.", stars: 5, weeks: 12, d: -30, text: "Prépa d’été sérieuse, je suis arrivé à la reprise en forme pour la première fois." }],
+  bastien: [{ id: "x4", who: "Élise P.", stars: 5, weeks: 16, d: -15, text: "Mon premier 50 km bouclé sans bobo. Le travail en descente change tout." }, { id: "x5", who: "Romain T.", stars: 5, weeks: 12, d: -70, text: "Très bon suivi, toujours à l’écoute des sensations." }, { id: "x6", who: "Nadia K.", stars: 4, weeks: 8, d: -95, text: "Plan efficace, réponses parfois un peu tardives." }],
+  mireille: [{ id: "x7", who: "Patrick D.", stars: 5, weeks: 10, d: -20, text: "Mon épaule va beaucoup mieux, les exercices à la maison sont simples à suivre." }],
+  karim: [{ id: "x8", who: "Yacine M.", stars: 5, weeks: 8, d: -9, text: "J’ai gagné en vitesse sur les 10 premiers mètres, ça se voit en match." }, { id: "x9", who: "Lucas F.", stars: 5, weeks: 10, d: -55, text: "Sérieux, précis, et toujours dispo pour expliquer." }],
+  philippe: [{ id: "x10", who: "Benoît G.", stars: 5, weeks: 14, d: -40, text: "Entorse grave de la cheville, retour au rugby sans rechute. Philippe connaît le terrain." }, { id: "x11", who: "Arnaud S.", stars: 4, weeks: 10, d: -100, text: "Excellent suivi, mais long à répondre." }],
+  amina: [{ id: "x12", who: "Sophie L.", stars: 5, weeks: 8, d: -13, text: "Plus de douleurs au dos en fin de journée. Les routines de 15 minutes sont parfaites." }],
+  margaux: [{ id: "x13", who: "Thomas C.", stars: 5, weeks: 12, d: -24, text: "Plus aucune périostite depuis que je fais ses routines de renfo." }, { id: "x14", who: "Laure M.", stars: 5, weeks: 8, d: -61, text: "Très pédagogue, chaque exercice est justifié." }],
+  sofia: [{ id: "x15", who: "Kevin A.", stars: 5, weeks: 9, d: -17, text: "Reprise du foot après mon genou, j’ai retrouvé confiance dans les appuis." }, { id: "x16", who: "Inès D.", stars: 4, weeks: 6, d: -44, text: "Bon suivi, exercices bien expliqués." }],
+  laurent: [{ id: "x17", who: "Frédéric N.", stars: 5, weeks: 10, d: -35, text: "Reprise à 47 ans sans douleur. Patient et rigoureux." }],
   julie: [
     { id: "u1", who: "Romain S.", stars: 5, weeks: 8, d: -18, text: "Reprise de la muscu après 5 ans d’arrêt. Julie corrige la technique à partir de mes vidéos, c’est précieux." },
     { id: "u2", who: "Sarah T.", stars: 4, weeks: 6, d: -70, text: "Bon programme, progression douce. Parfait pour reprendre." },
@@ -1048,7 +1107,7 @@ function openProDialog(k) {
       </div>
     </aside>
     <div class="pf-main">
-      <p class="pf-kicker">${x.city} · ${where.join(" · ")}</p>
+      <p class="pf-kicker">${x.city} · ${where.join(" · ")}${x.sponsored ? ` <span class="pf-spon" title="Ce pro paie pour apparaître en tête des résultats">Profil sponsorisé</span>` : ""}</p>
       <h3 class="pf-headline">${x.headline}</h3>
       ${bd.length ? `<ul class="pf-badges">${bd.map(b => `<li class="is-${b.k}">${badgeIcon(b.k)}<span><b>${b.label}</b><small>${b.desc}</small></span></li>`).join("")}</ul>` : ""}
       <ul class="pf-tags">${x.sports.map(k2 => `<li>${sports[k2].label}</li>`).join("")}<li>${x.spec}</li></ul>

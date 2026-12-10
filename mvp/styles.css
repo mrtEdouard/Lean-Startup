@@ -1699,3 +1699,16 @@ body.is-pro main{max-width:none;padding-top:0}
 @media (max-width:760px){.rq,.rq-dl,.of-dl{grid-template-columns:1fr}.pe-pricef{flex-basis:100%}.pe-pricef .pe-unit input{width:100%}}
 .ct a.btn{text-decoration:none}
 .ct a.btn--ghost-ink{color:var(--ink)}
+
+/* ---------- Marketplace : sponsorisés, classement, pagination ---------- */
+.mk-meta{display:flex;justify-content:space-between;align-items:center;margin:0 0 14px;font-size:.85rem;color:var(--muted)}
+.mk-meta b{color:var(--ink)}
+.mk-rank{max-width:640px;margin:0 0 18px;padding:14px 16px;border-left:2px solid var(--ink);background:var(--paper-2);font-size:.85rem;line-height:1.5}
+.mk-rank p{margin:0 0 6px}.mk-rank p:last-child{margin:0}
+.mk-spon{position:absolute;top:12px;right:12px;padding:3px 8px;border-radius:4px;background:rgba(10,10,10,.78);color:#fff;font-size:.62rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.mk-spon--inline{position:static;display:inline-block;vertical-align:1px}
+.pf-spon{display:inline-block;margin-left:6px;padding:2px 7px;border:1px solid var(--line-strong);border-radius:4px;font-size:.62rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);vertical-align:1px}
+.mk-pager{justify-content:center;margin:28px auto 0}
+.mk-pager:empty{display:none}
+@media (max-width:640px){.mk-photo .mk-spon{top:8px;right:8px;font-size:.56rem}}
+#market .mk-bar,#market .mk-meta{scroll-margin-top:96px}
