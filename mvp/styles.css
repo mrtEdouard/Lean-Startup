@@ -1964,3 +1964,16 @@ html[data-theme=dark] .theme-toggle .sun{opacity:0;transform:rotate(-90deg) scal
 /* bulle des badges : sous l'icône pour ne pas masquer le titre */
 .pf-tip{top:calc(100% + 8px);bottom:auto;transform:translate(-50%,-4px)}
 .pf-tip::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:var(--ink)}
+
+/* ---------- Icônes dessinées de la DA (sprite #i-*) ---------- */
+svg.ico{display:inline-block;flex:none;width:1.2em;height:1.2em;vertical-align:-.22em;fill:currentColor!important;stroke:none!important}
+.ico--back{transform:scaleX(-1)}
+.tabbar svg.ico{width:26px;height:26px}
+.tabbar .tab-play svg.ico{width:22px;height:22px;margin-left:2px}
+.pd-nav svg.ico{width:20px;height:20px}
+.icon-btn svg.ico{width:16px;height:16px;vertical-align:middle}
+.pd-pager svg.ico,.mk-pager svg.ico,.cal-nav svg.ico,.pro-nav svg.ico{width:12px;height:12px;vertical-align:-1px}
+.pd-chev{width:auto;height:auto;border:0;transform:none;color:var(--muted)}
+.pd-chev svg.ico{width:12px;height:12px}
+.pd-search svg.ico{width:16px;height:16px}
+.pro-share svg.ico,#pv-share svg.ico{width:14px;height:14px;margin-right:6px}

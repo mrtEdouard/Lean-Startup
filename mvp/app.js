@@ -441,7 +441,7 @@ function renderTimeline() {
         <div class="cal-top">
           <h2 class="cal-title">${title}</h2>
           <p class="cal-sum">${inMonth.length} séance${inMonth.length > 1 ? "s" : ""} · ${inMonth.reduce((n, i) => n + i.min, 0)} min</p>
-          <div class="cal-nav"><button data-month="-1" aria-label="Mois précédent">‹</button><button data-month="0">Aujourd’hui</button><button data-month="1" aria-label="Mois suivant">›</button></div>
+          <div class="cal-nav"><button data-month="-1" aria-label="Mois précédent"><svg class="ico ico--back" aria-hidden="true"><use href="#i-chevron"/></svg></button><button data-month="0">Aujourd’hui</button><button data-month="1" aria-label="Mois suivant"><svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg></button></div>
         </div>
         <div class="cal-grid">${["lun", "mar", "mer", "jeu", "ven", "sam", "dim"].map(d => `<span class="cal-wd">${d}</span>`).join("")}${cells.join("")}</div>
         <div class="log-legend"><span><i class="dot is-free"></i>Activité libre</span><span><i class="dot is-done"></i>Séance faite</span><span><i class="dot is-upcoming"></i>Prévue par Jean</span><span><i class="dot is-missed"></i>Manquée</span></div>
@@ -560,7 +560,7 @@ function renderProfile() {
     <p class="pro-meta">Tu peux aussi ouvrir le lien d’invitation qu’il t’a envoyé. Pas encore de pro ? La marketplace arrive bientôt.</p></article>`);
   const n = proKeys().length;
   $("#pro-card").innerHTML = `
-    <div class="pro-head"><p class="label">${n === 1 ? "Mon professionnel" : n ? `Mes professionnels · ${n}` : "Mes professionnels"}</p><div class="pro-nav"><button data-pro="-1" aria-label="Précédent">‹</button><button data-pro="1" aria-label="Suivant">›</button></div></div>
+    <div class="pro-head"><p class="label">${n === 1 ? "Mon professionnel" : n ? `Mes professionnels · ${n}` : "Mes professionnels"}</p><div class="pro-nav"><button data-pro="-1" aria-label="Précédent"><svg class="ico ico--back" aria-hidden="true"><use href="#i-chevron"/></svg></button><button data-pro="1" aria-label="Suivant"><svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg></button></div></div>
     <div class="pro-track">${slides.join("")}</div>
     <div class="pro-dots">${slides.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>`;
   $("#summary-pros").innerHTML = proKeys().filter(k => state.pros[k].status === "linked").map(k => `${PROS[k].name} · ${PROS[k].role.toLowerCase()}`).join("<br>") || "Aucun pour l’instant";
@@ -688,7 +688,7 @@ function showSlide(i) {
   if (i >= ST.slides.length) return closeStory();
   ST.i = Math.max(0, i); const sl = ST.slides[ST.i];
   story.className = "story theme-" + sl.theme;
-  story.innerHTML = `<div class="st-bars">${ST.slides.map((_, k) => `<i class="${k < ST.i ? "done" : k === ST.i ? "now" : ""}"></i>`).join("")}</div><button class="pl-btn st-close" data-story="close" aria-label="Fermer">×</button><button class="st-nav st-prev" data-story="prev" aria-label="Précédent"></button><button class="st-nav st-next" data-story="next" aria-label="Suivant"></button><div class="st-slide">${sl.html}</div>`;
+  story.innerHTML = `<div class="st-bars">${ST.slides.map((_, k) => `<i class="${k < ST.i ? "done" : k === ST.i ? "now" : ""}"></i>`).join("")}</div><button class="pl-btn st-close" data-story="close" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button><button class="st-nav st-prev" data-story="prev" aria-label="Précédent"></button><button class="st-nav st-next" data-story="next" aria-label="Suivant"></button><div class="st-slide">${sl.html}</div>`;
   $$("[data-count]", story).forEach(el => countUp(el, Number(el.dataset.count), el.dataset.suffix || ""));
   freeze(story);
   if (sl.share) storyCard(sl.share).then(c => { const im = $(".st-card img", story); if (im) im.src = c.toDataURL("image/png") });
@@ -710,7 +710,7 @@ const PRO_PORTRAIT = ["jean"];
 function proSrc(k, big) { const x = PROS[k]; return x.photo || (big && PRO_PORTRAIT.includes(k) ? `assets/img/portrait/${k}.png` : x.img ? `assets/img/${x.img}` : "") }
 function proPic(k, cls = "pro-pic") { const x = PROS[k]; return `<span class="${cls}">${proSrc(k) ? `<img class="face" src="${proSrc(k)}" alt="">` : x.name.split(" ").map(w => w[0]).join("")}</span>` }
 const CHECK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 10.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-function proId(k, manage) { const x = PROS[k]; return `<div class="pro-id">${proPic(k)}<div><b>${x.name}</b><span>${x.role}</span></div>${manage ? `<button class="pro-share" data-manage="${k}" aria-label="Gérer le partage avec ${x.first}">Partage</button>` : ""}</div>` }
+function proId(k, manage) { const x = PROS[k]; return `<div class="pro-id">${proPic(k)}<div><b>${x.name}</b><span>${x.role}</span></div>${manage ? `<button class="pro-share" data-manage="${k}" aria-label="Gérer le partage avec ${x.first}"><svg class="ico" aria-hidden="true"><use href="#i-share"/></svg>Partage</button>` : ""}</div>` }
 function inviteLeft(r) { return Math.ceil((r.at + INVITE_DAYS * 24 * H - Date.now()) / (24 * H)) }
 function ago(t) { const m = Math.round((Date.now() - t) / 6e4); if (m < 1) return "à l’instant"; if (m < 60) return `il y a ${m} min`; const h = Math.round(m / 60); if (h < 24) return `il y a ${h} h`; const d = Math.round(h / 24); return d === 1 ? "hier" : `il y a ${d} jours` }
 function notifPush(n) { state.notifs = state.notifs || []; state.notifs.unshift({ id: id(), at: Date.now(), ...n }) }
@@ -753,7 +753,7 @@ function openConsent(k, mode) {
     manage: `<button type="button" class="cs-stop" data-c="stop">Arrêter le partage</button><button class="btn btn--ink" data-c="save">Enregistrer</button>`,
   }[mode];
   $("#consent-form").innerHTML = `
-    <header class="dialog-head"><div><p class="label">${head}</p><h2 tabindex="-1">${x.name}</h2></div><button type="button" class="icon-btn" data-c="close" aria-label="Fermer">×</button></header>
+    <header class="dialog-head"><div><p class="label">${head}</p><h2 tabindex="-1">${x.name}</h2></div><button type="button" class="icon-btn" data-c="close" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></header>
     <div class="cs-pro">${proPic(k)}<div><b>${x.role}</b><span class="cs-check">${CHECK}${CHECKS[x.kind]}</span></div></div>
     ${lead}
     ${mode === "request" ? reqFields(x) : ""}
@@ -857,7 +857,7 @@ function renderMarket() {
       <div class="mk-foot"><p class="mk-price"><b>${x.price} €</b> / séance</p><span class="mk-spots">${x.spots} place${x.spots > 1 ? "s" : ""}</span></div></div></article>` }).join("")
     || `<p class="muted">Aucun pro pour ce filtre pour l’instant.</p>`;
   $$("#mk-grid .mk-card").forEach((el, i) => el.classList.toggle("is-spon", boosted.includes(list[i])));
-  $("#mk-pager").innerHTML = pages > 1 ? `<button data-mk-page="${mkPage - 1}" ${mkPage ? "" : "disabled"} aria-label="Page précédente">‹</button>${Array.from({ length: pages }, (_, i) => `<button data-mk-page="${i}" class="${i === mkPage ? "is-on" : ""}"${i === mkPage ? ' aria-current="page"' : ""} aria-label="Page ${i + 1}">${i + 1}</button>`).join("")}<button data-mk-page="${mkPage + 1}" ${mkPage < pages - 1 ? "" : "disabled"} aria-label="Page suivante">›</button>` : "";
+  $("#mk-pager").innerHTML = pages > 1 ? `<button data-mk-page="${mkPage - 1}" ${mkPage ? "" : "disabled"} aria-label="Page précédente"><svg class="ico ico--back" aria-hidden="true"><use href="#i-chevron"/></svg></button>${Array.from({ length: pages }, (_, i) => `<button data-mk-page="${i}" class="${i === mkPage ? "is-on" : ""}"${i === mkPage ? ' aria-current="page"' : ""} aria-label="Page ${i + 1}">${i + 1}</button>`).join("")}<button data-mk-page="${mkPage + 1}" ${mkPage < pages - 1 ? "" : "disabled"} aria-label="Page suivante"><svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg></button>` : "";
 }
 document.addEventListener("click", e => {
   const p = e.target.closest("[data-mk-page]"); if (p && !p.disabled) { mkPage = +p.dataset.mkPage; renderMarket(); $("#market .mk-bar").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); return }
@@ -934,7 +934,7 @@ const rate = r => r.toFixed(1).replace(".", ",");
 function respTxt(m) { return m <= 60 ? "moins d’1 h" : m < 1440 ? `${Math.round(m / 60)} h environ` : "sous 48 h" }
 const BI = {
   fast: '<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>', super: '<path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
-  loyal: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>', exp: '<circle cx="12" cy="9" r="5"/><path d="m9 13-2 8 5-3 5 3-2-8"/>',
+  loyal: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>', exp: '<use href="#i-award"/>',
   call: '<path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/>',
 };
 const BADGES = [
@@ -1102,7 +1102,7 @@ function renderFiche() {
 function openOffer(k, step = "offer") {
   const x = PROS[k], r = state.pros[k], o = r?.offer; if (!o) return;
   const n = o.sessions.length, d0 = o.sessions[0].date, d1 = o.sessions[n - 1].date, weeks = Math.max(1, Math.ceil((dayDiff(d0, d1) + 1) / 7)), avg = Math.round(o.sessions.reduce((a, s) => a + s.min, 0) / n);
-  const head = `<header class="dialog-head"><div><p class="label">${step === "pay" ? "Paiement" : "Offre de suivi"}</p><h2 tabindex="-1">${step === "pay" ? "Confirme ton paiement" : `Ton programme avec ${x.first}`}</h2></div><button type="button" class="icon-btn" data-of-close aria-label="Fermer">×</button></header>`;
+  const head = `<header class="dialog-head"><div><p class="label">${step === "pay" ? "Paiement" : "Offre de suivi"}</p><h2 tabindex="-1">${step === "pay" ? "Confirme ton paiement" : `Ton programme avec ${x.first}`}</h2></div><button type="button" class="icon-btn" data-of-close aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></header>`;
   $("#offer-body").innerHTML = step === "pay" ? head + `
     <div class="of-sum"><div><span>Programme avec ${x.name}</span><b>${n} × ${o.price},00 €</b></div><div><span>Engagement</span><b>Aucun : tu paies ce programme, rien de plus</b></div><div class="of-tot"><span>À payer aujourd’hui</span><b>${offTot(o)},00 €</b></div></div>
     <footer class="dialog-actions"><button type="button" class="btn btn--ghost-ink" data-of-back>Retour</button><button type="button" class="btn btn--green" data-of-confirm="${k}">Confirmer le paiement</button></footer>`
@@ -1147,7 +1147,7 @@ let psPhoto;
 function openSettings() {
   const x = PROS[ME_PRO], here = x.where.split(/, | et /).map(w => w.toLowerCase());
   psPhoto = x.photo;
-  $("#ps-body").innerHTML = `<form id="ps-form"><header class="dialog-head"><div><p class="label">Paramètres</p><h2 tabindex="-1">Modifier mon profil</h2></div><button type="button" class="icon-btn" data-ps-close aria-label="Fermer">×</button></header>
+  $("#ps-body").innerHTML = `<form id="ps-form"><header class="dialog-head"><div><p class="label">Paramètres</p><h2 tabindex="-1">Modifier mon profil</h2></div><button type="button" class="icon-btn" data-ps-close aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></header>
     <div class="ps-photo"><img id="ps-img" src="${proSrc(ME_PRO, true)}" alt=""><div><label class="btn btn--ghost-ink ps-up">Changer la photo<input type="file" id="ps-file" accept="image/*" hidden></label>
       ${x.photo ? `<button type="button" class="linkish" data-ps-nophoto>Remettre la photo d’origine</button>` : ""}<small>Une photo de face, souriante, en couleur : c’est ce qui donne envie de te contacter.</small></div></div>
     <label class="field"><span>Accroche</span><textarea id="ps-headline" rows="2" maxlength="160" required>${safe(x.headline)}</textarea><small class="ps-hint">Visible en tête de ta fiche publique. 160 caractères maximum.</small></label>
@@ -1192,7 +1192,7 @@ document.addEventListener("submit", e => {
 });
 function openReview(k) {
   const x = PROS[k];
-  $("#rv-body").innerHTML = `<form id="rv-form" data-k="${k}"><header class="dialog-head"><div><p class="label">Ton avis sur ${x.name}</p><h2 tabindex="-1">Comment se passe ton suivi ?</h2></div><button type="button" class="icon-btn" data-rv-close aria-label="Fermer">×</button></header>
+  $("#rv-body").innerHTML = `<form id="rv-form" data-k="${k}"><header class="dialog-head"><div><p class="label">Ton avis sur ${x.name}</p><h2 tabindex="-1">Comment se passe ton suivi ?</h2></div><button type="button" class="icon-btn" data-rv-close aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></header>
     <fieldset class="rv-stars"><legend class="sr">Note</legend>${[5, 4, 3, 2, 1].map(n => `<input type="radio" name="rv-n" id="rv-${n}" value="${n}" required><label for="rv-${n}" title="${n} sur 5">★</label>`).join("")}</fieldset>
     <textarea id="rv-text" required minlength="20" maxlength="500" placeholder="Ce qui t’a aidé, ce qui pourrait être mieux… (20 caractères minimum)"></textarea>
     <p class="pv-fine">Affiché avec ton prénom et l’initiale de ton nom. ${x.first} peut y répondre publiquement. Tu peux le retirer quand tu veux.</p>
@@ -1251,7 +1251,7 @@ function openProDialog(k) {
   const pic = proSrc(k, true);
   const where = x.where.split(/, | et /).map(w => w.charAt(0).toUpperCase() + w.slice(1)), st = proStats(k), bd = badgesOf(k), rv = reviewsOf(k);
   $("#pro-dialog-body").innerHTML = `
-    <button type="button" class="icon-btn pf-x" data-pd-close aria-label="Fermer">×</button>
+    <button type="button" class="icon-btn pf-x" data-pd-close aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
     <aside class="pf-card">
       <figure class="pf-pic">${pic ? `<img src="${pic}" alt="">` : `<span>${x.name.split(" ").map(w => w[0]).join("")}</span>`}</figure>
       <div class="pf-cbody">
@@ -1380,7 +1380,7 @@ function renderProView() {
       <td>${weekCell(c.week)}</td>
       <td>${c.req ? `<b class="pd-last">${c.offer ? "Offre envoyée" : "Demande reçue"}</b><span class="pd-muted">${ago(c.offer ? c.offer.at : c.req.at)}</span>` : h ? `<b class="pd-last">${h.title}</b><span class="pd-muted">${h.date === iso() ? "aujourd’hui" : dateLabel(h.date)} · ${h.min} min</span>` : `<span class="pd-muted">–</span>`}</td>
       <td>${c.req ? `<span class="pd-muted">–</span>` : rpeCell(c.rpe)}</td>
-      <td><span class="pd-chev" aria-hidden="true"></span></td></tr>` })()
+      <td><span class="pd-chev" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg></span></td></tr>` })()
     : `<tr class="is-invite">
       <td><div class="pd-cl">${avatar({ name: i.name })}<div><b>${safe(i.name)}</b><span>Code ${i.code}</span></div></div></td>
       <td><span class="mk-tag">Invitation envoyée</span></td><td colspan="3"><span class="pd-muted">Expire dans ${inviteLeft(i)} jour${inviteLeft(i) > 1 ? "s" : ""} · rien n’est partagé avant son accord</span></td>
@@ -1392,14 +1392,14 @@ function renderProView() {
   $("#pv-count").textContent = items.length;
   const from = items.length ? pdPage * PD_PAGE + 1 : 0, to = pdPage * PD_PAGE + slice.length;
   $("#pv-foot").innerHTML = `<span>${from}–${to} sur ${items.length}</span>
-    <div class="pd-pager"><button data-pd-page="${pdPage - 1}" ${pdPage ? "" : "disabled"} aria-label="Page précédente">‹</button>${Array.from({ length: pages }, (_, k) => `<button data-pd-page="${k}" class="${k === pdPage ? "is-on" : ""}" aria-label="Page ${k + 1}"${k === pdPage ? ' aria-current="page"' : ""}>${k + 1}</button>`).join("")}<button data-pd-page="${pdPage + 1}" ${pdPage < pages - 1 ? "" : "disabled"} aria-label="Page suivante">›</button></div>`;
+    <div class="pd-pager"><button data-pd-page="${pdPage - 1}" ${pdPage ? "" : "disabled"} aria-label="Page précédente"><svg class="ico ico--back" aria-hidden="true"><use href="#i-chevron"/></svg></button>${Array.from({ length: pages }, (_, k) => `<button data-pd-page="${k}" class="${k === pdPage ? "is-on" : ""}" aria-label="Page ${k + 1}"${k === pdPage ? ' aria-current="page"' : ""}>${k + 1}</button>`).join("")}<button data-pd-page="${pdPage + 1}" ${pdPage < pages - 1 ? "" : "disabled"} aria-label="Page suivante"><svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg></button></div>`;
   if (state.pros?.[ME_PRO]?.status !== "linked") $("#pv-foot").insertAdjacentHTML("afterbegin", `<span class="pd-muted">${safe(state.profile.name)} a arrêté le partage.</span>`);
 
   const last = state.proInvites?.[0];
-  $("#pv-invite").innerHTML = `<header class="dialog-head"><div><p class="label">Inviter un client</p><h2>Ajoute un client que tu suis déjà.</h2></div><button type="button" class="icon-btn" data-pv-invite-close aria-label="Fermer">×</button></header>
+  $("#pv-invite").innerHTML = `<header class="dialog-head"><div><p class="label">Inviter un client</p><h2>Ajoute un client que tu suis déjà.</h2></div><button type="button" class="icon-btn" data-pv-invite-close aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></header>
     <form id="pv-form" class="pv-form"><input id="pv-client" placeholder="Prénom du client" required maxlength="40" autocomplete="off"><button class="btn btn--ink">Créer le lien</button></form>
     ${last ? `<div class="pv-link"><p>Lien pour <b>${safe(last.name)}</b> · code <b>${last.code}</b></p><code id="pv-url">${location.origin}${location.pathname}?invite=${last.code}</code>
-      <div class="pro-actions"><button class="btn btn--green btn--sm" id="pv-copy">Copier le lien</button>${navigator.share ? `<button class="btn btn--ghost-ink btn--sm" id="pv-share">Envoyer…</button>` : ""}</div></div>` : ""}
+      <div class="pro-actions"><button class="btn btn--green btn--sm" id="pv-copy">Copier le lien</button>${navigator.share ? `<button class="btn btn--ghost-ink btn--sm" id="pv-share"><svg class="ico" aria-hidden="true"><use href="#i-share"/></svg>Envoyer…</button>` : ""}</div></div>` : ""}
     <p class="pv-fine">Valable ${INVITE_DAYS} jours, une seule fois. Ton client choisit ce que tu verras : tu ne vois rien avant son accord.</p>`;
   if (pdOpen) openDrawer(pdOpen, clients);
 }
@@ -1472,7 +1472,7 @@ function sessTag(s) {
 function renderEditor() {
   const { c } = PE, first = c.first, pic = avatar(c, "pe-av");
   const head = `<header class="pe-head">${pic}<div><p class="label">${PE.offer ? "Offre de suivi" : PE.create ? (PE.keep.length ? "Nouveau cycle" : "Nouveau programme") : "Ajuster le programme"}</p><h2 tabindex="-1">${safe(c.name)}</h2></div>
-    <button type="button" class="icon-btn pe-x" data-pe-close aria-label="Fermer">×</button></header>`;
+    <button type="button" class="icon-btn pe-x" data-pe-close aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></header>`;
   if (PE.step === "setup") {
     $("#pe").innerHTML = head + `<div class="pe-setup">
       <p class="pe-lead">${PE.offer ? `Prépare le programme que tu proposes à ${safe(first)}, au prix convenu ensemble. ${safe(first)} le verra dans son app et paiera pour commencer.` : PE.keep.length ? `${safe(first)} a terminé ses ${PE.keep.length} séances. Prépare la suite.` : `${safe(first)} n’a pas encore de programme. Choisis une base, tu ajusteras chaque séance ensuite.`}</p>
@@ -1488,7 +1488,7 @@ function renderEditor() {
   const list = PE.draft.map((x, k) => `<li><button class="pe-it${k === PE.sel ? " is-on" : ""}${x.done ? " is-done" : ""}" data-pe-sel="${k}"><span class="pe-n">${String(k + 1).padStart(2, "0")}</span><span class="pe-t"><b>${safe(x.title || "Sans titre")}</b><small>${x.ex.length} exercice${x.ex.length > 1 ? "s" : ""} · ${x.done ? x.min : "≈ " + sessMinutes(x.ex)} min</small></span>${sessTag(x)}</button></li>`).join("");
   const media = (e, i, edit) => { const p = specOf(e), ph = exPhoto(e[1], p.img);
     return `<div class="pe-media">${ph ? `<img src="${ph}" alt=""><span class="pe-mini">${figure(e[1], true)}</span>` : `<span class="pe-fig">${figure(e[1], true)}</span>`}
-      ${edit ? `<label class="pe-up">${p.img ? "Changer" : "+ Photo"}<input type="file" accept="image/*" data-pe-img="${i}" hidden></label>${p.img ? `<button class="pe-noimg" data-pe-noimg="${i}" aria-label="Retirer la photo">×</button>` : ""}` : ""}</div>` };
+      ${edit ? `<label class="pe-up">${p.img ? "Changer" : "+ Photo"}<input type="file" accept="image/*" data-pe-img="${i}" hidden></label>${p.img ? `<button class="pe-noimg" data-pe-noimg="${i}" aria-label="Retirer la photo"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>` : ""}` : ""}</div>` };
   const num = (i, k, v, unit, attrs = "") => `<label class="pe-num"><input type="number" inputmode="decimal" data-pe-sp="${i}" data-k="${k}" value="${v ?? ""}" ${attrs}><i>${unit}</i></label>`;
   const exRows = s ? s.ex.map((e, i) => { const p = specOf(e); return ro
     ? `<li class="pe-ex is-ro">${media(e, i)}<div><b>${safe(e[0])}</b><span>${safe(e[2])}${p.rest && p.sets > 1 ? ` · repos ${dur(p.rest)}` : ""}</span></div></li>`
@@ -1501,7 +1501,7 @@ function renderEditor() {
           ${p.sets > 1 ? num(i, "rest", p.rest || 0, "s repos", 'min="0" max="600" step="15"') : ""}
           <span class="pe-est" data-pe-est="${i}">≈ ${dur(Math.round(exSeconds(p) / 15) * 15)}</span></div>
         <input aria-label="Consigne" class="pe-cue" data-pe-ex="${i}" data-f="3" value="${safe(e[3] || "")}" maxlength="140" placeholder="Consigne pour ${safe(first)} (optionnel)"></div>
-      <div class="pe-tools"><button data-pe-mv="${i},-1" aria-label="Monter"${i ? "" : " disabled"}>↑</button><button data-pe-mv="${i},1" aria-label="Descendre"${i < s.ex.length - 1 ? "" : " disabled"}>↓</button><button data-pe-rm="${i}" aria-label="Retirer">×</button></div></li>` }).join("") : "";
+      <div class="pe-tools"><button data-pe-mv="${i},-1" aria-label="Monter"${i ? "" : " disabled"}>↑</button><button data-pe-mv="${i},1" aria-label="Descendre"${i < s.ex.length - 1 ? "" : " disabled"}>↓</button><button data-pe-rm="${i}" aria-label="Retirer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div></li>` }).join("") : "";
   const ch = changes();
   $("#pe").innerHTML = head + `<div class="pe-body">
     <aside class="pe-list"><p class="label">${PE.draft.length} séance${PE.draft.length > 1 ? "s" : ""}${PE.keep.length ? ` · après les ${PE.keep.length} faites` : ""}</p><ol>${list}</ol>
@@ -1680,7 +1680,7 @@ function openDrawer(key, clients = proClients()) {
   $("#pd-drawer").innerHTML = `
     <div class="pdx-hero">
       <figure class="pdx-pic">${pic ? `<img src="${pic}" alt="">` : `<span class="pdx-ini">${safe(c.name.split(" ").map(w => w[0]).join("").slice(0, 2))}</span>`}</figure>
-      <button class="pdx-close" data-pd-close aria-label="Fermer">×</button>
+      <button class="pdx-close" data-pd-close aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
       <div class="pdx-id"><span class="mk-tag ${cls}">${lbl}</span><h2>${safe(c.name)}</h2><p>${safe(c.goal)}</p></div>
     </div>
     <div class="pdx-body">
@@ -1707,7 +1707,7 @@ function requestDrawer(c, pic, lbl, cls) {
   const r = c.req, o = c.offer, f = c.first;
   $("#pd-drawer").innerHTML = `
     <div class="pdx-hero"><figure class="pdx-pic">${pic ? `<img src="${pic}" alt="">` : `<span class="pdx-ini">${safe(c.name.split(" ").map(w => w[0]).join("").slice(0, 2))}</span>`}</figure>
-      <button class="pdx-close" data-pd-close aria-label="Fermer">×</button>
+      <button class="pdx-close" data-pd-close aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
       <div class="pdx-id"><span class="mk-tag ${cls}">${lbl}</span><h2>${safe(c.name)}</h2><p>${safe(r.goal || c.goal)}</p></div></div>
     <div class="pdx-body">
       <section class="pdx-sec"><h3>Sa demande <small class="pd-muted">reçue ${ago(r.at)} via la marketplace</small></h3>
@@ -1898,7 +1898,7 @@ function renderPlayer() {
 
   player.innerHTML = `
     <div class="pl-top">
-      <button class="pl-btn" data-a="close" aria-label="Quitter la séance">×</button>
+      <button class="pl-btn" data-a="close" aria-label="Quitter la séance"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
       ${progressBars()}
       <div style="display:flex;align-items:center;gap:10px"><span class="pl-clock" id="pl-clock">${clock(P.elapsed)}</span><button class="pl-btn" data-a="pause" aria-label="${P.paused ? "Reprendre" : "Pause"}">${P.paused ? "▶" : "❚❚"}</button></div>
     </div>
@@ -1929,7 +1929,7 @@ function updateLive(pop) {
 function renderEnd() {
   const minutes = Math.max(1, Math.round(P.elapsed / 60));
   player.innerHTML = `
-    <div class="pl-top"><button class="pl-btn" data-a="close" aria-label="Fermer">×</button>${progressBars()}<span class="pl-clock">${clock(P.elapsed)}</span></div>
+    <div class="pl-top"><button class="pl-btn" data-a="close" aria-label="Fermer"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>${progressBars()}<span class="pl-clock">${clock(P.elapsed)}</span></div>
     <div class="pl-end">
       <div>
         <p class="label" style="color:var(--green)">${SESSION.title}</p>
